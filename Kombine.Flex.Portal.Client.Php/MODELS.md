@@ -1169,7 +1169,7 @@ array{'ms2000'?: string|null, 'mi2000'?: string|null, 'ss2000'?: string|null, 'u
 ### UnitCycleInfoEntry
 
 ```php
-array{'ms2000'?: int, 'unitType'?: mixed|null, 'machineType'?: mixed|null, 'machineProgramSet'?: mixed|null, 'version'?: mixed|null, 'values'?: array<string,mixed>|null}
+array{'ms2000'?: int, 'unitType'?: mixed|null, 'machineType'?: mixed|null, 'machineProgramSet'?: mixed|null, 'version'?: mixed|null, 'values'?: array<string,mixed>|null, 'errors'?: array<string,mixed>|null}
 ```
 
 ### UnitCycleInfoResponse
@@ -1571,7 +1571,7 @@ array{'ms2000'?: int, 'name'?: string|null, 'durationMs'?: int|null, 'volumeMl'?
 ### WashDocChartEvent
 
 ```php
-array{'ms2000'?: int, 'kind'?: string|null, 'name'?: string|null, 'value'?: int|float|null, 'label'?: string|null, 'localization'?: string|null, 'isCalculated'?: bool}
+array{'ms2000'?: int, 'kind'?: string|null, 'name'?: string|null, 'value'?: int|float|null, 'label'?: string|null, 'localization'?: string|null, 'isCalculated'?: bool, 'isMachineError'?: bool}
 ```
 
 ### WashDocChartPoint

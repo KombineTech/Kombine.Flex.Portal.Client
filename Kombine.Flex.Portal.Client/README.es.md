@@ -1,3 +1,5 @@
+La versión 0.38.1 agrega la vista previa autorizada de WashDoc e incluye los códigos de error de CycleInfo.
+
 La versión 0.35.0 incluye widgets protegidos de actividad y carga.
 
 La versión 0.30.0 agrega operaciones Plex autorizadas; Plex no es público.

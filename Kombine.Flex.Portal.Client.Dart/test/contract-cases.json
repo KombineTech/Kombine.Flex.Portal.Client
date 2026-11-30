@@ -11303,5 +11303,58 @@
       "$ref": "#/components/schemas/ApiStatusResponse"
     },
     "binary": false
+  },
+  {
+    "operation": "GetUnitDocumentPreview",
+    "dartMethod": "getUnitDocumentPreview",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/documents/{cycleKid}/preview.svg",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "cycleKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "States",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "Settings",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "HistoricalMeasurements",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "type": "string",
+      "format": "binary"
+    },
+    "binary": true
   }
 ]

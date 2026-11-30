@@ -4553,4 +4553,24 @@ void main() {
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"service": null, "status": null, "apiVersion": null}));
     expect(sends, 1);
   });
+
+  test("wire GetUnitDocumentPreview", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/documents/fixture%20%2F%C3%A6%3F%26/preview.svg");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["States"], <Object?>["fixture"]);
+      expect(request.url.queryParametersAll["Settings"], <Object?>["fixture"]);
+      expect(request.url.queryParametersAll["HistoricalMeasurements"], <Object?>["false"]);
+      return http.Response.bytes([1, 2, 3], 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getUnitDocumentPreview(cycleKid: "fixture /\u00e6?&", states: "fixture", settings: "fixture", historicalMeasurements: false);
+    expect(await result.chunks.expand((chunk) => chunk).toList(), [1, 2, 3]);
+    expect(sends, 1);
+  });
 }

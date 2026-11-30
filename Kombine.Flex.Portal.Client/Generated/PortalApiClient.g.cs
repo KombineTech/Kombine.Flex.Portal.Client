@@ -2998,7 +2998,7 @@ namespace Kombine.Flex.Portal.Client
         /// Read the safe machine information from CycleInfo records tagged with this exact document.
         /// </summary>
         /// <remarks>
-        /// Same WashDoc manager, tenant, resource, retention and unit access as GetUnitDocumentTable. Returns UnitType, MachineType, MachineProgramSet, Version and numeric Values; other properties are redacted. Values are strings to preserve 64-bit precision. Empty entries means no tagged CycleInfo. 404 means the cycle is missing. At most 256 records and 128 values per record; 400 invalid KID, 401 session, 403 access, 422 oversized data, 503 storage unavailable. Implemented locally, unreleased.
+        /// Same WashDoc manager, tenant, resource, retention and unit access as GetUnitDocumentTable. Returns UnitType, MachineType, MachineProgramSet, Version, numeric Values and recorded Errors; other properties are redacted. The Values and Errors values are strings to preserve 64-bit precision. Empty entries means no tagged CycleInfo. 404 means the cycle is missing. At most 256 records, 128 values and 1024 errors per record; 400 invalid KID, 401 session, 403 access, 422 oversized data, 503 storage unavailable.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -3163,7 +3163,8 @@ namespace Kombine.Flex.Portal.Client
         /// <remarks>
         /// Uses the same authorized historical measurements, cycle window and private graph artifact as GetUnitDocumentSvg2.
         /// <br/>Uses only the first available curve in graph-picker order, reduced while preserving local peaks.
-        /// <br/>Transparent 24-unit square with a currentColor outline. No fill, axes, labels, gradient or quantitative reading scale.
+        /// <br/>24-unit square with a yellow background when the latest tagged CycleInfo contains a positive machine error code, otherwise transparent.
+        /// <br/>The line shows the shape of the curve without a quantitative reading scale.
         /// <br/>Access and visibility are checked before every cache lookup. Finished artifacts share the graph cache; responses use no-store.
         /// <br/>Empty/non-numeric measurements return 422. Clients should load visible previews lazily with bounded concurrency.
         /// </remarks>
@@ -4697,6 +4698,22 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<ApiStatusResponse> GetPortalStatusAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Render a compact shaded WashDoc preview with the most recent recorded machine error code.
+        /// </summary>
+        /// <remarks>
+        /// Uses the same authorization, historical measurements, field selection and private graph cache as GetUnitDocumentIcon.
+        /// <br/>Draws up to two colored curves and adds a yellow code badge when the latest tagged CycleInfo has a positive code.
+        /// <br/>The SVG title lists the distinct positive codes from that sample, most recent first. Responses use no-store.
+        /// </remarks>
+        /// <param name="states">Exact comma-separated eState names; omit for permitted states or empty for none.</param>
+        /// <param name="settings">Exact comma-separated eSetting names; omit for permitted settings or empty for none.</param>
+        /// <param name="historicalMeasurements">Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.</param>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<FileResponse> GetUnitDocumentPreviewAsync(string cycleKid, string? states = null, string? settings = null, bool? historicalMeasurements = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
     }
 
@@ -23946,7 +23963,7 @@ namespace Kombine.Flex.Portal.Client
         /// Read the safe machine information from CycleInfo records tagged with this exact document.
         /// </summary>
         /// <remarks>
-        /// Same WashDoc manager, tenant, resource, retention and unit access as GetUnitDocumentTable. Returns UnitType, MachineType, MachineProgramSet, Version and numeric Values; other properties are redacted. Values are strings to preserve 64-bit precision. Empty entries means no tagged CycleInfo. 404 means the cycle is missing. At most 256 records and 128 values per record; 400 invalid KID, 401 session, 403 access, 422 oversized data, 503 storage unavailable. Implemented locally, unreleased.
+        /// Same WashDoc manager, tenant, resource, retention and unit access as GetUnitDocumentTable. Returns UnitType, MachineType, MachineProgramSet, Version, numeric Values and recorded Errors; other properties are redacted. The Values and Errors values are strings to preserve 64-bit precision. Empty entries means no tagged CycleInfo. 404 means the cycle is missing. At most 256 records, 128 values and 1024 errors per record; 400 invalid KID, 401 session, 403 access, 422 oversized data, 503 storage unavailable.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -25253,7 +25270,8 @@ namespace Kombine.Flex.Portal.Client
         /// <remarks>
         /// Uses the same authorized historical measurements, cycle window and private graph artifact as GetUnitDocumentSvg2.
         /// <br/>Uses only the first available curve in graph-picker order, reduced while preserving local peaks.
-        /// <br/>Transparent 24-unit square with a currentColor outline. No fill, axes, labels, gradient or quantitative reading scale.
+        /// <br/>24-unit square with a yellow background when the latest tagged CycleInfo contains a positive machine error code, otherwise transparent.
+        /// <br/>The line shows the shape of the curve without a quantitative reading scale.
         /// <br/>Access and visibility are checked before every cache lookup. Finished artifacts share the graph cache; responses use no-store.
         /// <br/>Empty/non-numeric measurements return 422. Clients should load visible previews lazily with bounded concurrency.
         /// </remarks>
@@ -36449,6 +36467,165 @@ namespace Kombine.Flex.Portal.Client
             }
         }
 
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Render a compact shaded WashDoc preview with the most recent recorded machine error code.
+        /// </summary>
+        /// <remarks>
+        /// Uses the same authorization, historical measurements, field selection and private graph cache as GetUnitDocumentIcon.
+        /// <br/>Draws up to two colored curves and adds a yellow code badge when the latest tagged CycleInfo has a positive code.
+        /// <br/>The SVG title lists the distinct positive codes from that sample, most recent first. Responses use no-store.
+        /// </remarks>
+        /// <param name="states">Exact comma-separated eState names; omit for permitted states or empty for none.</param>
+        /// <param name="settings">Exact comma-separated eSetting names; omit for permitted settings or empty for none.</param>
+        /// <param name="historicalMeasurements">Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.</param>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<FileResponse> GetUnitDocumentPreviewAsync(string cycleKid, string? states = null, string? settings = null, bool? historicalMeasurements = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (cycleKid == null)
+                throw new System.ArgumentNullException("cycleKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("image/svg+xml"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/documents/{cycleKid}/preview.svg"
+                    urlBuilder_.Append("api/v1/documents/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(cycleKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/preview.svg");
+                    urlBuilder_.Append('?');
+                    if (states != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("States")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(states, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (settings != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Settings")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(settings, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (historicalMeasurements != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("HistoricalMeasurements")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(historicalMeasurements, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200 || status_ == 206)
+                        {
+                            var responseStream_ = response_.Content == null ? System.IO.Stream.Null : await ReadAsStreamAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            var fileResponse_ = new FileResponse(status_, headers_, responseStream_, null, response_);
+                            disposeClient_ = false; disposeResponse_ = false; // response and client are disposed by FileResponse
+                            return fileResponse_;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Service Unavailable", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
         protected struct ObjectResponseResult<T>
         {
             public ObjectResponseResult(T responseObject, string responseText)
@@ -41809,6 +41986,12 @@ namespace Kombine.Flex.Portal.Client
         [System.Text.Json.Serialization.JsonPropertyName("values")]
         public System.Collections.Generic.IDictionary<string, string>? Values { get; set; } = default!;
 
+        /// <summary>
+        /// Recorded offsets mapped to the machine's original error codes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("errors")]
+        public System.Collections.Generic.IDictionary<string, string>? Errors { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -43628,6 +43811,12 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("isCalculated")]
         public bool? IsCalculated { get; set; } = default!;
+
+        /// <summary>
+        /// Set on device-originated error events so renderers can distinguish them from archived terminal events.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isMachineError")]
+        public bool? IsMachineError { get; set; } = default!;
 
     }
 

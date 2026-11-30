@@ -5421,6 +5421,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         public Dictionary<string, string> Values { get { return _Values; } set { _Values = value; } }
         private Dictionary<string, string> _Values;
 
+        /// <summary>Recorded offsets mapped to the machine's original error codes.</summary>
+        [JsonField("errors")]
+        public Dictionary<string, string> Errors { get { return _Errors; } set { _Errors = value; } }
+        private Dictionary<string, string> _Errors;
+
     }
 
     /// <summary>Sanitized CycleInfo samples belonging to one document.</summary>
@@ -7620,6 +7625,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("isCalculated")]
         public bool? IsCalculated { get { return _IsCalculated; } set { _IsCalculated = value; } }
         private bool? _IsCalculated;
+
+        /// <summary>Set on device-originated error events so renderers can distinguish them from archived terminal events.</summary>
+        [JsonField("isMachineError")]
+        public bool? IsMachineError { get { return _IsMachineError; } set { _IsMachineError = value; } }
+        private bool? _IsMachineError;
 
     }
 
@@ -10493,6 +10503,23 @@ namespace Kombine.Flex.Portal.Client.Net20
         /// <summary>cursor</summary>
         public string Cursor { get { return _Cursor; } set { _Cursor = value; } }
         private string _Cursor;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetUnitDocumentPreview. Null values use API defaults.</summary>
+    public sealed class GetUnitDocumentPreviewOptions
+    {
+        /// <summary>Exact comma-separated eState names; omit for permitted states or empty for none.</summary>
+        public string States { get { return _States; } set { _States = value; } }
+        private string _States;
+
+        /// <summary>Exact comma-separated eSetting names; omit for permitted settings or empty for none.</summary>
+        public string Settings { get { return _Settings; } set { _Settings = value; } }
+        private string _Settings;
+
+        /// <summary>Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.</summary>
+        public bool? HistoricalMeasurements { get { return _HistoricalMeasurements; } set { _HistoricalMeasurements = value; } }
+        private bool? _HistoricalMeasurements;
 
     }
 

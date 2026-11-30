@@ -12108,5 +12108,63 @@
       "status": "Available",
       "apiVersion": "v1"
     }
+  },
+  {
+    "operation": "GetUnitDocumentPreview",
+    "python": "get_unit_document_preview",
+    "javascript": "getUnitDocumentPreview",
+    "method": "GET",
+    "path": "api/v1/documents/{cycleKid}/preview.svg",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "cycleKid",
+        "where": "path",
+        "py": "cycle_kid",
+        "js": "cycleKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "States",
+        "where": "query",
+        "py": "states",
+        "js": "states",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "Settings",
+        "where": "query",
+        "py": "settings",
+        "js": "settings",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "HistoricalMeasurements",
+        "where": "query",
+        "py": "historical_measurements",
+        "js": "historicalMeasurements",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "type": "string",
+      "format": "binary"
+    },
+    "binary": true,
+    "example": {}
   }
 ]

@@ -164,6 +164,7 @@
 | `GetUnitDocumentMeasurements` | GET | `/api/v1/documents/{cycleKid}/measurements` |
 | `GetUnitDocumentNeighbors` | GET | `/api/v1/documents/{cycleKid}/neighbors` |
 | `GetUnitDocumentPng` | GET | `/api/v1/documents/{cycleKid}/graph.png` |
+| `GetUnitDocumentPreview` | GET | `/api/v1/documents/{cycleKid}/preview.svg` |
 | `GetUnitDocumentSvg2` | GET | `/api/v1/documents/{cycleKid}/graph2.svg` |
 | `GetUnitDocumentSvg` | GET | `/api/v1/documents/{cycleKid}/graph.svg` |
 | `GetUnitDocumentTable` | GET | `/api/v1/documents/{cycleKid}/table` |

@@ -21901,7 +21901,7 @@
           "UnitDocuments"
         ],
         "summary": "Read the safe machine information from CycleInfo records tagged with this exact document.",
-        "description": "Same WashDoc manager, tenant, resource, retention and unit access as GetUnitDocumentTable. Returns UnitType, MachineType, MachineProgramSet, Version and numeric Values; other properties are redacted. Values are strings to preserve 64-bit precision. Empty entries means no tagged CycleInfo. 404 means the cycle is missing. At most 256 records and 128 values per record; 400 invalid KID, 401 session, 403 access, 422 oversized data, 503 storage unavailable. Implemented locally, unreleased.",
+        "description": "Same WashDoc manager, tenant, resource, retention and unit access as GetUnitDocumentTable. Returns UnitType, MachineType, MachineProgramSet, Version, numeric Values and recorded Errors; other properties are redacted. The Values and Errors values are strings to preserve 64-bit precision. Empty entries means no tagged CycleInfo. 404 means the cycle is missing. At most 256 records, 128 values and 1024 errors per record; 400 invalid KID, 401 session, 403 access, 422 oversized data, 503 storage unavailable.",
         "operationId": "GetUnitDocumentCycleInfo",
         "parameters": [
           {
@@ -23138,7 +23138,7 @@
           "UnitDocuments"
         ],
         "summary": "Render the first WashDoc curve as a monochrome line icon.",
-        "description": "Uses the same authorized historical measurements, cycle window and private graph artifact as GetUnitDocumentSvg2.\r\nUses only the first available curve in graph-picker order, reduced while preserving local peaks.\r\nTransparent 24-unit square with a currentColor outline. No fill, axes, labels, gradient or quantitative reading scale.\r\nAccess and visibility are checked before every cache lookup. Finished artifacts share the graph cache; responses use no-store.\r\nEmpty/non-numeric measurements return 422. Clients should load visible previews lazily with bounded concurrency.",
+        "description": "Uses the same authorized historical measurements, cycle window and private graph artifact as GetUnitDocumentSvg2.\r\nUses only the first available curve in graph-picker order, reduced while preserving local peaks.\r\n24-unit square with a yellow background when the latest tagged CycleInfo contains a positive machine error code, otherwise transparent.\r\nThe line shows the shape of the curve without a quantitative reading scale.\r\nAccess and visibility are checked before every cache lookup. Finished artifacts share the graph cache; responses use no-store.\r\nEmpty/non-numeric measurements return 422. Clients should load visible previews lazily with bounded concurrency.",
         "operationId": "GetUnitDocumentIcon",
         "parameters": [
           {
@@ -32259,6 +32259,128 @@
           }
         }
       }
+    },
+    "/api/v1/documents/{cycleKid}/preview.svg": {
+      "get": {
+        "tags": [
+          "UnitDocuments"
+        ],
+        "summary": "Render a compact shaded WashDoc preview with the most recent recorded machine error code.",
+        "description": "Uses the same authorization, historical measurements, field selection and private graph cache as GetUnitDocumentIcon.\r\nDraws up to two colored curves and adds a yellow code badge when the latest tagged CycleInfo has a positive code.\r\nThe SVG title lists the distinct positive codes from that sample, most recent first. Responses use no-store.",
+        "operationId": "GetUnitDocumentPreview",
+        "parameters": [
+          {
+            "name": "cycleKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "States",
+            "in": "query",
+            "description": "Exact comma-separated eState names; omit for permitted states or empty for none.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Settings",
+            "in": "query",
+            "description": "Exact comma-separated eSetting names; omit for permitted settings or empty for none.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "HistoricalMeasurements",
+            "in": "query",
+            "description": "Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -37832,6 +37954,14 @@
               "type": "string"
             },
             "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Recorded offsets mapped to the machine's original error codes.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -39953,6 +40083,10 @@
           },
           "isCalculated": {
             "type": "boolean"
+          },
+          "isMachineError": {
+            "type": "boolean",
+            "description": "Set on device-originated error events so renderers can distinguish them from archived terminal events."
           }
         },
         "additionalProperties": false,

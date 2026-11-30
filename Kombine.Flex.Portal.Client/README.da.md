@@ -1,3 +1,5 @@
+Version 0.38.1 tilføjer en adgangskontrolleret WashDoc-forhåndsvisning og medtager fejlkoder fra CycleInfo.
+
 Version 0.35.0 indeholder beskyttede widgets til administratoraktivitet og driftsbelastning.
 
 Version 0.30.0 tilføjer autoriserede Plex-operationer; Plex er ikke offentligt tilgængelig.

@@ -1,3 +1,5 @@
+Version 0.36.1 tilføjer en adgangskontrolleret WashDoc-forhåndsvisning og medtager fejlkoder fra CycleInfo.
+
 Version 0.36.0 bringer assembly-versionen i overensstemmelse med pakkeversionen.
 
 Version 0.33.0 indeholder beskyttede widgets til administratoraktivitet og driftsbelastning.

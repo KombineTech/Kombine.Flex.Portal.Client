@@ -2553,6 +2553,8 @@ export interface UnitCycleInfoEntry {
   "version"?: unknown | null;
   /** values */
   "values"?: Record<string, string> | null;
+  /** Recorded offsets mapped to the machine's original error codes. */
+  "errors"?: Record<string, string> | null;
 }
 
 /** Sanitized CycleInfo samples belonging to one document. */
@@ -3567,6 +3569,8 @@ export interface WashDocChartEvent {
   "localization"?: string | null;
   /** isCalculated */
   "isCalculated"?: boolean;
+  /** Set on device-originated error events so renderers can distinguish them from archived terminal events. */
+  "isMachineError"?: boolean;
 }
 
 /** One stored timestamp. Null values break curves. Edge samples anchor drawing but are outside the visible window. */
@@ -4652,5 +4656,11 @@ export interface GetPublicDisp73Options {
 export interface GetPublicScopedUnitProgressOptions {
   pageSize?: number;
   cursor?: string;
+}
+
+export interface GetUnitDocumentPreviewOptions {
+  states?: string;
+  settings?: string;
+  historicalMeasurements?: boolean;
 }
 

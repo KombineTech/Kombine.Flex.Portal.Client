@@ -3390,5 +3390,26 @@ namespace Kombine.Flex.Portal.Client.Compact20
             return (ApiStatusResponse)SendJson("GET", path, null, headers, 200, typeof(ApiStatusResponse));
         }
 
+        /// <summary>Render a compact shaded WashDoc preview with the most recent recorded machine error code.</summary>
+        public PortalDownload GetUnitDocumentPreview(string @cycleKid)
+        {
+            return GetUnitDocumentPreview(@cycleKid, null);
+        }
+
+        /// <summary>Render a compact shaded WashDoc preview with the most recent recorded machine error code.</summary>
+        public PortalDownload GetUnitDocumentPreview(string @cycleKid, GetUnitDocumentPreviewOptions options)
+        {
+            string path = "api/v1/documents/{cycleKid}/preview.svg";
+            path = path.Replace("{cycleKid}", PathValue(@cycleKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "States", options.States);
+                path = AddQuery(path, "Settings", options.Settings);
+                path = AddQuery(path, "HistoricalMeasurements", options.HistoricalMeasurements);
+            }
+            return SendDownload("GET", path, null, headers, 200);
+        }
+
     }
 }

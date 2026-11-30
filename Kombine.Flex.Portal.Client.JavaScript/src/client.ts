@@ -1178,4 +1178,9 @@ export class PortalClient extends BaseClient {
     return this.send("GetPortalStatus", {}, undefined, request) as Promise<Models.ApiStatusResponse>;
   }
 
+  /** Render a compact shaded WashDoc preview with the most recent recorded machine error code. */
+  getUnitDocumentPreview(cycleKid: string, options: Models.GetUnitDocumentPreviewOptions = {}, request: RequestOptions = {}): Promise<PortalDownload> {
+    return this.send("GetUnitDocumentPreview", {"cycleKid": cycleKid, "States": options.states, "Settings": options.settings, "HistoricalMeasurements": options.historicalMeasurements}, undefined, request) as Promise<PortalDownload>;
+  }
+
 }

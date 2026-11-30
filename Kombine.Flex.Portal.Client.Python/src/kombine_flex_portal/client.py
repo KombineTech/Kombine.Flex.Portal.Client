@@ -946,3 +946,7 @@ class PortalClient(BaseClient):
     def get_portal_status(self) -> ApiStatusResponse:
         'Gets public API availability. This does not check database readiness.'
         return self._request('GetPortalStatus', {}, None)
+
+    def get_unit_document_preview(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None) -> PortalDownload:
+        'Render a compact shaded WashDoc preview with the most recent recorded machine error code.'
+        return self._request('GetUnitDocumentPreview', {'cycleKid': cycle_kid, 'States': states, 'Settings': settings, 'HistoricalMeasurements': historical_measurements}, None)

@@ -5074,6 +5074,13 @@
             "type": "string"
           },
           "nullable": true
+        },
+        "errors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "nullable": true
         }
       },
       "additionalProperties": false
@@ -7096,6 +7103,9 @@
           "nullable": true
         },
         "isCalculated": {
+          "type": "boolean"
+        },
+        "isMachineError": {
           "type": "boolean"
         }
       },
@@ -16469,6 +16479,55 @@
         "$ref": "#/components/schemas/ApiStatusResponse"
       },
       "binary": false
+    },
+    "GetUnitDocumentPreview": {
+      "method": "GET",
+      "path": "api/v1/documents/{cycleKid}/preview.svg",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "cycleKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "States",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Settings",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "HistoricalMeasurements",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "type": "string",
+        "format": "binary"
+      },
+      "binary": true
     }
   }
 }

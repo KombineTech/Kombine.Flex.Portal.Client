@@ -166,6 +166,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetUnitDocumentMeasurementsAsync` | GET | `/api/v1/documents/{cycleKid}/measurements` |
 | `GetUnitDocumentNeighborsAsync` | GET | `/api/v1/documents/{cycleKid}/neighbors` |
 | `GetUnitDocumentPngAsync` | GET | `/api/v1/documents/{cycleKid}/graph.png` |
+| `GetUnitDocumentPreviewAsync` | GET | `/api/v1/documents/{cycleKid}/preview.svg` |
 | `GetUnitDocumentsAsync` | GET | `/api/v1/units/{unitKid}/documents` |
 | `GetUnitDocumentsCountAsync` | GET | `/api/v1/units/{unitKid}/documents/count` |
 | `GetUnitDocumentSvg2Async` | GET | `/api/v1/documents/{cycleKid}/graph2.svg` |

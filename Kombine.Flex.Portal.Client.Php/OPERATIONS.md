@@ -1,7 +1,7 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `8225a048818df9920a08e329a61e35940e9f2031134dbbbc36514700d7cd8b11`).
-235 operations. Business permissions are enforced by the API.
+Generated from the bundled public OpenAPI snapshot (SHA-256 `e6c05734c964c127679ea1a63c40da70a32a6a7e68b88c6e9e03968e93e458ce`).
+236 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
 | --- | --- | --- | --- | --- |
@@ -167,6 +167,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `8225a048818df9920a0
 | `getUnitDocumentMeasurements` | `GetUnitDocumentMeasurements` | GET | `/api/v1/documents/{cycleKid}/measurements` | Bearer |
 | `getUnitDocumentNeighbors` | `GetUnitDocumentNeighbors` | GET | `/api/v1/documents/{cycleKid}/neighbors` | Bearer |
 | `getUnitDocumentPng` | `GetUnitDocumentPng` | GET | `/api/v1/documents/{cycleKid}/graph.png` | Bearer |
+| `getUnitDocumentPreview` | `GetUnitDocumentPreview` | GET | `/api/v1/documents/{cycleKid}/preview.svg` | Bearer |
 | `getUnitDocumentSvg2` | `GetUnitDocumentSvg2` | GET | `/api/v1/documents/{cycleKid}/graph2.svg` | Bearer |
 | `getUnitDocumentSvg` | `GetUnitDocumentSvg` | GET | `/api/v1/documents/{cycleKid}/graph.svg` | Bearer |
 | `getUnitDocumentTable` | `GetUnitDocumentTable` | GET | `/api/v1/documents/{cycleKid}/table` | Bearer |

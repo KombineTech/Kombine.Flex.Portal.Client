@@ -237,3 +237,4 @@
 | `GetPublicRunningMachineList` | `get_public_running_machine_list` | `getPublicRunningMachineList` | GET | `/api/v1/public/statistics/running-units` |
 | `GetPublicRunningMachines` | `get_public_running_machines` | `getPublicRunningMachines` | GET | `/api/v1/public/statistics/running-machines` |
 | `GetPortalStatus` | `get_portal_status` | `getPortalStatus` | GET | `/api/v1/status` |
+| `GetUnitDocumentPreview` | `get_unit_document_preview` | `getUnitDocumentPreview` | GET | `/api/v1/documents/{cycleKid}/preview.svg` |

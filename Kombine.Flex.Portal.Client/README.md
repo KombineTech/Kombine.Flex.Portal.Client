@@ -1,3 +1,5 @@
+Version 0.38.1 adds the authorized WashDoc preview operation and includes CycleInfo error codes.
+
 Version 0.35.0 includes protected manager activity and application load widgets.
 
 Version 0.30.0 adds authorized Plex operations; Plex is not public.

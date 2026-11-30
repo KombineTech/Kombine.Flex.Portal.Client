@@ -1473,6 +1473,7 @@ UnitCycleInfoEntry = TypedDict('UnitCycleInfoEntry', {
     'machineProgramSet': 'Any | None',
     'version': 'Any | None',
     'values': 'dict[str, str] | None',
+    'errors': 'dict[str, str] | None',
 }, total=False)
 
 UnitCycleInfoResponse = TypedDict('UnitCycleInfoResponse', {
@@ -2047,6 +2048,7 @@ WashDocChartEvent = TypedDict('WashDocChartEvent', {
     'label': 'str | None',
     'localization': 'str | None',
     'isCalculated': 'bool',
+    'isMachineError': 'bool',
 }, total=False)
 
 WashDocChartPoint = TypedDict('WashDocChartPoint', {

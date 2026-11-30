@@ -1,6 +1,6 @@
 # Portal Dart operations
 
-235 operations. OpenAPI SHA-256: `8225a048818df9920a08e329a61e35940e9f2031134dbbbc36514700d7cd8b11`.
+236 operations. OpenAPI SHA-256: `e6c05734c964c127679ea1a63c40da70a32a6a7e68b88c6e9e03968e93e458ce`.
 
 | Stable operation ID | Dart method | HTTP | Path |
 | --- | --- | --- | --- |
@@ -239,3 +239,4 @@
 | `GetPublicRunningMachineList` | `getPublicRunningMachineList` | GET | `/api/v1/public/statistics/running-units` |
 | `GetPublicRunningMachines` | `getPublicRunningMachines` | GET | `/api/v1/public/statistics/running-machines` |
 | `GetPortalStatus` | `getPortalStatus` | GET | `/api/v1/status` |
+| `GetUnitDocumentPreview` | `getUnitDocumentPreview` | GET | `/api/v1/documents/{cycleKid}/preview.svg` |
