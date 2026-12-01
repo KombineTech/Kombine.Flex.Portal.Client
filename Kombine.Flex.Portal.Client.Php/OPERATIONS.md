@@ -1,6 +1,6 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `5ced63e6df23daadfb4c98af7e7c011a9fd5783c26c78d2611a51aace5785349`).
+Generated from the bundled public OpenAPI snapshot (SHA-256 `d56ce91bcdb0a1520da0119119ba933844552cb48a82f4d74ac8276c531ccc42`).
 237 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
