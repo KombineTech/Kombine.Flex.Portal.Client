@@ -11,9 +11,13 @@ class PortalClient(BaseClient):
         'Resolve the Forbrug icon text from the most frequent authorized Log1 currency.'
         return self._request('GetBankAccountIcon', {'bankKid': bank_kid}, None)
 
-    def get_bank_account(self, bank_kid: str, *, from_: str | None = None, through: str | None = None, time_zone: str | None = None, period: int | None = None, location_kid: str | None = None, location_kids: list[str] | None = None, unit_kid: str | None = None, unit_kids: list[str] | None = None, user_kid: str | None = None, kind: str | None = None, include_zero: bool | None = None, include_bookings: bool | None = None, include_monthly: bool | None = None, offset: int | None = None, limit: int | None = None) -> AccountResponse:
+    def get_bank_account(self, bank_kid: str, *, from_: str | None = None, through: str | None = None, time_zone: str | None = None, period: int | None = None, location_kid: str | None = None, location_kids: list[str] | None = None, unit_kid: str | None = None, unit_kids: list[str] | None = None, user_kid: str | None = None, kind: str | None = None, include_zero: bool | None = None, include_bookings: bool | None = None, include_monthly: bool | None = None, offset: int | None = None, limit: int | None = None, defer_reversals: bool | None = None) -> AccountResponse:
         'Lists Account2 postings with full-selection totals per currency.'
-        return self._request('GetBankAccount', {'bankKid': bank_kid, 'From': from_, 'Through': through, 'TimeZone': time_zone, 'Period': period, 'LocationKid': location_kid, 'LocationKids': location_kids, 'UnitKid': unit_kid, 'UnitKids': unit_kids, 'UserKid': user_kid, 'Kind': kind, 'IncludeZero': include_zero, 'IncludeBookings': include_bookings, 'IncludeMonthly': include_monthly, 'Offset': offset, 'Limit': limit}, None)
+        return self._request('GetBankAccount', {'bankKid': bank_kid, 'From': from_, 'Through': through, 'TimeZone': time_zone, 'Period': period, 'LocationKid': location_kid, 'LocationKids': location_kids, 'UnitKid': unit_kid, 'UnitKids': unit_kids, 'UserKid': user_kid, 'Kind': kind, 'IncludeZero': include_zero, 'IncludeBookings': include_bookings, 'IncludeMonthly': include_monthly, 'Offset': offset, 'Limit': limit, 'deferReversals': defer_reversals}, None)
+
+    def get_bank_account_reversal_status(self, bank_kid: str, *, entry_kid: list[str] | None = None) -> list[AccountReversalStatusResponse]:
+        'Checks current reversal status for at most 50 exact postings visible to the active manager.'
+        return self._request('GetBankAccountReversalStatus', {'bankKid': bank_kid, 'entryKid': entry_kid}, None)
 
     def get_bank_account_revision(self, bank_kid: str, *, from_: str | None = None, through: str | None = None, time_zone: str | None = None, period: int | None = None, location_kid: str | None = None, location_kids: list[str] | None = None, unit_kid: str | None = None, unit_kids: list[str] | None = None, user_kid: str | None = None, kind: str | None = None, include_zero: bool | None = None, include_bookings: bool | None = None, include_monthly: bool | None = None, offset: int | None = None, limit: int | None = None) -> AccountRevisionResponse:
         'Checks whether filtered Account2 postings changed, including late arrivals with old event timestamps.'
@@ -535,10 +539,6 @@ class PortalClient(BaseClient):
         'Read the safe machine information from CycleInfo records tagged with this exact document.'
         return self._request('GetUnitDocumentCycleInfo', {'cycleKid': cycle_kid}, None)
 
-    def get_unit_document_measurements(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None) -> DocumentMeasurements:
-        'Read individual authorized source measurements without storage identifiers.'
-        return self._request('GetUnitDocumentMeasurements', {'cycleKid': cycle_kid, 'States': states, 'Settings': settings, 'HistoricalMeasurements': historical_measurements}, None)
-
     def get_unit_document_table(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None) -> DocumentTable:
         "Read a document's table as JSON with original values and column metadata."
         return self._request('GetUnitDocumentTable', {'cycleKid': cycle_kid, 'States': states, 'Settings': settings, 'HistoricalMeasurements': historical_measurements}, None)
@@ -546,6 +546,10 @@ class PortalClient(BaseClient):
     def get_unit_document_html(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None) -> PortalDownload:
         'View a document as a printable HTML table.'
         return self._request('GetUnitDocumentHtml', {'cycleKid': cycle_kid, 'States': states, 'Settings': settings, 'HistoricalMeasurements': historical_measurements}, None)
+
+    def get_unit_document_measurements(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None) -> DocumentMeasurements:
+        'Read individual authorized source measurements without storage identifiers.'
+        return self._request('GetUnitDocumentMeasurements', {'cycleKid': cycle_kid, 'States': states, 'Settings': settings, 'HistoricalMeasurements': historical_measurements}, None)
 
     def get_unit_document_svg(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None, width: int | None = None) -> PortalDownload:
         "Render a document's numeric series as an SVG chart, caching completed documents privately."
@@ -566,6 +570,10 @@ class PortalClient(BaseClient):
     def get_unit_document_icon(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None) -> PortalDownload:
         'Render the first WashDoc curve as a monochrome line icon.'
         return self._request('GetUnitDocumentIcon', {'cycleKid': cycle_kid, 'States': states, 'Settings': settings, 'HistoricalMeasurements': historical_measurements}, None)
+
+    def get_unit_document_preview(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None) -> PortalDownload:
+        'Render a compact shaded WashDoc preview with the most recent recorded machine error code.'
+        return self._request('GetUnitDocumentPreview', {'cycleKid': cycle_kid, 'States': states, 'Settings': settings, 'HistoricalMeasurements': historical_measurements}, None)
 
     def get_out_of_order_units(self, *, page_size: int | None = None, cursor: str | None = None) -> OutOfOrderPage:
         'List out-of-order machines, including manual, automatic and repair states.'
@@ -946,7 +954,3 @@ class PortalClient(BaseClient):
     def get_portal_status(self) -> ApiStatusResponse:
         'Gets public API availability. This does not check database readiness.'
         return self._request('GetPortalStatus', {}, None)
-
-    def get_unit_document_preview(self, cycle_kid: str, *, states: str | None = None, settings: str | None = None, historical_measurements: bool | None = None) -> PortalDownload:
-        'Render a compact shaded WashDoc preview with the most recent recorded machine error code.'
-        return self._request('GetUnitDocumentPreview', {'cycleKid': cycle_kid, 'States': states, 'Settings': settings, 'HistoricalMeasurements': historical_measurements}, None)

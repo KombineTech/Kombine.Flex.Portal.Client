@@ -162,6 +162,11 @@ namespace Kombine.Flex.Portal.Client.Compact20
         public string PaymentKind { get { return _PaymentKind; } set { _PaymentKind = value; } }
         private string _PaymentKind;
 
+        /// <summary>A possible reversal action, subject to the separate fresh status check.</summary>
+        [JsonField("reversalCandidate")]
+        public bool? ReversalCandidate { get { return _ReversalCandidate; } set { _ReversalCandidate = value; } }
+        private bool? _ReversalCandidate;
+
     }
 
     /// <summary>Most frequent authorized currency and the ready-to-render Forbrug icon.</summary>
@@ -247,10 +252,35 @@ namespace Kombine.Flex.Portal.Client.Compact20
         public AccountDayCount DayCount { get { return _DayCount; } set { _DayCount = value; } }
         private AccountDayCount _DayCount;
 
+        /// <summary>Whether the page deliberately omitted reversal statuses.</summary>
+        [JsonField("reversalsPending")]
+        public bool? ReversalsPending { get { return _ReversalsPending; } set { _ReversalsPending = value; } }
+        private bool? _ReversalsPending;
+
         /// <summary>FlexOrm-style receipt grouping of this page. Items/offset/limit remain posting-based.</summary>
         [JsonField("documents")]
         public AccountDocumentResponse[] Documents { get { return _Documents; } set { _Documents = value; } }
         private AccountDocumentResponse[] _Documents;
+
+    }
+
+    /// <summary>Current reversal state and authorized action for one requested posting.</summary>
+    public sealed class AccountReversalStatusResponse
+    {
+        /// <summary>kid</summary>
+        [JsonField("kid")]
+        public string Kid { get { return _Kid; } set { _Kid = value; } }
+        private string _Kid;
+
+        /// <summary>reversed</summary>
+        [JsonField("reversed")]
+        public bool? Reversed { get { return _Reversed; } set { _Reversed = value; } }
+        private bool? _Reversed;
+
+        /// <summary>canReverse</summary>
+        [JsonField("canReverse")]
+        public bool? CanReverse { get { return _CanReverse; } set { _CanReverse = value; } }
+        private bool? _CanReverse;
 
     }
 
@@ -1604,33 +1634,33 @@ namespace Kombine.Flex.Portal.Client.Compact20
 
     }
 
-    /// <summary>An existing same-unit document identified by its canonical KID and latest tagged Cycle timestamp.</summary>
-    public sealed class DocumentNeighbor
+    /// <summary>One authorized, sanitized source measurement; storage identifiers are not exposed.</summary>
+    public sealed class DocumentMeasurement
     {
-        /// <summary>kid</summary>
-        [JsonField("kid")]
-        public string Kid { get { return _Kid; } set { _Kid = value; } }
-        private string _Kid;
+        /// <summary>ms2000</summary>
+        [JsonField("ms2000")]
+        public long? Ms2000 { get { return _Ms2000; } set { _Ms2000 = value; } }
+        private long? _Ms2000;
 
-        /// <summary>lastActivityUtc ISO 8601 text, sent unchanged.</summary>
-        [JsonField("lastActivityUtc")]
-        public string LastActivityUtc { get { return _LastActivityUtc; } set { _LastActivityUtc = value; } }
-        private string _LastActivityUtc;
+        /// <summary>source</summary>
+        [JsonField("source")]
+        public string Source { get { return _Source; } set { _Source = value; } }
+        private string _Source;
 
-    }
+        /// <summary>fieldId</summary>
+        [JsonField("fieldId")]
+        public int? FieldId { get { return _FieldId; } set { _FieldId = value; } }
+        private int? _FieldId;
 
-    /// <summary>Previous (higher numeric Doc ID) and next (lower numeric Doc ID) documents. Null means no document exists in that direction.</summary>
-    public sealed class DocumentNeighbors
-    {
-        /// <summary>previous</summary>
-        [JsonField("previous")]
-        public DocumentNeighbor Previous { get { return _Previous; } set { _Previous = value; } }
-        private DocumentNeighbor _Previous;
+        /// <summary>field</summary>
+        [JsonField("field")]
+        public string Field { get { return _Field; } set { _Field = value; } }
+        private string _Field;
 
-        /// <summary>next</summary>
-        [JsonField("next")]
-        public DocumentNeighbor Next { get { return _Next; } set { _Next = value; } }
-        private DocumentNeighbor _Next;
+        /// <summary>text</summary>
+        [JsonField("text")]
+        public string Text { get { return _Text; } set { _Text = value; } }
+        private string _Text;
 
     }
 
@@ -1659,33 +1689,33 @@ namespace Kombine.Flex.Portal.Client.Compact20
 
     }
 
-    /// <summary>One authorized, sanitized source measurement; storage identifiers are not exposed.</summary>
-    public sealed class DocumentMeasurement
+    /// <summary>An existing same-unit document identified by its canonical KID and latest tagged Cycle timestamp.</summary>
+    public sealed class DocumentNeighbor
     {
-        /// <summary>ms2000</summary>
-        [JsonField("ms2000")]
-        public long? Ms2000 { get { return _Ms2000; } set { _Ms2000 = value; } }
-        private long? _Ms2000;
+        /// <summary>kid</summary>
+        [JsonField("kid")]
+        public string Kid { get { return _Kid; } set { _Kid = value; } }
+        private string _Kid;
 
-        /// <summary>source</summary>
-        [JsonField("source")]
-        public string Source { get { return _Source; } set { _Source = value; } }
-        private string _Source;
+        /// <summary>lastActivityUtc ISO 8601 text, sent unchanged.</summary>
+        [JsonField("lastActivityUtc")]
+        public string LastActivityUtc { get { return _LastActivityUtc; } set { _LastActivityUtc = value; } }
+        private string _LastActivityUtc;
 
-        /// <summary>fieldId</summary>
-        [JsonField("fieldId")]
-        public int? FieldId { get { return _FieldId; } set { _FieldId = value; } }
-        private int? _FieldId;
+    }
 
-        /// <summary>field</summary>
-        [JsonField("field")]
-        public string Field { get { return _Field; } set { _Field = value; } }
-        private string _Field;
+    /// <summary>Previous (higher numeric Doc ID) and next (lower numeric Doc ID) documents. Null means no document exists in that direction.</summary>
+    public sealed class DocumentNeighbors
+    {
+        /// <summary>previous</summary>
+        [JsonField("previous")]
+        public DocumentNeighbor Previous { get { return _Previous; } set { _Previous = value; } }
+        private DocumentNeighbor _Previous;
 
-        /// <summary>text</summary>
-        [JsonField("text")]
-        public string Text { get { return _Text; } set { _Text = value; } }
-        private string _Text;
+        /// <summary>next</summary>
+        [JsonField("next")]
+        public DocumentNeighbor Next { get { return _Next; } set { _Next = value; } }
+        private DocumentNeighbor _Next;
 
     }
 
@@ -8541,6 +8571,19 @@ namespace Kombine.Flex.Portal.Client.Compact20
         public int? Limit { get { return _Limit; } set { _Limit = value; } }
         private int? _Limit;
 
+        /// <summary>deferReversals</summary>
+        public bool? DeferReversals { get { return _DeferReversals; } set { _DeferReversals = value; } }
+        private bool? _DeferReversals;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetBankAccountReversalStatus. Null values use API defaults.</summary>
+    public sealed class GetBankAccountReversalStatusOptions
+    {
+        /// <summary>entryKid</summary>
+        public string[] EntryKid { get { return _EntryKid; } set { _EntryKid = value; } }
+        private string[] _EntryKid;
+
     }
 
     /// <summary>Optional query/header parameters for GetBankAccountRevision. Null values use API defaults.</summary>
@@ -9848,23 +9891,6 @@ namespace Kombine.Flex.Portal.Client.Compact20
 
     }
 
-    /// <summary>Optional query/header parameters for GetUnitDocumentMeasurements. Null values use API defaults.</summary>
-    public sealed class GetUnitDocumentMeasurementsOptions
-    {
-        /// <summary>Exact comma-separated eState names; omit for permitted states or empty for none.</summary>
-        public string States { get { return _States; } set { _States = value; } }
-        private string _States;
-
-        /// <summary>Exact comma-separated eSetting names; omit for permitted settings or empty for none.</summary>
-        public string Settings { get { return _Settings; } set { _Settings = value; } }
-        private string _Settings;
-
-        /// <summary>Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.</summary>
-        public bool? HistoricalMeasurements { get { return _HistoricalMeasurements; } set { _HistoricalMeasurements = value; } }
-        private bool? _HistoricalMeasurements;
-
-    }
-
     /// <summary>Optional query/header parameters for GetUnitDocumentTable. Null values use API defaults.</summary>
     public sealed class GetUnitDocumentTableOptions
     {
@@ -9884,6 +9910,23 @@ namespace Kombine.Flex.Portal.Client.Compact20
 
     /// <summary>Optional query/header parameters for GetUnitDocumentHtml. Null values use API defaults.</summary>
     public sealed class GetUnitDocumentHtmlOptions
+    {
+        /// <summary>Exact comma-separated eState names; omit for permitted states or empty for none.</summary>
+        public string States { get { return _States; } set { _States = value; } }
+        private string _States;
+
+        /// <summary>Exact comma-separated eSetting names; omit for permitted settings or empty for none.</summary>
+        public string Settings { get { return _Settings; } set { _Settings = value; } }
+        private string _Settings;
+
+        /// <summary>Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.</summary>
+        public bool? HistoricalMeasurements { get { return _HistoricalMeasurements; } set { _HistoricalMeasurements = value; } }
+        private bool? _HistoricalMeasurements;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetUnitDocumentMeasurements. Null values use API defaults.</summary>
+    public sealed class GetUnitDocumentMeasurementsOptions
     {
         /// <summary>Exact comma-separated eState names; omit for permitted states or empty for none.</summary>
         public string States { get { return _States; } set { _States = value; } }
@@ -9973,6 +10016,23 @@ namespace Kombine.Flex.Portal.Client.Compact20
 
     /// <summary>Optional query/header parameters for GetUnitDocumentIcon. Null values use API defaults.</summary>
     public sealed class GetUnitDocumentIconOptions
+    {
+        /// <summary>Exact comma-separated eState names; omit for permitted states or empty for none.</summary>
+        public string States { get { return _States; } set { _States = value; } }
+        private string _States;
+
+        /// <summary>Exact comma-separated eSetting names; omit for permitted settings or empty for none.</summary>
+        public string Settings { get { return _Settings; } set { _Settings = value; } }
+        private string _Settings;
+
+        /// <summary>Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.</summary>
+        public bool? HistoricalMeasurements { get { return _HistoricalMeasurements; } set { _HistoricalMeasurements = value; } }
+        private bool? _HistoricalMeasurements;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetUnitDocumentPreview. Null values use API defaults.</summary>
+    public sealed class GetUnitDocumentPreviewOptions
     {
         /// <summary>Exact comma-separated eState names; omit for permitted states or empty for none.</summary>
         public string States { get { return _States; } set { _States = value; } }
@@ -10503,23 +10563,6 @@ namespace Kombine.Flex.Portal.Client.Compact20
         /// <summary>cursor</summary>
         public string Cursor { get { return _Cursor; } set { _Cursor = value; } }
         private string _Cursor;
-
-    }
-
-    /// <summary>Optional query/header parameters for GetUnitDocumentPreview. Null values use API defaults.</summary>
-    public sealed class GetUnitDocumentPreviewOptions
-    {
-        /// <summary>Exact comma-separated eState names; omit for permitted states or empty for none.</summary>
-        public string States { get { return _States; } set { _States = value; } }
-        private string _States;
-
-        /// <summary>Exact comma-separated eSetting names; omit for permitted settings or empty for none.</summary>
-        public string Settings { get { return _Settings; } set { _Settings = value; } }
-        private string _Settings;
-
-        /// <summary>Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.</summary>
-        public bool? HistoricalMeasurements { get { return _HistoricalMeasurements; } set { _HistoricalMeasurements = value; } }
-        private bool? _HistoricalMeasurements;
 
     }
 

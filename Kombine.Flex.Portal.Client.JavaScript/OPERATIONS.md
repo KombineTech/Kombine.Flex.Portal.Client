@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- |
 | `GetBankAccountIcon` | `get_bank_account_icon` | `getBankAccountIcon` | GET | `/api/v1/banks/{bankKid}/account/icon` |
 | `GetBankAccount` | `get_bank_account` | `getBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
+| `GetBankAccountReversalStatus` | `get_bank_account_reversal_status` | `getBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | `get_bank_account_revision` | `getBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `ReverseBankAccountEntry` | `reverse_bank_account_entry` | `reverseBankAccountEntry` | POST | `/api/v1/banks/{bankKid}/account/{transactionKid}/reversal` |
 | `GetObjectAddress` | `get_object_address` | `getObjectAddress` | GET | `/api/v1/addresses/{kid}` |
@@ -134,14 +135,15 @@
 | `GetUnitDocumentsCount` | `get_unit_documents_count` | `getUnitDocumentsCount` | GET | `/api/v1/units/{unitKid}/documents/count` |
 | `GetUnitDocumentNeighbors` | `get_unit_document_neighbors` | `getUnitDocumentNeighbors` | GET | `/api/v1/documents/{cycleKid}/neighbors` |
 | `GetUnitDocumentCycleInfo` | `get_unit_document_cycle_info` | `getUnitDocumentCycleInfo` | GET | `/api/v1/documents/{cycleKid}/cycle-info` |
-| `GetUnitDocumentMeasurements` | `get_unit_document_measurements` | `getUnitDocumentMeasurements` | GET | `/api/v1/documents/{cycleKid}/measurements` |
 | `GetUnitDocumentTable` | `get_unit_document_table` | `getUnitDocumentTable` | GET | `/api/v1/documents/{cycleKid}/table` |
 | `GetUnitDocumentHtml` | `get_unit_document_html` | `getUnitDocumentHtml` | GET | `/api/v1/documents/{cycleKid}/table.html` |
+| `GetUnitDocumentMeasurements` | `get_unit_document_measurements` | `getUnitDocumentMeasurements` | GET | `/api/v1/documents/{cycleKid}/measurements` |
 | `GetUnitDocumentSvg` | `get_unit_document_svg` | `getUnitDocumentSvg` | GET | `/api/v1/documents/{cycleKid}/graph.svg` |
 | `GetUnitDocumentSvg2` | `get_unit_document_svg2` | `getUnitDocumentSvg2` | GET | `/api/v1/documents/{cycleKid}/graph2.svg` |
 | `GetUnitDocumentGraph` | `get_unit_document_graph` | `getUnitDocumentGraph` | GET | `/api/v1/documents/{cycleKid}/graph` |
 | `GetUnitDocumentPng` | `get_unit_document_png` | `getUnitDocumentPng` | GET | `/api/v1/documents/{cycleKid}/graph.png` |
 | `GetUnitDocumentIcon` | `get_unit_document_icon` | `getUnitDocumentIcon` | GET | `/api/v1/documents/{cycleKid}/icon.svg` |
+| `GetUnitDocumentPreview` | `get_unit_document_preview` | `getUnitDocumentPreview` | GET | `/api/v1/documents/{cycleKid}/preview.svg` |
 | `GetOutOfOrderUnits` | `get_out_of_order_units` | `getOutOfOrderUnits` | GET | `/api/v1/units/out-of-service` |
 | `RestoreOutOfOrderUnit` | `restore_out_of_order_unit` | `restoreOutOfOrderUnit` | POST | `/api/v1/units/{unitKid}/out-of-service/restore` |
 | `GetUnitExportCount` | `get_unit_export_count` | `getUnitExportCount` | GET | `/api/v1/units/export-count` |
@@ -237,4 +239,3 @@
 | `GetPublicRunningMachineList` | `get_public_running_machine_list` | `getPublicRunningMachineList` | GET | `/api/v1/public/statistics/running-units` |
 | `GetPublicRunningMachines` | `get_public_running_machines` | `getPublicRunningMachines` | GET | `/api/v1/public/statistics/running-machines` |
 | `GetPortalStatus` | `get_portal_status` | `getPortalStatus` | GET | `/api/v1/status` |
-| `GetUnitDocumentPreview` | `get_unit_document_preview` | `getUnitDocumentPreview` | GET | `/api/v1/documents/{cycleKid}/preview.svg` |

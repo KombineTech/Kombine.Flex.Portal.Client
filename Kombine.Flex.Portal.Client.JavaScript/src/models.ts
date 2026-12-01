@@ -67,6 +67,8 @@ export interface AccountEntryResponse {
   "isAnonymized"?: boolean;
   /** Credit, ReserveRefund or Managed for payment-managed lines; empty otherwise. No payment IDs. */
   "paymentKind"?: string | null;
+  /** A possible reversal action, subject to the separate fresh status check. */
+  "reversalCandidate"?: boolean;
 }
 
 /** Most frequent authorized currency and the ready-to-render Forbrug icon. */
@@ -105,8 +107,20 @@ export interface AccountResponse {
   "revision"?: string | null;
   /** dayCount */
   "dayCount"?: AccountDayCount;
+  /** Whether the page deliberately omitted reversal statuses. */
+  "reversalsPending"?: boolean;
   /** FlexOrm-style receipt grouping of this page. Items/offset/limit remain posting-based. */
   "documents"?: (AccountDocumentResponse)[] | null;
+}
+
+/** Current reversal state and authorized action for one requested posting. */
+export interface AccountReversalStatusResponse {
+  /** kid */
+  "kid"?: string | null;
+  /** reversed */
+  "reversed"?: boolean;
+  /** canReverse */
+  "canReverse"?: boolean;
 }
 
 /** Opaque revision of the filtered posting set; not an insertion time, cursor or access grant. */
@@ -749,20 +763,18 @@ export interface DocumentColumn {
   "iconKid"?: string | null;
 }
 
-/** An existing same-unit document identified by its canonical KID and latest tagged Cycle timestamp. */
-export interface DocumentNeighbor {
-  /** kid */
-  "kid"?: string | null;
-  /** lastActivityUtc */
-  "lastActivityUtc"?: string;
-}
-
-/** Previous (higher numeric Doc ID) and next (lower numeric Doc ID) documents. Null means no document exists in that direction. */
-export interface DocumentNeighbors {
-  /** previous */
-  "previous"?: DocumentNeighbor;
-  /** next */
-  "next"?: DocumentNeighbor;
+/** One authorized, sanitized source measurement; storage identifiers are not exposed. */
+export interface DocumentMeasurement {
+  /** ms2000 */
+  "ms2000"?: bigint;
+  /** source */
+  "source"?: string | null;
+  /** fieldId */
+  "fieldId"?: number;
+  /** field */
+  "field"?: string | null;
+  /** text */
+  "text"?: string | null;
 }
 
 /** Source measurements for a single authorized cycle. */
@@ -777,18 +789,20 @@ export interface DocumentMeasurements {
   "rows"?: (DocumentMeasurement)[] | null;
 }
 
-/** One authorized, sanitized source measurement; storage identifiers are not exposed. */
-export interface DocumentMeasurement {
-  /** ms2000 */
-  "ms2000"?: bigint;
-  /** source */
-  "source"?: string | null;
-  /** fieldId */
-  "fieldId"?: number;
-  /** field */
-  "field"?: string | null;
-  /** text */
-  "text"?: string | null;
+/** An existing same-unit document identified by its canonical KID and latest tagged Cycle timestamp. */
+export interface DocumentNeighbor {
+  /** kid */
+  "kid"?: string | null;
+  /** lastActivityUtc */
+  "lastActivityUtc"?: string;
+}
+
+/** Previous (higher numeric Doc ID) and next (lower numeric Doc ID) documents. Null means no document exists in that direction. */
+export interface DocumentNeighbors {
+  /** previous */
+  "previous"?: DocumentNeighbor;
+  /** next */
+  "next"?: DocumentNeighbor;
 }
 
 /** Only columns with data are returned, with values indexed by column position. A missing cell is null; a stored null is a cell with null text/value. */
@@ -3985,6 +3999,11 @@ export interface GetBankAccountOptions {
   includeMonthly?: boolean;
   offset?: number;
   limit?: number;
+  deferReversals?: boolean;
+}
+
+export interface GetBankAccountReversalStatusOptions {
+  entryKid?: (string)[];
 }
 
 export interface GetBankAccountRevisionOptions {
@@ -4427,12 +4446,6 @@ export interface GetUnitDocumentsCountOptions {
   date?: string;
 }
 
-export interface GetUnitDocumentMeasurementsOptions {
-  states?: string;
-  settings?: string;
-  historicalMeasurements?: boolean;
-}
-
 export interface GetUnitDocumentTableOptions {
   states?: string;
   settings?: string;
@@ -4440,6 +4453,12 @@ export interface GetUnitDocumentTableOptions {
 }
 
 export interface GetUnitDocumentHtmlOptions {
+  states?: string;
+  settings?: string;
+  historicalMeasurements?: boolean;
+}
+
+export interface GetUnitDocumentMeasurementsOptions {
   states?: string;
   settings?: string;
   historicalMeasurements?: boolean;
@@ -4471,6 +4490,12 @@ export interface GetUnitDocumentPngOptions {
 }
 
 export interface GetUnitDocumentIconOptions {
+  states?: string;
+  settings?: string;
+  historicalMeasurements?: boolean;
+}
+
+export interface GetUnitDocumentPreviewOptions {
   states?: string;
   settings?: string;
   historicalMeasurements?: boolean;
@@ -4656,11 +4681,5 @@ export interface GetPublicDisp73Options {
 export interface GetPublicScopedUnitProgressOptions {
   pageSize?: number;
   cursor?: string;
-}
-
-export interface GetUnitDocumentPreviewOptions {
-  states?: string;
-  settings?: string;
-  historicalMeasurements?: boolean;
 }
 

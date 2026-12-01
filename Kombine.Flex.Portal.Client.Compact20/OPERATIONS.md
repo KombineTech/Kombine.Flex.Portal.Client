@@ -32,6 +32,7 @@
 | `GetActiveTerminalCount` | GET | `/api/v1/terminals/active-count` |
 | `GetActiveUnitCount` | GET | `/api/v1/units/active-count` |
 | `GetBankAccountIcon` | GET | `/api/v1/banks/{bankKid}/account/icon` |
+| `GetBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `GetBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
 | `GetBankBookings` | GET | `/api/v1/banks/{bankKid}/bookings` |

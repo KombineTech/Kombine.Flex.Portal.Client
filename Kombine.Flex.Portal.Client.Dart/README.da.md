@@ -1,3 +1,5 @@
+Version 0.30.2 tilføjer opslag af tilbageførselsstatus for autoriserede poster i Forbrug.
+
 Version 0.30.1 tilføjer en adgangskontrolleret WashDoc-forhåndsvisning og medtager fejlkoder fra CycleInfo.
 
 Version 0.30.0 indeholder beskyttede widgets til administratoraktivitet og driftsbelastning.
@@ -28,7 +30,7 @@ Version 0.3.0 flytter ConvertToolTime og InspectToolKid til /api/v1/tenant/tools
 
 # Kombine Flex Portal Dart-klient
 
-Version **0.30.1** dækker **236 operationer** fra den medfølgende OpenAPI-kontrakt. Pak ZIP-filen ud ved siden af dit projekt, tilføj nedenstående sti i `pubspec.yaml`, og kør `dart pub get` eller `flutter pub get`. Eksemplets legitimationsoplysninger leveres af din applikation.
+Version **0.30.2** dækker **237 operationer** fra den medfølgende OpenAPI-kontrakt. Pak ZIP-filen ud ved siden af dit projekt, tilføj nedenstående sti i `pubspec.yaml`, og kør `dart pub get` eller `flutter pub get`. Eksemplets legitimationsoplysninger leveres af din applikation.
 
 ```yaml
 dependencies:

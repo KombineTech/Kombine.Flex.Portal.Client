@@ -1,7 +1,7 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `e6c05734c964c127679ea1a63c40da70a32a6a7e68b88c6e9e03968e93e458ce`).
-236 operations. Business permissions are enforced by the API.
+Generated from the bundled public OpenAPI snapshot (SHA-256 `5ced63e6df23daadfb4c98af7e7c011a9fd5783c26c78d2611a51aace5785349`).
+237 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
 | --- | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `e6c05734c964c127679
 | `getActiveTerminalCount` | `GetActiveTerminalCount` | GET | `/api/v1/terminals/active-count` | Bearer |
 | `getActiveUnitCount` | `GetActiveUnitCount` | GET | `/api/v1/units/active-count` | Bearer |
 | `getBankAccountIcon` | `GetBankAccountIcon` | GET | `/api/v1/banks/{bankKid}/account/icon` | Bearer |
+| `getBankAccountReversalStatus` | `GetBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` | Bearer |
 | `getBankAccountRevision` | `GetBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` | Bearer |
 | `getBankAccount` | `GetBankAccount` | GET | `/api/v1/banks/{bankKid}/account` | Bearer |
 | `getBankBookings` | `GetBankBookings` | GET | `/api/v1/banks/{bankKid}/bookings` | Bearer |

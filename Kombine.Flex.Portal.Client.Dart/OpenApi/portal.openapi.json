@@ -139,7 +139,7 @@
           "Accounts"
         ],
         "summary": "Lists Account2 postings with full-selection totals per currency.",
-        "description": "### Access\r\n            \r\n- Requires **Account2** and **Bank, Location, Unit and User Read**.\r\n- Location grants limit the rows, totals and available filter choices.\r\n- No business data is read when access is denied.\r\n            \r\n### Filters and paging\r\n            \r\n- Repeat `locationKids` for up to 1000 authorized locations; the same selection applies to totals, revision and export.\r\n- Repeat `unitKids` for up to 255 authorized canonical units, matched by location and unit together; the same selection applies to totals, revision and export. The legacy single `unitKid` remains supported.\r\n- `from` defaults to **today** in `Europe/Copenhagen`, inclusively. Omitted `through` leaves the upper date boundary open and the response's `through` is null.\r\n- An explicit `through` remains inclusive and limits the interval to **367 days**. Page, export and database timeout limits also apply to open-ended selections.\r\n- An explicit `period` replaces the date filter.\r\n- Sorted oldest first by event time (MS2000), then by location and unit. Continue toward newer entries with increasing offsets.\r\n- `dayCount` counts all matching postings through the last returned item's entire local day in `timeZone`, including matching earlier days. It honors period and all other filters; it is independent of offset/limit except for that final day. The lookahead row is excluded when choosing the day. Empty pages return `{through:null, entries:0}`. Full-selection `totals` are unchanged.\r\n- `offset`: **0–100,000**. `limit`: **1–200**, default **50**. HTTP responses remain `no-store`.\r\n            \r\n### Settlement periods\r\n            \r\n- The latest **100 closed period IDs** come from bank-level **LogA**.\r\n- With location-limited access, each offered period must also contain an authorized **Log1** posting.\r\n- Period **0** remains explicitly selectable. Any nonnegative period can be requested explicitly.\r\n- Positive periods are closed: their postings and membership do not change. Authorized raw selections may be reused from a bounded, in-memory cache without time expiry; eviction or an API restart requires a new read.\r\n- Existing raw **Period 0** postings may be reused for at most **one hour per row**, measured from that row's load time. Adding a row never extends older rows' expiry. SQL still discovers matching membership and numeric metadata on every Data read; new, expired or metadata-changed rows are loaded, and rows that moved to a closed period or no longer match are removed from the open selection.\r\n- Closed and open selections share a **1 GiB**, **8192-selection** least-recently-used memory budget per tenant/API instance, allocated on demand. Cache identity includes tenant, bank, period, authorized scope and every stable filter that constrained the selection. Oversized selections and unsupported legacy currency forms use the original SQL path.\r\n- MS2000 does not determine period membership: a new period may contain older event timestamps. Date selections must still discover these postings. Current retention, display labels and refund state are applied separately from cached raw postings.\r\n            \r\n### Amounts and timestamps\r\n            \r\n- `amountMinor` preserves the signed Log1 amount. Totals describe **filtered movements**, not an account balance.\r\n- `MS2000` / `recordedAtUtc` is the event time, not an insertion watermark. Older postings may arrive days later.\r\n            \r\n### Receipts and retention\r\n            \r\n- `documents` groups this page only; merge further pages by `documentKey`. `items`, offsets and limits remain posting-based.\r\n- Positive DocId groups stay within the same resident, location and period. Missing/invalid IDs and payment-managed lines remain standalone.\r\n- `description` uses decoded `Kombine.Flex.FlexDto.KrumbValue.TransactionLine.ToString()` text, with numeric localization placeholders resolved by the API.\r\n- Safely displayable text-only legacy descriptions remain supported; absent DTO text uses a safe fallback. Raw JSON and payment identifiers are never exposed.\r\n- `LawAccountingYears` and `LawSurveillanceDays` come from tenant Log24 with positive manager Log7 overrides.\r\n- Expired identities become the GDPR user KID with empty names/numbers, safe description and `isAnonymized=true`.\r\n- An explicit `userKid` excludes expired entries. Amounts remain in unfiltered bank totals. Zero/missing retention means no identity retention.\r\n- `paymentKind` is Credit, ReserveRefund or Managed, or empty. Payment identifiers are never returned.\r\n- Payment-managed and expired entries cannot use ordinary reversal. No external payment workflow is invoked.\r\n            \r\n### Revisions and refresh\r\n            \r\n- `revision` fingerprints the complete filtered posting set: identities, periods and monetary totals. It is independent of `offset` and `limit`.\r\n- **Compare revisions across pages.** If they differ, discard the accumulated pages and reload them.\r\n- Use `GetBankAccountRevision` for lightweight polling.\r\n- A revision is not a cursor, authorization token or frozen snapshot. Display labels may change independently.\r\n            \r\n### Errors\r\n            \r\n**HTTP 403** keeps code `forbidden`. After tab/resource authorization, the optional `reason` identifies a missing Read permission:\r\n`missing-bank-read`, `missing-location-read`, `missing-unit-read` or `missing-user-read`.\r\n            \r\n**HTTP 503** uses these codes:\r\n            \r\n- `periods-timeout`: period SQL exceeded its **10-second** limit.\r\n- `storage-timeout`: another SQL command timed out.\r\n- `storage-text-comparison`: a collation error occurred.\r\n            \r\nAvoid automatic retry loops.",
+        "description": "### Access\r\n            \r\n- Requires **Account2** and **Bank, Location, Unit and User Read**.\r\n- Location grants limit the rows, totals and available filter choices.\r\n- No business data is read when access is denied.\r\n            \r\n### Filters and paging\r\n            \r\n- Repeat `locationKids` for up to 1000 authorized locations; the same selection applies to totals, revision and export.\r\n- Repeat `unitKids` for up to 255 authorized canonical units, matched by location and unit together; the same selection applies to totals, revision and export. The legacy single `unitKid` remains supported.\r\n- `from` defaults to **today** in `Europe/Copenhagen`, inclusively. Omitted `through` leaves the upper date boundary open and the response's `through` is null.\r\n- An explicit `through` remains inclusive and limits the interval to **367 days**. Page, export and database timeout limits also apply to open-ended selections.\r\n- An explicit `period` replaces the date filter.\r\n- Sorted oldest first by event time (MS2000), then by location and unit. Continue toward newer entries with increasing offsets.\r\n- `dayCount` counts all matching postings through the last returned item's entire local day in `timeZone`, including matching earlier days. It honors period and all other filters; it is independent of offset/limit except for that final day. The lookahead row is excluded when choosing the day. Empty pages return `{through:null, entries:0}`. Full-selection `totals` are unchanged.\r\n- `offset`: **0–100,000**. `limit`: **1–200**, default **50**. HTTP responses remain `no-store`.\r\n            \r\n### Settlement periods\r\n            \r\n- The latest **100 closed period IDs** come from bank-level **LogA** and are cached for up to 24 hours within the authorized scope.\r\n- With location-limited access, each offered period must also contain an authorized **Log1** posting.\r\n- Period **0** remains explicitly selectable. Any nonnegative period can be requested explicitly.\r\n- Positive periods are closed: their postings and membership do not change. Authorized raw selections may be reused from a bounded, in-memory cache without time expiry; eviction or an API restart requires a new read.\r\n- Existing raw **Period 0** postings may be reused for at most **one hour per row**, measured from that row's load time. Adding a row never extends older rows' expiry. SQL still discovers matching membership and numeric metadata on every Data read; new, expired or metadata-changed rows are loaded, and rows that moved to a closed period or no longer match are removed from the open selection.\r\n- Closed and open selections share a **1 GiB**, **8192-selection** least-recently-used memory budget per tenant/API instance, allocated on demand. Cache identity includes tenant, bank, period, authorized scope and every stable filter that constrained the selection. Oversized selections and unsupported legacy currency forms use the original SQL path.\r\n- MS2000 does not determine period membership: a new period may contain older event timestamps. Date selections must still discover these postings. Current retention, display labels and refund state are applied separately from cached raw postings.\r\n            \r\n### Amounts and timestamps\r\n            \r\n- `amountMinor` preserves the signed Log1 amount. Totals describe **filtered movements**, not an account balance.\r\n- `MS2000` / `recordedAtUtc` is the event time, not an insertion watermark. Older postings may arrive days later.\r\n            \r\n### Receipts and retention\r\n            \r\n- `documents` groups this page only; merge further pages by `documentKey`. `items`, offsets and limits remain posting-based.\r\n- Positive DocId groups stay within the same resident, location and period. Missing/invalid IDs and payment-managed lines remain standalone.\r\n- `description` uses decoded `Kombine.Flex.FlexDto.KrumbValue.TransactionLine.ToString()` text, with numeric localization placeholders resolved by the API.\r\n- Safely displayable text-only legacy descriptions remain supported; absent DTO text uses a safe fallback. Raw JSON and payment identifiers are never exposed.\r\n- `LawAccountingYears` and `LawSurveillanceDays` come from tenant Log24 with positive manager Log7 overrides.\r\n- Expired identities become the GDPR user KID with empty names/numbers, safe description and `isAnonymized=true`.\r\n- An explicit `userKid` excludes expired entries. Amounts remain in unfiltered bank totals. Zero/missing retention means no identity retention.\r\n- `paymentKind` is Credit, ReserveRefund or Managed, or empty. Payment identifiers are never returned.\r\n- Payment-managed and expired entries cannot use ordinary reversal. No external payment workflow is invoked.\r\n            \r\n### Revisions and refresh\r\n            \r\n- `revision` fingerprints the complete filtered posting set: identities, periods and monetary totals. It is independent of `offset` and `limit`.\r\n- **Compare revisions across pages.** If they differ, discard the accumulated pages and reload them.\r\n- Use `GetBankAccountRevision` for lightweight polling.\r\n- A revision is not a cursor, authorization token or frozen snapshot. Display labels may change independently.\r\n            \r\n### Errors\r\n            \r\n**HTTP 403** keeps code `forbidden`. After tab/resource authorization, the optional `reason` identifies a missing Read permission:\r\n`missing-bank-read`, `missing-location-read`, `missing-unit-read` or `missing-user-read`.\r\n            \r\n**HTTP 503** uses these codes:\r\n            \r\n- `periods-timeout`: period SQL exceeded its **10-second** limit.\r\n- `storage-timeout`: another SQL command timed out.\r\n- `storage-text-comparison`: a collation error occurred.\r\n            \r\nAvoid automatic retry loops.",
         "operationId": "GetBankAccount",
         "parameters": [
           {
@@ -280,6 +280,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "deferReversals",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -379,6 +387,71 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/banks/{bankKid}/account/reversal-status": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Checks current reversal status for at most 50 exact postings visible to the active manager.",
+        "operationId": "GetBankAccountReversalStatus",
+        "parameters": [
+          {
+            "name": "bankKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryKid",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountReversalStatusResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountReversalStatusResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountReversalStatusResponse"
+                  }
                 }
               }
             }
@@ -22062,197 +22135,6 @@
         ]
       }
     },
-    "/api/v1/documents/{cycleKid}/measurements": {
-      "get": {
-        "tags": [
-          "UnitDocuments"
-        ],
-        "summary": "Read individual authorized source measurements without storage identifiers.",
-        "description": "Uses the same access and field selection as the document table. Preserves duplicate measurements. CycleInfo is sanitized; source tags are not returned.",
-        "operationId": "GetUnitDocumentMeasurements",
-        "parameters": [
-          {
-            "name": "cycleKid",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "States",
-            "in": "query",
-            "description": "Exact comma-separated eState names; omit for permitted states or empty for none.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Settings",
-            "in": "query",
-            "description": "Exact comma-separated eSetting names; omit for permitted settings or empty for none.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "HistoricalMeasurements",
-            "in": "query",
-            "description": "Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/DocumentMeasurements"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DocumentMeasurements"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DocumentMeasurements"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Content",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ManagerBearer": []
-          }
-        ]
-      }
-    },
     "/api/v1/documents/{cycleKid}/table": {
       "get": {
         "tags": [
@@ -22552,6 +22434,197 @@
             "description": "Service Unavailable",
             "content": {
               "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/documents/{cycleKid}/measurements": {
+      "get": {
+        "tags": [
+          "UnitDocuments"
+        ],
+        "summary": "Read individual authorized source measurements without storage identifiers.",
+        "description": "Uses the same access and field selection as the document table. Preserves duplicate measurements. CycleInfo is sanitized; source tags are not returned.",
+        "operationId": "GetUnitDocumentMeasurements",
+        "parameters": [
+          {
+            "name": "cycleKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "States",
+            "in": "query",
+            "description": "Exact comma-separated eState names; omit for permitted states or empty for none.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Settings",
+            "in": "query",
+            "description": "Exact comma-separated eSetting names; omit for permitted settings or empty for none.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "HistoricalMeasurements",
+            "in": "query",
+            "description": "Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentMeasurements"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentMeasurements"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentMeasurements"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -23140,6 +23213,128 @@
         "summary": "Render the first WashDoc curve as a monochrome line icon.",
         "description": "Uses the same authorized historical measurements, cycle window and private graph artifact as GetUnitDocumentSvg2.\r\nUses only the first available curve in graph-picker order, reduced while preserving local peaks.\r\n24-unit square with a yellow background when the latest tagged CycleInfo contains a positive machine error code, otherwise transparent.\r\nThe line shows the shape of the curve without a quantitative reading scale.\r\nAccess and visibility are checked before every cache lookup. Finished artifacts share the graph cache; responses use no-store.\r\nEmpty/non-numeric measurements return 422. Clients should load visible previews lazily with bounded concurrency.",
         "operationId": "GetUnitDocumentIcon",
+        "parameters": [
+          {
+            "name": "cycleKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "States",
+            "in": "query",
+            "description": "Exact comma-separated eState names; omit for permitted states or empty for none.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Settings",
+            "in": "query",
+            "description": "Exact comma-separated eSetting names; omit for permitted settings or empty for none.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "HistoricalMeasurements",
+            "in": "query",
+            "description": "Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/documents/{cycleKid}/preview.svg": {
+      "get": {
+        "tags": [
+          "UnitDocuments"
+        ],
+        "summary": "Render a compact shaded WashDoc preview with the most recent recorded machine error code.",
+        "description": "Uses the same authorization, historical measurements, field selection and private graph cache as GetUnitDocumentIcon.\r\nDraws up to two colored curves and adds a yellow code badge when the latest tagged CycleInfo has a positive code.\r\nThe SVG title lists the distinct positive codes from that sample, most recent first. Responses use no-store.",
+        "operationId": "GetUnitDocumentPreview",
         "parameters": [
           {
             "name": "cycleKid",
@@ -32259,128 +32454,6 @@
           }
         }
       }
-    },
-    "/api/v1/documents/{cycleKid}/preview.svg": {
-      "get": {
-        "tags": [
-          "UnitDocuments"
-        ],
-        "summary": "Render a compact shaded WashDoc preview with the most recent recorded machine error code.",
-        "description": "Uses the same authorization, historical measurements, field selection and private graph cache as GetUnitDocumentIcon.\r\nDraws up to two colored curves and adds a yellow code badge when the latest tagged CycleInfo has a positive code.\r\nThe SVG title lists the distinct positive codes from that sample, most recent first. Responses use no-store.",
-        "operationId": "GetUnitDocumentPreview",
-        "parameters": [
-          {
-            "name": "cycleKid",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "States",
-            "in": "query",
-            "description": "Exact comma-separated eState names; omit for permitted states or empty for none.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Settings",
-            "in": "query",
-            "description": "Exact comma-separated eSetting names; omit for permitted settings or empty for none.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "HistoricalMeasurements",
-            "in": "query",
-            "description": "Also permit the fixed historical WashDoc measurement/event fields, independently of today's unit model. Default false; graph2 always enables this.",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "image/svg+xml": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "image/svg+xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "image/svg+xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "image/svg+xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "image/svg+xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Content",
-            "content": {
-              "image/svg+xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "image/svg+xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ManagerBearer": []
-          }
-        ]
-      }
     }
   },
   "components": {
@@ -32528,6 +32601,10 @@
             "type": "string",
             "description": "Credit, ReserveRefund or Managed for payment-managed lines; empty otherwise. No payment IDs.",
             "nullable": true
+          },
+          "reversalCandidate": {
+            "type": "boolean",
+            "description": "A possible reversal action, subject to the separate fresh status check."
           }
         },
         "additionalProperties": false,
@@ -32616,6 +32693,10 @@
           "dayCount": {
             "$ref": "#/components/schemas/AccountDayCount"
           },
+          "reversalsPending": {
+            "type": "boolean",
+            "description": "Whether the page deliberately omitted reversal statuses."
+          },
           "documents": {
             "type": "array",
             "items": {
@@ -32628,6 +32709,23 @@
         },
         "additionalProperties": false,
         "description": "Filtered postings, full-selection totals and server-resolved query defaults. No computed resident balance is implied."
+      },
+      "AccountReversalStatusResponse": {
+        "type": "object",
+        "properties": {
+          "kid": {
+            "type": "string",
+            "nullable": true
+          },
+          "reversed": {
+            "type": "boolean"
+          },
+          "canReverse": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Current reversal state and authorized action for one requested posting."
       },
       "AccountRevisionResponse": {
         "type": "object",
@@ -33974,6 +34072,58 @@
         "additionalProperties": false,
         "description": "Stable enum column metadata; kind is state or setting."
       },
+      "DocumentMeasurement": {
+        "type": "object",
+        "properties": {
+          "ms2000": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "fieldId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "field": {
+            "type": "string",
+            "nullable": true
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One authorized, sanitized source measurement; storage identifiers are not exposed."
+      },
+      "DocumentMeasurements": {
+        "type": "object",
+        "properties": {
+          "cycleKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "finished": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentMeasurement"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Source measurements for a single authorized cycle."
+      },
       "DocumentNeighbor": {
         "type": "object",
         "properties": {
@@ -34001,58 +34151,6 @@
         },
         "additionalProperties": false,
         "description": "Previous (higher numeric Doc ID) and next (lower numeric Doc ID) documents. Null means no document exists in that direction."
-      },
-      "DocumentMeasurements": {
-        "type": "object",
-        "properties": {
-          "cycleKid": {
-            "type": "string",
-            "nullable": true
-          },
-          "unitKid": {
-            "type": "string",
-            "nullable": true
-          },
-          "finished": {
-            "type": "boolean"
-          },
-          "rows": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DocumentMeasurement"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "description": "Source measurements for a single authorized cycle."
-      },
-      "DocumentMeasurement": {
-        "type": "object",
-        "properties": {
-          "ms2000": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "source": {
-            "type": "string",
-            "nullable": true
-          },
-          "fieldId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "field": {
-            "type": "string",
-            "nullable": true
-          },
-          "text": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "description": "One authorized, sanitized source measurement; storage identifiers are not exposed."
       },
       "DocumentTable": {
         "type": "object",

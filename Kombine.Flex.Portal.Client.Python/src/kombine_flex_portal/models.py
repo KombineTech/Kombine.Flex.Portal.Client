@@ -38,6 +38,7 @@ AccountEntryResponse = TypedDict('AccountEntryResponse', {
     'documentId': 'int | None',
     'isAnonymized': 'bool',
     'paymentKind': 'str | None',
+    'reversalCandidate': 'bool',
 }, total=False)
 
 AccountIconResponse = TypedDict('AccountIconResponse', {
@@ -59,7 +60,14 @@ AccountResponse = TypedDict('AccountResponse', {
     'hasMore': 'bool',
     'revision': 'str | None',
     'dayCount': 'AccountDayCount',
+    'reversalsPending': 'bool',
     'documents': 'list[AccountDocumentResponse] | None',
+}, total=False)
+
+AccountReversalStatusResponse = TypedDict('AccountReversalStatusResponse', {
+    'kid': 'str | None',
+    'reversed': 'bool',
+    'canReverse': 'bool',
 }, total=False)
 
 AccountRevisionResponse = TypedDict('AccountRevisionResponse', {
@@ -432,14 +440,12 @@ DocumentColumn = TypedDict('DocumentColumn', {
     'iconKid': 'str | None',
 }, total=False)
 
-DocumentNeighbor = TypedDict('DocumentNeighbor', {
-    'kid': 'str | None',
-    'lastActivityUtc': 'str',
-}, total=False)
-
-DocumentNeighbors = TypedDict('DocumentNeighbors', {
-    'previous': 'DocumentNeighbor',
-    'next': 'DocumentNeighbor',
+DocumentMeasurement = TypedDict('DocumentMeasurement', {
+    'ms2000': 'int',
+    'source': 'str | None',
+    'fieldId': 'int',
+    'field': 'str | None',
+    'text': 'str | None',
 }, total=False)
 
 DocumentMeasurements = TypedDict('DocumentMeasurements', {
@@ -449,12 +455,14 @@ DocumentMeasurements = TypedDict('DocumentMeasurements', {
     'rows': 'list[DocumentMeasurement] | None',
 }, total=False)
 
-DocumentMeasurement = TypedDict('DocumentMeasurement', {
-    'ms2000': 'int',
-    'source': 'str | None',
-    'fieldId': 'int',
-    'field': 'str | None',
-    'text': 'str | None',
+DocumentNeighbor = TypedDict('DocumentNeighbor', {
+    'kid': 'str | None',
+    'lastActivityUtc': 'str',
+}, total=False)
+
+DocumentNeighbors = TypedDict('DocumentNeighbors', {
+    'previous': 'DocumentNeighbor',
+    'next': 'DocumentNeighbor',
 }, total=False)
 
 DocumentTable = TypedDict('DocumentTable', {

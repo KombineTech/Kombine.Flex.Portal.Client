@@ -1,3 +1,5 @@
+Version 0.43.2 tilføjer opslag af tilbageførselsstatus for autoriserede poster i Forbrug.
+
 Version 0.43.1 tilføjer en adgangskontrolleret WashDoc-forhåndsvisning og medtager fejlkoder fra CycleInfo.
 
 Version 0.39.0 indeholder beskyttede widgets til administratoraktivitet og driftsbelastning.
@@ -89,12 +91,12 @@ Brug samme tenant og miljø som klienten: tilføj /docs#changelog til API’ets 
 
 # Kombine Flex Portal — Python-klient
 
-`kombine-flex-portal-client` er en selvstændig Python 3.11+-pakke til alle **236 offentlige API-operationer**. Den bruger kun Pythons standardbibliotek. Ingen .NET, NuGet, databaseadgang eller andre Kombine-pakker er nødvendige. Rettigheder og forretningsregler håndhæves fortsat af API'et.
+`kombine-flex-portal-client` er en selvstændig Python 3.11+-pakke til alle **237 offentlige API-operationer**. Den bruger kun Pythons standardbibliotek. Ingen .NET, NuGet, databaseadgang eller andre Kombine-pakker er nødvendige. Rettigheder og forretningsregler håndhæves fortsat af API'et.
 
 Pakken er **ikke publiceret på PyPI**. Installér den leverede wheel lokalt:
 
 ```sh
-python -m pip install ./kombine_flex_portal_client-0.43.1-py3-none-any.whl
+python -m pip install ./kombine_flex_portal_client-0.43.2-py3-none-any.whl
 ```
 
 Version 0.13.0 følger den aktuelle beta-kandidat (182 operationer). Skift svarfelterne `icon`, `bankIcon` og `unitIcon` til `iconKid`, `bankIconKid` og `unitIconKid`. Brug ikonruter med eksplicit ikonsæt som beskrevet i [API-changelog](/docs#changelog). Den genererede operation `RenewManagerSession` fornyer en administratorsession, som endnu ikke er udløbet; tildel det returnerede token til samme klient før næste kald. Der er ingen separat refresh-token eller automatisk fornyelse. Windows-appdownloads returnerer streams; klienterne henter hele filer uden range- eller conditional-headere.

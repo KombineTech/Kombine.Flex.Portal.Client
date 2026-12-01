@@ -1,3 +1,5 @@
+Version 0.36.2 tilføjer opslag af tilbageførselsstatus for autoriserede poster i Forbrug.
+
 Version 0.36.1 tilføjer en adgangskontrolleret WashDoc-forhåndsvisning og medtager fejlkoder fra CycleInfo.
 
 Version 0.36.0 bringer assembly-versionen i overensstemmelse med pakkeversionen.

@@ -17,7 +17,7 @@ array{'key'?: string|null, 'docId'?: int|null, 'lines'?: list<AccountEntryRespon
 ### AccountEntryResponse
 
 ```php
-array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'description'?: string|null, 'transactionType'?: string|null, 'period'?: int, 'reversed'?: bool, 'reversalOfKid'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canReverse'?: bool, 'locationIconKid'?: string|null, 'unitIconKid'?: string|null, 'documentKey'?: string|null, 'documentId'?: int|null, 'isAnonymized'?: bool, 'paymentKind'?: string|null}
+array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'description'?: string|null, 'transactionType'?: string|null, 'period'?: int, 'reversed'?: bool, 'reversalOfKid'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canReverse'?: bool, 'locationIconKid'?: string|null, 'unitIconKid'?: string|null, 'documentKey'?: string|null, 'documentId'?: int|null, 'isAnonymized'?: bool, 'paymentKind'?: string|null, 'reversalCandidate'?: bool}
 ```
 
 ### AccountIconResponse
@@ -29,7 +29,13 @@ array{'currency'?: string|null, 'iconKid'?: string|null}
 ### AccountResponse
 
 ```php
-array{'items'?: list<AccountEntryResponse>|null, 'units'?: list<AccountUnitResponse>|null, 'periods'?: list<int>|null, 'totals'?: list<AccountTotal>|null, 'from'?: string, 'through'?: string|null, 'timeZone'?: string|null, 'period'?: int|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool, 'revision'?: string|null, 'dayCount'?: AccountDayCount, 'documents'?: list<AccountDocumentResponse>|null}
+array{'items'?: list<AccountEntryResponse>|null, 'units'?: list<AccountUnitResponse>|null, 'periods'?: list<int>|null, 'totals'?: list<AccountTotal>|null, 'from'?: string, 'through'?: string|null, 'timeZone'?: string|null, 'period'?: int|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool, 'revision'?: string|null, 'dayCount'?: AccountDayCount, 'reversalsPending'?: bool, 'documents'?: list<AccountDocumentResponse>|null}
+```
+
+### AccountReversalStatusResponse
+
+```php
+array{'kid'?: string|null, 'reversed'?: bool, 'canReverse'?: bool}
 ```
 
 ### AccountRevisionResponse
@@ -332,6 +338,18 @@ array{'value'?: int|float|null, 'text'?: string|null, 'isCalculated'?: bool}
 array{'kind'?: string|null, 'name'?: string|null, 'localization'?: string|null, 'color'?: string|null, 'onlyNumericValues'?: bool, 'iconKid'?: string|null}
 ```
 
+### DocumentMeasurement
+
+```php
+array{'ms2000'?: int, 'source'?: string|null, 'fieldId'?: int, 'field'?: string|null, 'text'?: string|null}
+```
+
+### DocumentMeasurements
+
+```php
+array{'cycleKid'?: string|null, 'unitKid'?: string|null, 'finished'?: bool, 'rows'?: list<DocumentMeasurement>|null}
+```
+
 ### DocumentNeighbor
 
 ```php
@@ -342,18 +360,6 @@ array{'kid'?: string|null, 'lastActivityUtc'?: string}
 
 ```php
 array{'previous'?: DocumentNeighbor, 'next'?: DocumentNeighbor}
-```
-
-### DocumentMeasurements
-
-```php
-array{'cycleKid'?: string|null, 'unitKid'?: string|null, 'finished'?: bool, 'rows'?: list<DocumentMeasurement>|null}
-```
-
-### DocumentMeasurement
-
-```php
-array{'ms2000'?: int, 'source'?: string|null, 'fieldId'?: int, 'field'?: string|null, 'text'?: string|null}
 ```
 
 ### DocumentTable

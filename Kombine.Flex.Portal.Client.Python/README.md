@@ -1,3 +1,5 @@
+Version 0.43.2 adds on-demand account reversal status for authorized ledger postings.
+
 Version 0.43.1 adds the authorized WashDoc preview operation and includes CycleInfo error codes.
 
 Version 0.39.0 includes protected manager activity and application load widgets.
@@ -89,12 +91,12 @@ Use the same tenant and environment as your client: append /docs#changelog to it
 
 # Kombine Flex Portal — Python client
 
-`kombine-flex-portal-client` supports **Python 3.11+** and all **236 public API operations**. No runtime packages, .NET, NuGet or other Kombine libraries are required. It uses only the Python standard library. Business rules and authorization remain in the API.
+`kombine-flex-portal-client` supports **Python 3.11+** and all **237 public API operations**. No runtime packages, .NET, NuGet or other Kombine libraries are required. It uses only the Python standard library. Business rules and authorization remain in the API.
 
 The package is **not yet published to PyPI**. Install the supplied local distribution:
 
 ```sh
-python -m pip install ./kombine_flex_portal_client-0.43.1-py3-none-any.whl
+python -m pip install ./kombine_flex_portal_client-0.43.2-py3-none-any.whl
 ```
 
 Version 0.13.0 previously targeted the beta candidate with 182 operations. Migrate response fields `icon`, `bankIcon` and `unitIcon` to `iconKid`, `bankIconKid` and `unitIconKid`. Use the explicit-set icon routes described in the [API changelog](/docs#changelog). The generated `RenewManagerSession` operation renews an unexpired manager session; assign its returned access token to the same client before further calls. There is no separate refresh token or automatic renewal. Windows application downloads return streams; these clients request complete files, without range or conditional headers.

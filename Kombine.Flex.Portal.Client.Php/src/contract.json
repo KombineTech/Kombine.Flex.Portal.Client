@@ -136,6 +136,9 @@
         "paymentKind": {
           "type": "string",
           "nullable": true
+        },
+        "reversalCandidate": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -222,12 +225,31 @@
         "dayCount": {
           "$ref": "#/components/schemas/AccountDayCount"
         },
+        "reversalsPending": {
+          "type": "boolean"
+        },
         "documents": {
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/AccountDocumentResponse"
           },
           "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "AccountReversalStatusResponse": {
+      "type": "object",
+      "properties": {
+        "kid": {
+          "type": "string",
+          "nullable": true
+        },
+        "reversed": {
+          "type": "boolean"
+        },
+        "canReverse": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -1476,28 +1498,28 @@
       },
       "additionalProperties": false
     },
-    "DocumentNeighbor": {
+    "DocumentMeasurement": {
       "type": "object",
       "properties": {
-        "kid": {
+        "ms2000": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "source": {
           "type": "string",
           "nullable": true
         },
-        "lastActivityUtc": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "additionalProperties": false
-    },
-    "DocumentNeighbors": {
-      "type": "object",
-      "properties": {
-        "previous": {
-          "$ref": "#/components/schemas/DocumentNeighbor"
+        "fieldId": {
+          "type": "integer",
+          "format": "int32"
         },
-        "next": {
-          "$ref": "#/components/schemas/DocumentNeighbor"
+        "field": {
+          "type": "string",
+          "nullable": true
+        },
+        "text": {
+          "type": "string",
+          "nullable": true
         }
       },
       "additionalProperties": false
@@ -1526,28 +1548,28 @@
       },
       "additionalProperties": false
     },
-    "DocumentMeasurement": {
+    "DocumentNeighbor": {
       "type": "object",
       "properties": {
-        "ms2000": {
-          "type": "integer",
-          "format": "int64"
-        },
-        "source": {
+        "kid": {
           "type": "string",
           "nullable": true
         },
-        "fieldId": {
-          "type": "integer",
-          "format": "int32"
-        },
-        "field": {
+        "lastActivityUtc": {
           "type": "string",
-          "nullable": true
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DocumentNeighbors": {
+      "type": "object",
+      "properties": {
+        "previous": {
+          "$ref": "#/components/schemas/DocumentNeighbor"
         },
-        "text": {
-          "type": "string",
-          "nullable": true
+        "next": {
+          "$ref": "#/components/schemas/DocumentNeighbor"
         }
       },
       "additionalProperties": false
@@ -8072,12 +8094,58 @@
             "type": "integer",
             "format": "int32"
           }
+        },
+        {
+          "name": "deferReversals",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
         }
       ],
       "body": null,
       "multipart": null,
       "response": {
         "$ref": "#/components/schemas/AccountResponse"
+      },
+      "binary": false
+    },
+    "GetBankAccountReversalStatus": {
+      "method": "GET",
+      "path": "api/v1/banks/{bankKid}/account/reversal-status",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "bankKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "entryKid",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountReversalStatusResponse"
+        }
       },
       "binary": false
     },
@@ -12954,54 +13022,6 @@
       },
       "binary": false
     },
-    "GetUnitDocumentMeasurements": {
-      "method": "GET",
-      "path": "api/v1/documents/{cycleKid}/measurements",
-      "statuses": [
-        200
-      ],
-      "auth": true,
-      "parameters": [
-        {
-          "name": "cycleKid",
-          "where": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "States",
-          "where": "query",
-          "required": false,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "Settings",
-          "where": "query",
-          "required": false,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "HistoricalMeasurements",
-          "where": "query",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "body": null,
-      "multipart": null,
-      "response": {
-        "$ref": "#/components/schemas/DocumentMeasurements"
-      },
-      "binary": false
-    },
     "GetUnitDocumentTable": {
       "method": "GET",
       "path": "api/v1/documents/{cycleKid}/table",
@@ -13098,6 +13118,54 @@
         "format": "binary"
       },
       "binary": true
+    },
+    "GetUnitDocumentMeasurements": {
+      "method": "GET",
+      "path": "api/v1/documents/{cycleKid}/measurements",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "cycleKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "States",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Settings",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "HistoricalMeasurements",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/DocumentMeasurements"
+      },
+      "binary": false
     },
     "GetUnitDocumentSvg": {
       "method": "GET",
@@ -13306,6 +13374,55 @@
     "GetUnitDocumentIcon": {
       "method": "GET",
       "path": "api/v1/documents/{cycleKid}/icon.svg",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "cycleKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "States",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Settings",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "HistoricalMeasurements",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "type": "string",
+        "format": "binary"
+      },
+      "binary": true
+    },
+    "GetUnitDocumentPreview": {
+      "method": "GET",
+      "path": "api/v1/documents/{cycleKid}/preview.svg",
       "statuses": [
         200
       ],
@@ -16479,55 +16596,6 @@
         "$ref": "#/components/schemas/ApiStatusResponse"
       },
       "binary": false
-    },
-    "GetUnitDocumentPreview": {
-      "method": "GET",
-      "path": "api/v1/documents/{cycleKid}/preview.svg",
-      "statuses": [
-        200
-      ],
-      "auth": true,
-      "parameters": [
-        {
-          "name": "cycleKid",
-          "where": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "States",
-          "where": "query",
-          "required": false,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "Settings",
-          "where": "query",
-          "required": false,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "HistoricalMeasurements",
-          "where": "query",
-          "required": false,
-          "schema": {
-            "type": "boolean"
-          }
-        }
-      ],
-      "body": null,
-      "multipart": null,
-      "response": {
-        "type": "string",
-        "format": "binary"
-      },
-      "binary": true
     }
   }
 }

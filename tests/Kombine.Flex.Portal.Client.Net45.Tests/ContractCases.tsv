@@ -1,5 +1,6 @@
 GetBankAccountIcon	GET	/api/v1/banks/{bankKid}/account/icon	200	{}
 GetBankAccount	GET	/api/v1/banks/{bankKid}/account	200	{}
+GetBankAccountReversalStatus	GET	/api/v1/banks/{bankKid}/account/reversal-status	200	[]
 GetBankAccountRevision	GET	/api/v1/banks/{bankKid}/account/revision	200	{"revision":"9A6033B8322CC177783956FAC830E420CB9DA63B56A2E34C1C36D1AB09790D0C"}
 ReverseBankAccountEntry	POST	/api/v1/banks/{bankKid}/account/{transactionKid}/reversal	200	{}
 GetObjectAddress	GET	/api/v1/addresses/{kid}	200	{}
@@ -130,14 +131,15 @@ GetUnitDocuments	GET	/api/v1/units/{unitKid}/documents	200	{}
 GetUnitDocumentsCount	GET	/api/v1/units/{unitKid}/documents/count	200	{}
 GetUnitDocumentNeighbors	GET	/api/v1/documents/{cycleKid}/neighbors	200	{}
 GetUnitDocumentCycleInfo	GET	/api/v1/documents/{cycleKid}/cycle-info	200	{}
-GetUnitDocumentMeasurements	GET	/api/v1/documents/{cycleKid}/measurements	200	{}
 GetUnitDocumentTable	GET	/api/v1/documents/{cycleKid}/table	200	{}
 GetUnitDocumentHtml	GET	/api/v1/documents/{cycleKid}/table.html	200	{}
+GetUnitDocumentMeasurements	GET	/api/v1/documents/{cycleKid}/measurements	200	{}
 GetUnitDocumentSvg	GET	/api/v1/documents/{cycleKid}/graph.svg	200	{}
 GetUnitDocumentSvg2	GET	/api/v1/documents/{cycleKid}/graph2.svg	200	{}
 GetUnitDocumentGraph	GET	/api/v1/documents/{cycleKid}/graph	200	{}
 GetUnitDocumentPng	GET	/api/v1/documents/{cycleKid}/graph.png	200	{}
 GetUnitDocumentIcon	GET	/api/v1/documents/{cycleKid}/icon.svg	200	{}
+GetUnitDocumentPreview	GET	/api/v1/documents/{cycleKid}/preview.svg	200	{}
 GetOutOfOrderUnits	GET	/api/v1/units/out-of-service	200	{}
 RestoreOutOfOrderUnit	POST	/api/v1/units/{unitKid}/out-of-service/restore	200	{}
 GetUnitExportCount	GET	/api/v1/units/export-count	200	{}
@@ -233,4 +235,3 @@ GetPublicReservedMachines	GET	/api/v1/public/statistics/reserved-machines	200	{}
 GetPublicRunningMachineList	GET	/api/v1/public/statistics/running-units	200	[]
 GetPublicRunningMachines	GET	/api/v1/public/statistics/running-machines	200	{}
 GetPortalStatus	GET	/api/v1/status	200	{"service":"Kombine Flex Portal API","status":"Available","apiVersion":"v1"}
-GetUnitDocumentPreview	GET	/api/v1/documents/{cycleKid}/preview.svg	200	{}

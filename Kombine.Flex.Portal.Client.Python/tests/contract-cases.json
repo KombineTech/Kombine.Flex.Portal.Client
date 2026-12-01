@@ -195,6 +195,15 @@
           "type": "integer",
           "format": "int32"
         }
+      },
+      {
+        "name": "deferReversals",
+        "where": "query",
+        "py": "defer_reversals",
+        "js": "deferReversals",
+        "schema": {
+          "type": "boolean"
+        }
       }
     ],
     "body": null,
@@ -204,6 +213,51 @@
     },
     "binary": false,
     "example": {}
+  },
+  {
+    "operation": "GetBankAccountReversalStatus",
+    "python": "get_bank_account_reversal_status",
+    "javascript": "getBankAccountReversalStatus",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/reversal-status",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "entryKid",
+        "where": "query",
+        "py": "entry_kid",
+        "js": "entryKid",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/AccountReversalStatusResponse"
+      }
+    },
+    "binary": false,
+    "example": []
   },
   {
     "operation": "GetBankAccountRevision",
@@ -7789,63 +7843,6 @@
     "example": {}
   },
   {
-    "operation": "GetUnitDocumentMeasurements",
-    "python": "get_unit_document_measurements",
-    "javascript": "getUnitDocumentMeasurements",
-    "method": "GET",
-    "path": "api/v1/documents/{cycleKid}/measurements",
-    "status": 200,
-    "statuses": [
-      200
-    ],
-    "auth": true,
-    "parameters": [
-      {
-        "name": "cycleKid",
-        "where": "path",
-        "py": "cycle_kid",
-        "js": "cycleKid",
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "States",
-        "where": "query",
-        "py": "states",
-        "js": "states",
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "Settings",
-        "where": "query",
-        "py": "settings",
-        "js": "settings",
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "HistoricalMeasurements",
-        "where": "query",
-        "py": "historical_measurements",
-        "js": "historicalMeasurements",
-        "schema": {
-          "type": "boolean"
-        }
-      }
-    ],
-    "body": null,
-    "multipart": null,
-    "response": {
-      "$ref": "#/components/schemas/DocumentMeasurements"
-    },
-    "binary": false,
-    "example": {}
-  },
-  {
     "operation": "GetUnitDocumentTable",
     "python": "get_unit_document_table",
     "javascript": "getUnitDocumentTable",
@@ -7958,6 +7955,63 @@
       "format": "binary"
     },
     "binary": true,
+    "example": {}
+  },
+  {
+    "operation": "GetUnitDocumentMeasurements",
+    "python": "get_unit_document_measurements",
+    "javascript": "getUnitDocumentMeasurements",
+    "method": "GET",
+    "path": "api/v1/documents/{cycleKid}/measurements",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "cycleKid",
+        "where": "path",
+        "py": "cycle_kid",
+        "js": "cycleKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "States",
+        "where": "query",
+        "py": "states",
+        "js": "states",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "Settings",
+        "where": "query",
+        "py": "settings",
+        "js": "settings",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "HistoricalMeasurements",
+        "where": "query",
+        "py": "historical_measurements",
+        "js": "historicalMeasurements",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/DocumentMeasurements"
+    },
+    "binary": false,
     "example": {}
   },
   {
@@ -8207,6 +8261,64 @@
     "javascript": "getUnitDocumentIcon",
     "method": "GET",
     "path": "api/v1/documents/{cycleKid}/icon.svg",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "cycleKid",
+        "where": "path",
+        "py": "cycle_kid",
+        "js": "cycleKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "States",
+        "where": "query",
+        "py": "states",
+        "js": "states",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "Settings",
+        "where": "query",
+        "py": "settings",
+        "js": "settings",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "HistoricalMeasurements",
+        "where": "query",
+        "py": "historical_measurements",
+        "js": "historicalMeasurements",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "type": "string",
+      "format": "binary"
+    },
+    "binary": true,
+    "example": {}
+  },
+  {
+    "operation": "GetUnitDocumentPreview",
+    "python": "get_unit_document_preview",
+    "javascript": "getUnitDocumentPreview",
+    "method": "GET",
+    "path": "api/v1/documents/{cycleKid}/preview.svg",
     "status": 200,
     "statuses": [
       200
@@ -12108,63 +12220,5 @@
       "status": "Available",
       "apiVersion": "v1"
     }
-  },
-  {
-    "operation": "GetUnitDocumentPreview",
-    "python": "get_unit_document_preview",
-    "javascript": "getUnitDocumentPreview",
-    "method": "GET",
-    "path": "api/v1/documents/{cycleKid}/preview.svg",
-    "status": 200,
-    "statuses": [
-      200
-    ],
-    "auth": true,
-    "parameters": [
-      {
-        "name": "cycleKid",
-        "where": "path",
-        "py": "cycle_kid",
-        "js": "cycleKid",
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "States",
-        "where": "query",
-        "py": "states",
-        "js": "states",
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "Settings",
-        "where": "query",
-        "py": "settings",
-        "js": "settings",
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "HistoricalMeasurements",
-        "where": "query",
-        "py": "historical_measurements",
-        "js": "historicalMeasurements",
-        "schema": {
-          "type": "boolean"
-        }
-      }
-    ],
-    "body": null,
-    "multipart": null,
-    "response": {
-      "type": "string",
-      "format": "binary"
-    },
-    "binary": true,
-    "example": {}
   }
 ]

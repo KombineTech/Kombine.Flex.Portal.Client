@@ -1,3 +1,5 @@
+Version 0.41.2 tilføjer opslag af tilbageførselsstatus for autoriserede poster i Forbrug.
+
 Version 0.41.1 tilføjer en adgangskontrolleret WashDoc-forhåndsvisning og medtager fejlkoder fra CycleInfo.
 
 Version 0.38.0 indeholder beskyttede widgets til administratoraktivitet og driftsbelastning.
@@ -87,12 +89,12 @@ Brug samme tenant og miljø som klienten: tilføj /docs#changelog til API’ets 
 
 # Kombine Flex Portal — JavaScript/TypeScript-klient
 
-`@kombine/flex-portal-client` er én ESM-pakke med almindelig JavaScript og TypeScript-typer til alle **236 offentlige API-operationer**. Den understøtter Node.js 22+ og moderne browsere med `fetch`, `BigInt`, Web Streams og ES2022. Ingen runtimeafhængigheder, .NET, NuGet eller andre Kombine-pakker. Rettigheder og forretningsregler håndhæves af API'et.
+`@kombine/flex-portal-client` er én ESM-pakke med almindelig JavaScript og TypeScript-typer til alle **237 offentlige API-operationer**. Den understøtter Node.js 22+ og moderne browsere med `fetch`, `BigInt`, Web Streams og ES2022. Ingen runtimeafhængigheder, .NET, NuGet eller andre Kombine-pakker. Rettigheder og forretningsregler håndhæves af API'et.
 
 Pakken er **ikke publiceret på npm**. Installér den leverede tarball:
 
 ```sh
-npm install ./kombine-flex-portal-client-0.41.1.tgz
+npm install ./kombine-flex-portal-client-0.41.2.tgz
 ```
 
 Version 0.13.0 følger den aktuelle beta-kandidat (182 operationer). Skift svarfelterne `icon`, `bankIcon` og `unitIcon` til `iconKid`, `bankIconKid` og `unitIconKid`. Brug ikonruter med eksplicit ikonsæt som beskrevet i [API-changelog](/docs#changelog). Den genererede operation `RenewManagerSession` fornyer en administratorsession, som endnu ikke er udløbet; tildel det returnerede token til samme klient før næste kald. Der er ingen separat refresh-token eller automatisk fornyelse. Windows-appdownloads returnerer streams; klienterne henter hele filer uden range- eller conditional-headere.

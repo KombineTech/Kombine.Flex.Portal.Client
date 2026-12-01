@@ -45,8 +45,28 @@ namespace Kombine.Flex.Portal.Client.Net20
                 path = AddQuery(path, "IncludeMonthly", options.IncludeMonthly);
                 path = AddQuery(path, "Offset", options.Offset);
                 path = AddQuery(path, "Limit", options.Limit);
+                path = AddQuery(path, "deferReversals", options.DeferReversals);
             }
             return (AccountResponse)SendJson("GET", path, null, headers, 200, typeof(AccountResponse));
+        }
+
+        /// <summary>Checks current reversal status for at most 50 exact postings visible to the active manager.</summary>
+        public AccountReversalStatusResponse[] GetBankAccountReversalStatus(string @bankKid)
+        {
+            return GetBankAccountReversalStatus(@bankKid, null);
+        }
+
+        /// <summary>Checks current reversal status for at most 50 exact postings visible to the active manager.</summary>
+        public AccountReversalStatusResponse[] GetBankAccountReversalStatus(string @bankKid, GetBankAccountReversalStatusOptions options)
+        {
+            string path = "api/v1/banks/{bankKid}/account/reversal-status";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "entryKid", options.EntryKid);
+            }
+            return (AccountReversalStatusResponse[])SendJson("GET", path, null, headers, 200, typeof(AccountReversalStatusResponse[]));
         }
 
         /// <summary>Checks whether filtered Account2 postings changed, including late arrivals with old event timestamps.</summary>
@@ -1999,27 +2019,6 @@ namespace Kombine.Flex.Portal.Client.Net20
             return (UnitCycleInfoResponse)SendJson("GET", path, null, headers, 200, typeof(UnitCycleInfoResponse));
         }
 
-        /// <summary>Read individual authorized source measurements without storage identifiers.</summary>
-        public DocumentMeasurements GetUnitDocumentMeasurements(string @cycleKid)
-        {
-            return GetUnitDocumentMeasurements(@cycleKid, null);
-        }
-
-        /// <summary>Read individual authorized source measurements without storage identifiers.</summary>
-        public DocumentMeasurements GetUnitDocumentMeasurements(string @cycleKid, GetUnitDocumentMeasurementsOptions options)
-        {
-            string path = "api/v1/documents/{cycleKid}/measurements";
-            path = path.Replace("{cycleKid}", PathValue(@cycleKid));
-            Dictionary<string, string> headers = new Dictionary<string, string>();
-            if (options != null)
-            {
-                path = AddQuery(path, "States", options.States);
-                path = AddQuery(path, "Settings", options.Settings);
-                path = AddQuery(path, "HistoricalMeasurements", options.HistoricalMeasurements);
-            }
-            return (DocumentMeasurements)SendJson("GET", path, null, headers, 200, typeof(DocumentMeasurements));
-        }
-
         /// <summary>Read a document's table as JSON with original values and column metadata.</summary>
         public DocumentTable GetUnitDocumentTable(string @cycleKid)
         {
@@ -2060,6 +2059,27 @@ namespace Kombine.Flex.Portal.Client.Net20
                 path = AddQuery(path, "HistoricalMeasurements", options.HistoricalMeasurements);
             }
             return SendDownload("GET", path, null, headers, 200);
+        }
+
+        /// <summary>Read individual authorized source measurements without storage identifiers.</summary>
+        public DocumentMeasurements GetUnitDocumentMeasurements(string @cycleKid)
+        {
+            return GetUnitDocumentMeasurements(@cycleKid, null);
+        }
+
+        /// <summary>Read individual authorized source measurements without storage identifiers.</summary>
+        public DocumentMeasurements GetUnitDocumentMeasurements(string @cycleKid, GetUnitDocumentMeasurementsOptions options)
+        {
+            string path = "api/v1/documents/{cycleKid}/measurements";
+            path = path.Replace("{cycleKid}", PathValue(@cycleKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "States", options.States);
+                path = AddQuery(path, "Settings", options.Settings);
+                path = AddQuery(path, "HistoricalMeasurements", options.HistoricalMeasurements);
+            }
+            return (DocumentMeasurements)SendJson("GET", path, null, headers, 200, typeof(DocumentMeasurements));
         }
 
         /// <summary>Render a document's numeric series as an SVG chart, caching completed documents privately.</summary>
@@ -2157,6 +2177,27 @@ namespace Kombine.Flex.Portal.Client.Net20
         public PortalDownload GetUnitDocumentIcon(string @cycleKid, GetUnitDocumentIconOptions options)
         {
             string path = "api/v1/documents/{cycleKid}/icon.svg";
+            path = path.Replace("{cycleKid}", PathValue(@cycleKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "States", options.States);
+                path = AddQuery(path, "Settings", options.Settings);
+                path = AddQuery(path, "HistoricalMeasurements", options.HistoricalMeasurements);
+            }
+            return SendDownload("GET", path, null, headers, 200);
+        }
+
+        /// <summary>Render a compact shaded WashDoc preview with the most recent recorded machine error code.</summary>
+        public PortalDownload GetUnitDocumentPreview(string @cycleKid)
+        {
+            return GetUnitDocumentPreview(@cycleKid, null);
+        }
+
+        /// <summary>Render a compact shaded WashDoc preview with the most recent recorded machine error code.</summary>
+        public PortalDownload GetUnitDocumentPreview(string @cycleKid, GetUnitDocumentPreviewOptions options)
+        {
+            string path = "api/v1/documents/{cycleKid}/preview.svg";
             path = path.Replace("{cycleKid}", PathValue(@cycleKid));
             Dictionary<string, string> headers = new Dictionary<string, string>();
             if (options != null)
@@ -3388,27 +3429,6 @@ namespace Kombine.Flex.Portal.Client.Net20
             string path = "api/v1/status";
             Dictionary<string, string> headers = new Dictionary<string, string>();
             return (ApiStatusResponse)SendJson("GET", path, null, headers, 200, typeof(ApiStatusResponse));
-        }
-
-        /// <summary>Render a compact shaded WashDoc preview with the most recent recorded machine error code.</summary>
-        public PortalDownload GetUnitDocumentPreview(string @cycleKid)
-        {
-            return GetUnitDocumentPreview(@cycleKid, null);
-        }
-
-        /// <summary>Render a compact shaded WashDoc preview with the most recent recorded machine error code.</summary>
-        public PortalDownload GetUnitDocumentPreview(string @cycleKid, GetUnitDocumentPreviewOptions options)
-        {
-            string path = "api/v1/documents/{cycleKid}/preview.svg";
-            path = path.Replace("{cycleKid}", PathValue(@cycleKid));
-            Dictionary<string, string> headers = new Dictionary<string, string>();
-            if (options != null)
-            {
-                path = AddQuery(path, "States", options.States);
-                path = AddQuery(path, "Settings", options.Settings);
-                path = AddQuery(path, "HistoricalMeasurements", options.HistoricalMeasurements);
-            }
-            return SendDownload("GET", path, null, headers, 200);
         }
 
     }

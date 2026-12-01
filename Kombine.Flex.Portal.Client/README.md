@@ -1,3 +1,5 @@
+Version 0.38.2 adds on-demand account reversal status for authorized ledger postings.
+
 Version 0.38.1 adds the authorized WashDoc preview operation and includes CycleInfo error codes.
 
 Version 0.35.0 includes protected manager activity and application load widgets.

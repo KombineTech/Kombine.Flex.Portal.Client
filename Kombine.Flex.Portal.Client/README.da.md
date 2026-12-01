@@ -1,3 +1,5 @@
+Version 0.38.2 tilføjer opslag af tilbageførselsstatus for autoriserede poster i Forbrug.
+
 Version 0.38.1 tilføjer en adgangskontrolleret WashDoc-forhåndsvisning og medtager fejlkoder fra CycleInfo.
 
 Version 0.35.0 indeholder beskyttede widgets til administratoraktivitet og driftsbelastning.

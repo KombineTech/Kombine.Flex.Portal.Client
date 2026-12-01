@@ -7,9 +7,10 @@ namespace Kombine\Flex\Portal;
  * Generated wire models: associative arrays; missing and null values remain distinct.
  * @phpstan-type AccountDayCount array{'through'?: string|null, 'entries'?: int}
  * @phpstan-type AccountDocumentResponse array{'key'?: string|null, 'docId'?: int|null, 'lines'?: list<AccountEntryResponse>|null, 'totals'?: list<AccountTotal>|null}
- * @phpstan-type AccountEntryResponse array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'description'?: string|null, 'transactionType'?: string|null, 'period'?: int, 'reversed'?: bool, 'reversalOfKid'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canReverse'?: bool, 'locationIconKid'?: string|null, 'unitIconKid'?: string|null, 'documentKey'?: string|null, 'documentId'?: int|null, 'isAnonymized'?: bool, 'paymentKind'?: string|null}
+ * @phpstan-type AccountEntryResponse array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'description'?: string|null, 'transactionType'?: string|null, 'period'?: int, 'reversed'?: bool, 'reversalOfKid'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canReverse'?: bool, 'locationIconKid'?: string|null, 'unitIconKid'?: string|null, 'documentKey'?: string|null, 'documentId'?: int|null, 'isAnonymized'?: bool, 'paymentKind'?: string|null, 'reversalCandidate'?: bool}
  * @phpstan-type AccountIconResponse array{'currency'?: string|null, 'iconKid'?: string|null}
- * @phpstan-type AccountResponse array{'items'?: list<AccountEntryResponse>|null, 'units'?: list<AccountUnitResponse>|null, 'periods'?: list<int>|null, 'totals'?: list<AccountTotal>|null, 'from'?: string, 'through'?: string|null, 'timeZone'?: string|null, 'period'?: int|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool, 'revision'?: string|null, 'dayCount'?: AccountDayCount, 'documents'?: list<AccountDocumentResponse>|null}
+ * @phpstan-type AccountResponse array{'items'?: list<AccountEntryResponse>|null, 'units'?: list<AccountUnitResponse>|null, 'periods'?: list<int>|null, 'totals'?: list<AccountTotal>|null, 'from'?: string, 'through'?: string|null, 'timeZone'?: string|null, 'period'?: int|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool, 'revision'?: string|null, 'dayCount'?: AccountDayCount, 'reversalsPending'?: bool, 'documents'?: list<AccountDocumentResponse>|null}
+ * @phpstan-type AccountReversalStatusResponse array{'kid'?: string|null, 'reversed'?: bool, 'canReverse'?: bool}
  * @phpstan-type AccountRevisionResponse array{'revision'?: string|null}
  * @phpstan-type AccountTotal array{'currency'?: string|null, 'entries'?: int, 'amountMinor'?: int}
  * @phpstan-type AccountUnitResponse array{'locationKid'?: string|null, 'unitKid'?: string|null, 'locationName'?: string|null, 'name'?: string|null}
@@ -60,10 +61,10 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type DirectoryExportCountResponse array{'count'?: int}
  * @phpstan-type DocumentCell array{'value'?: int|float|null, 'text'?: string|null, 'isCalculated'?: bool}
  * @phpstan-type DocumentColumn array{'kind'?: string|null, 'name'?: string|null, 'localization'?: string|null, 'color'?: string|null, 'onlyNumericValues'?: bool, 'iconKid'?: string|null}
+ * @phpstan-type DocumentMeasurement array{'ms2000'?: int, 'source'?: string|null, 'fieldId'?: int, 'field'?: string|null, 'text'?: string|null}
+ * @phpstan-type DocumentMeasurements array{'cycleKid'?: string|null, 'unitKid'?: string|null, 'finished'?: bool, 'rows'?: list<DocumentMeasurement>|null}
  * @phpstan-type DocumentNeighbor array{'kid'?: string|null, 'lastActivityUtc'?: string}
  * @phpstan-type DocumentNeighbors array{'previous'?: DocumentNeighbor, 'next'?: DocumentNeighbor}
- * @phpstan-type DocumentMeasurements array{'cycleKid'?: string|null, 'unitKid'?: string|null, 'finished'?: bool, 'rows'?: list<DocumentMeasurement>|null}
- * @phpstan-type DocumentMeasurement array{'ms2000'?: int, 'source'?: string|null, 'fieldId'?: int, 'field'?: string|null, 'text'?: string|null}
  * @phpstan-type DocumentTable array{'cycleKid'?: string|null, 'unitKid'?: string|null, 'unitName'?: string|null, 'finished'?: bool, 'fromMs2000'?: int, 'toMs2000'?: int, 'columns'?: list<DocumentColumn>|null, 'rows'?: list<DocumentTableRow>|null}
  * @phpstan-type DocumentTableRow array{'ms2000'?: int, 'cells'?: list<DocumentCell>|null}
  * @phpstan-type DocumentUnitOption array{'kid'?: string|null, 'locationKid'?: string|null, 'name'?: string|null, 'unitType'?: int|null}
@@ -323,12 +324,23 @@ final class PortalClient extends BaseClient
     /**
      * Lists Account2 postings with full-selection totals per currency.
      * @param string $bankKid
-     * @param array{'From'?: string, 'Through'?: string, 'TimeZone'?: string, 'Period'?: int, 'LocationKid'?: string, 'LocationKids'?: list<string>, 'UnitKid'?: string, 'UnitKids'?: list<string>, 'UserKid'?: string, 'Kind'?: string, 'IncludeZero'?: bool, 'IncludeBookings'?: bool, 'IncludeMonthly'?: bool, 'Offset'?: int, 'Limit'?: int} $options
+     * @param array{'From'?: string, 'Through'?: string, 'TimeZone'?: string, 'Period'?: int, 'LocationKid'?: string, 'LocationKids'?: list<string>, 'UnitKid'?: string, 'UnitKids'?: list<string>, 'UserKid'?: string, 'Kind'?: string, 'IncludeZero'?: bool, 'IncludeBookings'?: bool, 'IncludeMonthly'?: bool, 'Offset'?: int, 'Limit'?: int, 'deferReversals'?: bool} $options
      * @return AccountResponse
      */
     public function getBankAccount(mixed $bankKid, array $options = []): mixed
     {
         return $this->request('GetBankAccount', ['bankKid' => $bankKid] + $options, null);
+    }
+
+    /**
+     * Checks current reversal status for at most 50 exact postings visible to the active manager.
+     * @param string $bankKid
+     * @param array{'entryKid'?: list<string>} $options
+     * @return list<AccountReversalStatusResponse>
+     */
+    public function getBankAccountReversalStatus(mixed $bankKid, array $options = []): mixed
+    {
+        return $this->request('GetBankAccountReversalStatus', ['bankKid' => $bankKid] + $options, null);
     }
 
     /**
@@ -1693,17 +1705,6 @@ final class PortalClient extends BaseClient
     }
 
     /**
-     * Read individual authorized source measurements without storage identifiers.
-     * @param string $cycleKid
-     * @param array{'States'?: string, 'Settings'?: string, 'HistoricalMeasurements'?: bool} $options
-     * @return DocumentMeasurements
-     */
-    public function getUnitDocumentMeasurements(mixed $cycleKid, array $options = []): mixed
-    {
-        return $this->request('GetUnitDocumentMeasurements', ['cycleKid' => $cycleKid] + $options, null);
-    }
-
-    /**
      * Read a document's table as JSON with original values and column metadata.
      * @param string $cycleKid
      * @param array{'States'?: string, 'Settings'?: string, 'HistoricalMeasurements'?: bool} $options
@@ -1724,6 +1725,17 @@ final class PortalClient extends BaseClient
     public function getUnitDocumentHtml(mixed $cycleKid, mixed $destination, array $options = []): mixed
     {
         return $this->request('GetUnitDocumentHtml', ['cycleKid' => $cycleKid] + $options, null, $destination);
+    }
+
+    /**
+     * Read individual authorized source measurements without storage identifiers.
+     * @param string $cycleKid
+     * @param array{'States'?: string, 'Settings'?: string, 'HistoricalMeasurements'?: bool} $options
+     * @return DocumentMeasurements
+     */
+    public function getUnitDocumentMeasurements(mixed $cycleKid, array $options = []): mixed
+    {
+        return $this->request('GetUnitDocumentMeasurements', ['cycleKid' => $cycleKid] + $options, null);
     }
 
     /**
@@ -1783,6 +1795,18 @@ final class PortalClient extends BaseClient
     public function getUnitDocumentIcon(mixed $cycleKid, mixed $destination, array $options = []): mixed
     {
         return $this->request('GetUnitDocumentIcon', ['cycleKid' => $cycleKid] + $options, null, $destination);
+    }
+
+    /**
+     * Render a compact shaded WashDoc preview with the most recent recorded machine error code.
+     * @param string $cycleKid
+     * @param resource $destination Writable stream; may contain partial data on failure.
+     * @param array{'States'?: string, 'Settings'?: string, 'HistoricalMeasurements'?: bool} $options
+     * @return DownloadResponse
+     */
+    public function getUnitDocumentPreview(mixed $cycleKid, mixed $destination, array $options = []): mixed
+    {
+        return $this->request('GetUnitDocumentPreview', ['cycleKid' => $cycleKid] + $options, null, $destination);
     }
 
     /**
@@ -2805,17 +2829,5 @@ final class PortalClient extends BaseClient
     public function getPortalStatus(): mixed
     {
         return $this->request('GetPortalStatus', [], null);
-    }
-
-    /**
-     * Render a compact shaded WashDoc preview with the most recent recorded machine error code.
-     * @param string $cycleKid
-     * @param resource $destination Writable stream; may contain partial data on failure.
-     * @param array{'States'?: string, 'Settings'?: string, 'HistoricalMeasurements'?: bool} $options
-     * @return DownloadResponse
-     */
-    public function getUnitDocumentPreview(mixed $cycleKid, mixed $destination, array $options = []): mixed
-    {
-        return $this->request('GetUnitDocumentPreview', ['cycleKid' => $cycleKid] + $options, null, $destination);
     }
 }

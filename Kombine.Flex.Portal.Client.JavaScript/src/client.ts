@@ -10,7 +10,12 @@ export class PortalClient extends BaseClient {
 
   /** Lists Account2 postings with full-selection totals per currency. */
   getBankAccount(bankKid: string, options: Models.GetBankAccountOptions = {}, request: RequestOptions = {}): Promise<Models.AccountResponse> {
-    return this.send("GetBankAccount", {"bankKid": bankKid, "From": options.from, "Through": options.through, "TimeZone": options.timeZone, "Period": options.period, "LocationKid": options.locationKid, "LocationKids": options.locationKids, "UnitKid": options.unitKid, "UnitKids": options.unitKids, "UserKid": options.userKid, "Kind": options.kind, "IncludeZero": options.includeZero, "IncludeBookings": options.includeBookings, "IncludeMonthly": options.includeMonthly, "Offset": options.offset, "Limit": options.limit}, undefined, request) as Promise<Models.AccountResponse>;
+    return this.send("GetBankAccount", {"bankKid": bankKid, "From": options.from, "Through": options.through, "TimeZone": options.timeZone, "Period": options.period, "LocationKid": options.locationKid, "LocationKids": options.locationKids, "UnitKid": options.unitKid, "UnitKids": options.unitKids, "UserKid": options.userKid, "Kind": options.kind, "IncludeZero": options.includeZero, "IncludeBookings": options.includeBookings, "IncludeMonthly": options.includeMonthly, "Offset": options.offset, "Limit": options.limit, "deferReversals": options.deferReversals}, undefined, request) as Promise<Models.AccountResponse>;
+  }
+
+  /** Checks current reversal status for at most 50 exact postings visible to the active manager. */
+  getBankAccountReversalStatus(bankKid: string, options: Models.GetBankAccountReversalStatusOptions = {}, request: RequestOptions = {}): Promise<Models.AccountReversalStatusResponse[]> {
+    return this.send("GetBankAccountReversalStatus", {"bankKid": bankKid, "entryKid": options.entryKid}, undefined, request) as Promise<Models.AccountReversalStatusResponse[]>;
   }
 
   /** Checks whether filtered Account2 postings changed, including late arrivals with old event timestamps. */
@@ -663,11 +668,6 @@ export class PortalClient extends BaseClient {
     return this.send("GetUnitDocumentCycleInfo", {"cycleKid": cycleKid}, undefined, request) as Promise<Models.UnitCycleInfoResponse>;
   }
 
-  /** Read individual authorized source measurements without storage identifiers. */
-  getUnitDocumentMeasurements(cycleKid: string, options: Models.GetUnitDocumentMeasurementsOptions = {}, request: RequestOptions = {}): Promise<Models.DocumentMeasurements> {
-    return this.send("GetUnitDocumentMeasurements", {"cycleKid": cycleKid, "States": options.states, "Settings": options.settings, "HistoricalMeasurements": options.historicalMeasurements}, undefined, request) as Promise<Models.DocumentMeasurements>;
-  }
-
   /** Read a document's table as JSON with original values and column metadata. */
   getUnitDocumentTable(cycleKid: string, options: Models.GetUnitDocumentTableOptions = {}, request: RequestOptions = {}): Promise<Models.DocumentTable> {
     return this.send("GetUnitDocumentTable", {"cycleKid": cycleKid, "States": options.states, "Settings": options.settings, "HistoricalMeasurements": options.historicalMeasurements}, undefined, request) as Promise<Models.DocumentTable>;
@@ -676,6 +676,11 @@ export class PortalClient extends BaseClient {
   /** View a document as a printable HTML table. */
   getUnitDocumentHtml(cycleKid: string, options: Models.GetUnitDocumentHtmlOptions = {}, request: RequestOptions = {}): Promise<PortalDownload> {
     return this.send("GetUnitDocumentHtml", {"cycleKid": cycleKid, "States": options.states, "Settings": options.settings, "HistoricalMeasurements": options.historicalMeasurements}, undefined, request) as Promise<PortalDownload>;
+  }
+
+  /** Read individual authorized source measurements without storage identifiers. */
+  getUnitDocumentMeasurements(cycleKid: string, options: Models.GetUnitDocumentMeasurementsOptions = {}, request: RequestOptions = {}): Promise<Models.DocumentMeasurements> {
+    return this.send("GetUnitDocumentMeasurements", {"cycleKid": cycleKid, "States": options.states, "Settings": options.settings, "HistoricalMeasurements": options.historicalMeasurements}, undefined, request) as Promise<Models.DocumentMeasurements>;
   }
 
   /** Render a document's numeric series as an SVG chart, caching completed documents privately. */
@@ -701,6 +706,11 @@ export class PortalClient extends BaseClient {
   /** Render the first WashDoc curve as a monochrome line icon. */
   getUnitDocumentIcon(cycleKid: string, options: Models.GetUnitDocumentIconOptions = {}, request: RequestOptions = {}): Promise<PortalDownload> {
     return this.send("GetUnitDocumentIcon", {"cycleKid": cycleKid, "States": options.states, "Settings": options.settings, "HistoricalMeasurements": options.historicalMeasurements}, undefined, request) as Promise<PortalDownload>;
+  }
+
+  /** Render a compact shaded WashDoc preview with the most recent recorded machine error code. */
+  getUnitDocumentPreview(cycleKid: string, options: Models.GetUnitDocumentPreviewOptions = {}, request: RequestOptions = {}): Promise<PortalDownload> {
+    return this.send("GetUnitDocumentPreview", {"cycleKid": cycleKid, "States": options.states, "Settings": options.settings, "HistoricalMeasurements": options.historicalMeasurements}, undefined, request) as Promise<PortalDownload>;
   }
 
   /** List out-of-order machines, including manual, automatic and repair states. */
@@ -1176,11 +1186,6 @@ export class PortalClient extends BaseClient {
   /** Gets public API availability. This does not check database readiness. */
   getPortalStatus(request: RequestOptions = {}): Promise<Models.ApiStatusResponse> {
     return this.send("GetPortalStatus", {}, undefined, request) as Promise<Models.ApiStatusResponse>;
-  }
-
-  /** Render a compact shaded WashDoc preview with the most recent recorded machine error code. */
-  getUnitDocumentPreview(cycleKid: string, options: Models.GetUnitDocumentPreviewOptions = {}, request: RequestOptions = {}): Promise<PortalDownload> {
-    return this.send("GetUnitDocumentPreview", {"cycleKid": cycleKid, "States": options.states, "Settings": options.settings, "HistoricalMeasurements": options.historicalMeasurements}, undefined, request) as Promise<PortalDownload>;
   }
 
 }

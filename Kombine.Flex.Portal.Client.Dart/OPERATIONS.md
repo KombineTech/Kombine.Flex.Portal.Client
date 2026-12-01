@@ -1,11 +1,12 @@
 # Portal Dart operations
 
-236 operations. OpenAPI SHA-256: `e6c05734c964c127679ea1a63c40da70a32a6a7e68b88c6e9e03968e93e458ce`.
+237 operations. OpenAPI SHA-256: `5ced63e6df23daadfb4c98af7e7c011a9fd5783c26c78d2611a51aace5785349`.
 
 | Stable operation ID | Dart method | HTTP | Path |
 | --- | --- | --- | --- |
 | `GetBankAccountIcon` | `getBankAccountIcon` | GET | `/api/v1/banks/{bankKid}/account/icon` |
 | `GetBankAccount` | `getBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
+| `GetBankAccountReversalStatus` | `getBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | `getBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `ReverseBankAccountEntry` | `reverseBankAccountEntry` | POST | `/api/v1/banks/{bankKid}/account/{transactionKid}/reversal` |
 | `GetObjectAddress` | `getObjectAddress` | GET | `/api/v1/addresses/{kid}` |
@@ -136,14 +137,15 @@
 | `GetUnitDocumentsCount` | `getUnitDocumentsCount` | GET | `/api/v1/units/{unitKid}/documents/count` |
 | `GetUnitDocumentNeighbors` | `getUnitDocumentNeighbors` | GET | `/api/v1/documents/{cycleKid}/neighbors` |
 | `GetUnitDocumentCycleInfo` | `getUnitDocumentCycleInfo` | GET | `/api/v1/documents/{cycleKid}/cycle-info` |
-| `GetUnitDocumentMeasurements` | `getUnitDocumentMeasurements` | GET | `/api/v1/documents/{cycleKid}/measurements` |
 | `GetUnitDocumentTable` | `getUnitDocumentTable` | GET | `/api/v1/documents/{cycleKid}/table` |
 | `GetUnitDocumentHtml` | `getUnitDocumentHtml` | GET | `/api/v1/documents/{cycleKid}/table.html` |
+| `GetUnitDocumentMeasurements` | `getUnitDocumentMeasurements` | GET | `/api/v1/documents/{cycleKid}/measurements` |
 | `GetUnitDocumentSvg` | `getUnitDocumentSvg` | GET | `/api/v1/documents/{cycleKid}/graph.svg` |
 | `GetUnitDocumentSvg2` | `getUnitDocumentSvg2` | GET | `/api/v1/documents/{cycleKid}/graph2.svg` |
 | `GetUnitDocumentGraph` | `getUnitDocumentGraph` | GET | `/api/v1/documents/{cycleKid}/graph` |
 | `GetUnitDocumentPng` | `getUnitDocumentPng` | GET | `/api/v1/documents/{cycleKid}/graph.png` |
 | `GetUnitDocumentIcon` | `getUnitDocumentIcon` | GET | `/api/v1/documents/{cycleKid}/icon.svg` |
+| `GetUnitDocumentPreview` | `getUnitDocumentPreview` | GET | `/api/v1/documents/{cycleKid}/preview.svg` |
 | `GetOutOfOrderUnits` | `getOutOfOrderUnits` | GET | `/api/v1/units/out-of-service` |
 | `RestoreOutOfOrderUnit` | `restoreOutOfOrderUnit` | POST | `/api/v1/units/{unitKid}/out-of-service/restore` |
 | `GetUnitExportCount` | `getUnitExportCount` | GET | `/api/v1/units/export-count` |
@@ -239,4 +241,3 @@
 | `GetPublicRunningMachineList` | `getPublicRunningMachineList` | GET | `/api/v1/public/statistics/running-units` |
 | `GetPublicRunningMachines` | `getPublicRunningMachines` | GET | `/api/v1/public/statistics/running-machines` |
 | `GetPortalStatus` | `getPortalStatus` | GET | `/api/v1/status` |
-| `GetUnitDocumentPreview` | `getUnitDocumentPreview` | GET | `/api/v1/documents/{cycleKid}/preview.svg` |

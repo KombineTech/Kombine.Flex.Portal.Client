@@ -1,3 +1,5 @@
+Version 0.36.2 adds on-demand account reversal status for authorized ledger postings.
+
 Version 0.36.1 adds the authorized WashDoc preview operation and includes CycleInfo error codes.
 
 Version 0.36.0 aligns the assembly version with the package release.

@@ -35,6 +35,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetActiveUnitCountAsync` | GET | `/api/v1/units/active-count` |
 | `GetBankAccountAsync` | GET | `/api/v1/banks/{bankKid}/account` |
 | `GetBankAccountIconAsync` | GET | `/api/v1/banks/{bankKid}/account/icon` |
+| `GetBankAccountReversalStatusAsync` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevisionAsync` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `GetBankBookingsAsync` | GET | `/api/v1/banks/{bankKid}/bookings` |
 | `GetBankDocumentsAsync` | GET | `/api/v1/banks/{bankKid}/documents` |
