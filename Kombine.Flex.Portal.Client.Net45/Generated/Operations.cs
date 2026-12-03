@@ -16,6 +16,25 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (AccountIconResponse)SendJson("GET", path, null, headers, 200, typeof(AccountIconResponse));
         }
 
+        /// <summary>Returns the local date of the resident's newest authorized purchase, or null when there is none.</summary>
+        public AccountLatestPurchaseResponse GetBankAccountLatestPurchase(string @bankKid)
+        {
+            return GetBankAccountLatestPurchase(@bankKid, null);
+        }
+
+        /// <summary>Returns the local date of the resident's newest authorized purchase, or null when there is none.</summary>
+        public AccountLatestPurchaseResponse GetBankAccountLatestPurchase(string @bankKid, GetBankAccountLatestPurchaseOptions options)
+        {
+            string path = "api/v1/banks/{bankKid}/account/latest-purchase";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "userKid", options.UserKid);
+            }
+            return (AccountLatestPurchaseResponse)SendJson("GET", path, null, headers, 200, typeof(AccountLatestPurchaseResponse));
+        }
+
         /// <summary>Lists Account2 postings with full-selection totals per currency.</summary>
         public AccountResponse GetBankAccount(string @bankKid)
         {
@@ -46,8 +65,50 @@ namespace Kombine.Flex.Portal.Client.Net45
                 path = AddQuery(path, "Offset", options.Offset);
                 path = AddQuery(path, "Limit", options.Limit);
                 path = AddQuery(path, "deferReversals", options.DeferReversals);
+                path = AddQuery(path, "findLatestDayWhenEmpty", options.FindLatestDayWhenEmpty);
+                path = AddQuery(path, "deferSelectionMetadata", options.DeferSelectionMetadata);
             }
             return (AccountResponse)SendJson("GET", path, null, headers, 200, typeof(AccountResponse));
+        }
+
+        /// <summary>Reads one exact Forbrug posting using the current Account2 scope and retention.</summary>
+        public AccountEntryResponse GetBankAccountEntry(string @bankKid, string @entryKid)
+        {
+            return GetBankAccountEntry(@bankKid, @entryKid, null);
+        }
+
+        /// <summary>Reads one exact Forbrug posting using the current Account2 scope and retention.</summary>
+        public AccountEntryResponse GetBankAccountEntry(string @bankKid, string @entryKid, GetBankAccountEntryOptions options)
+        {
+            string path = "api/v1/banks/{bankKid}/account/entries/{entryKid}";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            path = path.Replace("{entryKid}", PathValue(@entryKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "period", options.Period);
+            }
+            return (AccountEntryResponse)SendJson("GET", path, null, headers, 200, typeof(AccountEntryResponse));
+        }
+
+        /// <summary>Resolves the tag recorded against one authorized, non-anonymized resident posting.</summary>
+        public AccountEntryTagResponse GetBankAccountEntryTag(string @bankKid, string @entryKid)
+        {
+            return GetBankAccountEntryTag(@bankKid, @entryKid, null);
+        }
+
+        /// <summary>Resolves the tag recorded against one authorized, non-anonymized resident posting.</summary>
+        public AccountEntryTagResponse GetBankAccountEntryTag(string @bankKid, string @entryKid, GetBankAccountEntryTagOptions options)
+        {
+            string path = "api/v1/banks/{bankKid}/account/entries/{entryKid}/tag";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            path = path.Replace("{entryKid}", PathValue(@entryKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "period", options.Period);
+            }
+            return (AccountEntryTagResponse)SendJson("GET", path, null, headers, 200, typeof(AccountEntryTagResponse));
         }
 
         /// <summary>Checks current reversal status for at most 50 exact postings visible to the active manager.</summary>
@@ -409,6 +470,17 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (SearchResults)SendJson("GET", path, null, headers, 200, typeof(SearchResults));
         }
 
+        /// <summary>Read the most recent change and the confirmed assignment for a tag on a visible resident.</summary>
+        public UserTagLastChangeResponse GetResidentTagLastChange(string @bankKid, string @userKid, string @tagKid)
+        {
+            string path = "api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            path = path.Replace("{userKid}", PathValue(@userKid));
+            path = path.Replace("{tagKid}", PathValue(@tagKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (UserTagLastChangeResponse)SendJson("GET", path, null, headers, 200, typeof(UserTagLastChangeResponse));
+        }
+
         /// <summary>Count the complete filtered export selection using the same directory authorization and visibility.</summary>
         public DirectoryExportCountResponse GetBankUserExportCount(string @bankKid)
         {
@@ -456,6 +528,7 @@ namespace Kombine.Flex.Portal.Client.Net45
                 path = AddQuery(path, "locationKid", options.LocationKid);
                 path = AddQuery(path, "deleted", options.Deleted);
                 path = AddQuery(path, "locationKids", options.LocationKids);
+                path = AddQuery(path, "includeActivationCode", options.IncludeActivationCode);
             }
             return (BankUsersResponse)SendJson("GET", path, null, headers, 200, typeof(BankUsersResponse));
         }
@@ -1628,6 +1701,24 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (PersonalWallboardsResponse)SendJson("PUT", path, body, headers, 200, typeof(PersonalWallboardsResponse));
         }
 
+        /// <summary>View the signed-in manager's own Portal wallboard independently of editor access.</summary>
+        public PortalWallboardViewResponse GetMyPortalWallboardView()
+        {
+            return GetMyPortalWallboardView(null);
+        }
+
+        /// <summary>View the signed-in manager's own Portal wallboard independently of editor access.</summary>
+        public PortalWallboardViewResponse GetMyPortalWallboardView(GetMyPortalWallboardViewOptions options)
+        {
+            string path = "api/v1/session/me/wallboards/portal";
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "after", options.After);
+            }
+            return (PortalWallboardViewResponse)SendJson("GET", path, null, headers, 200, typeof(PortalWallboardViewResponse));
+        }
+
         /// <summary>Read the tenant-wide public wallboard for editing.</summary>
         public PublicWallboardEditorResponse GetPublicWallboardEditor()
         {
@@ -2429,7 +2520,7 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (UserActivationResponse)SendJson("GET", path, null, headers, 200, typeof(UserActivationResponse));
         }
 
-        /// <summary>Execute profile, icon, attributes, tag, location, delete, restore or replace with the revision from GetBankUserWorkspace.</summary>
+        /// <summary>Execute a resident command using a workspace revision, or conditionally change the state of one assigned tag or location.</summary>
         public UserWorkspaceResponse ExecuteBankUserCommand(string @bankKid, string @userKid, UserCommandRequest body)
         {
             string path = "api/v1/banks/{bankKid}/users/{userKid}/commands";
@@ -2667,7 +2758,7 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (WallboardLocationMapResponse)SendJson("GET", path, null, headers, 200, typeof(WallboardLocationMapResponse));
         }
 
-        /// <summary>Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant Wallboard1 access.</summary>
+        /// <summary>Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant access.</summary>
         public ActiveManagerStatisticsResponse GetMyWallboardActiveManagers()
         {
             string path = "api/v1/session/me/wallboards/active-managers";
@@ -2694,7 +2785,7 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (ActiveManagerStatisticsResponse)SendJson("GET", path, null, headers, 200, typeof(ActiveManagerStatisticsResponse));
         }
 
-        /// <summary>Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant Wallboard1 access.</summary>
+        /// <summary>Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant access.</summary>
         public ApplicationLoadHistoryResponse GetMyWallboardApplicationLoadHistory(int @widgetType)
         {
             string path = "api/v1/session/me/wallboards/application-load-history/{widgetType}";
@@ -2989,6 +3080,19 @@ namespace Kombine.Flex.Portal.Client.Net45
             path = path.Replace("{colors}", PathValue(@colors));
             path = path.Replace("{width}", PathValue(@width));
             path = path.Replace("{height}", PathValue(@height));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return SendDownload("GET", path, null, headers, 200);
+        }
+
+        /// <summary>Renders a sized angular gradient with its center positioned by percentage.</summary>
+        public PortalDownload GetCircleGradientPositioned(string @colors, int @width, int @height, int @centerX, int @centerY)
+        {
+            string path = "api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg";
+            path = path.Replace("{colors}", PathValue(@colors));
+            path = path.Replace("{width}", PathValue(@width));
+            path = path.Replace("{height}", PathValue(@height));
+            path = path.Replace("{centerX}", PathValue(@centerX));
+            path = path.Replace("{centerY}", PathValue(@centerY));
             Dictionary<string, string> headers = new Dictionary<string, string>();
             return SendDownload("GET", path, null, headers, 200);
         }

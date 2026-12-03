@@ -17,7 +17,13 @@ array{'key'?: string|null, 'docId'?: int|null, 'lines'?: list<AccountEntryRespon
 ### AccountEntryResponse
 
 ```php
-array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'description'?: string|null, 'transactionType'?: string|null, 'period'?: int, 'reversed'?: bool, 'reversalOfKid'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canReverse'?: bool, 'locationIconKid'?: string|null, 'unitIconKid'?: string|null, 'documentKey'?: string|null, 'documentId'?: int|null, 'isAnonymized'?: bool, 'paymentKind'?: string|null, 'reversalCandidate'?: bool}
+array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'description'?: string|null, 'transactionType'?: string|null, 'period'?: int, 'reversed'?: bool, 'reversalOfKid'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canReverse'?: bool, 'locationIconKid'?: string|null, 'unitIconKid'?: string|null, 'documentKey'?: string|null, 'documentId'?: int|null, 'hasTag'?: bool, 'isAnonymized'?: bool, 'paymentKind'?: string|null, 'reversalCandidate'?: bool}
+```
+
+### AccountEntryTagResponse
+
+```php
+array{'userKid'?: string|null, 'tagKid'?: string|null, 'number'?: string|null}
 ```
 
 ### AccountIconResponse
@@ -26,10 +32,16 @@ array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null,
 array{'currency'?: string|null, 'iconKid'?: string|null}
 ```
 
+### AccountLatestPurchaseResponse
+
+```php
+array{'date'?: string|null, 'timeZone'?: string|null}
+```
+
 ### AccountResponse
 
 ```php
-array{'items'?: list<AccountEntryResponse>|null, 'units'?: list<AccountUnitResponse>|null, 'periods'?: list<int>|null, 'totals'?: list<AccountTotal>|null, 'from'?: string, 'through'?: string|null, 'timeZone'?: string|null, 'period'?: int|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool, 'revision'?: string|null, 'dayCount'?: AccountDayCount, 'reversalsPending'?: bool, 'documents'?: list<AccountDocumentResponse>|null}
+array{'items'?: list<AccountEntryResponse>|null, 'units'?: list<AccountUnitResponse>|null, 'periods'?: list<int>|null, 'totals'?: list<AccountTotal>|null, 'from'?: string, 'through'?: string|null, 'timeZone'?: string|null, 'period'?: int|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool, 'revision'?: string|null, 'dayCount'?: AccountDayCount, 'selectionMetadataDeferred'?: bool, 'previousPostingKid'?: string|null, 'previousPostingPeriod'?: int|null, 'reversalsPending'?: bool, 'documents'?: list<AccountDocumentResponse>|null}
 ```
 
 ### AccountReversalStatusResponse
@@ -185,13 +197,13 @@ array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
 ### BankUserResponse
 
 ```php
-array{'kid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deletedAt'?: string|null, 'locations'?: list<UserLocationResponse>|null, 'tags'?: list<UserTagResponse>|null, 'attributes'?: list<UserAttributeResponse>|null, 'email'?: string|null, 'sms'?: string|null, 'iconKid'?: string|null}
+array{'kid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deletedAt'?: string|null, 'locations'?: list<UserLocationResponse>|null, 'tags'?: list<UserTagResponse>|null, 'attributes'?: list<UserAttributeResponse>|null, 'email'?: string|null, 'sms'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
 ```
 
 ### BankUsersResponse
 
 ```php
-array{'items'?: list<BankUserResponse>|null, 'previousCursor'?: string|null, 'nextCursor'?: string|null, 'scanLimitReached'?: bool}
+array{'items'?: list<BankUserResponse>|null, 'previousCursor'?: string|null, 'nextCursor'?: string|null, 'scanLimitReached'?: bool, 'canReadActivationCodes'?: bool}
 ```
 
 ### BookingCommand
@@ -968,6 +980,12 @@ array{'items'?: list<PlexSearchItem>|null}
 array{'ticket'?: string|null}
 ```
 
+### PortalWallboardViewResponse
+
+```php
+array{'portalWallboard'?: Wallboard, 'revision'?: string|null, 'dateFormat'?: string|null}
+```
+
 ### ProblemDetails
 
 ```php
@@ -1373,7 +1391,7 @@ array{'items'?: list<UserBalanceItem>|null}
 ### UserCommandRequest
 
 ```php
-array{'action'?: string|null, 'revision'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deleteAtUtc'?: string|null, 'tagKid'?: string|null, 'state'?: string|null, 'locationKid'?: string|null, 'attributes'?: list<UserAttributeInput>|null, 'icon'?: string|null}
+array{'action'?: string|null, 'revision'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deleteAtUtc'?: string|null, 'tagKid'?: string|null, 'state'?: string|null, 'locationKid'?: string|null, 'attributes'?: list<UserAttributeInput>|null, 'icon'?: string|null, 'expectedState'?: string|null, 'transferTag'?: bool}
 ```
 
 ### UserCurrencyBalanceItem
@@ -1434,6 +1452,18 @@ array{'userKid'?: string|null, 'revision'?: string|null, 'items'?: list<UserRece
 
 ```php
 array{'kid'?: string|null, 'state'?: string|null}
+```
+
+### UserTagLastChangeResponse
+
+```php
+array{'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'addedAtUtc'?: string|null, 'addedBy'?: string|null, 'latestPurchase'?: UserTagPurchaseResponse, 'state'?: string|null}
+```
+
+### UserTagPurchaseResponse
+
+```php
+array{'entryKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null}
 ```
 
 ### UserTagResponse

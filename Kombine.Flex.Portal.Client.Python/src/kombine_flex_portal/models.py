@@ -36,14 +36,26 @@ AccountEntryResponse = TypedDict('AccountEntryResponse', {
     'unitIconKid': 'str | None',
     'documentKey': 'str | None',
     'documentId': 'int | None',
+    'hasTag': 'bool',
     'isAnonymized': 'bool',
     'paymentKind': 'str | None',
     'reversalCandidate': 'bool',
 }, total=False)
 
+AccountEntryTagResponse = TypedDict('AccountEntryTagResponse', {
+    'userKid': 'str | None',
+    'tagKid': 'str | None',
+    'number': 'str | None',
+}, total=False)
+
 AccountIconResponse = TypedDict('AccountIconResponse', {
     'currency': 'str | None',
     'iconKid': 'str | None',
+}, total=False)
+
+AccountLatestPurchaseResponse = TypedDict('AccountLatestPurchaseResponse', {
+    'date': 'str | None',
+    'timeZone': 'str | None',
 }, total=False)
 
 AccountResponse = TypedDict('AccountResponse', {
@@ -60,6 +72,9 @@ AccountResponse = TypedDict('AccountResponse', {
     'hasMore': 'bool',
     'revision': 'str | None',
     'dayCount': 'AccountDayCount',
+    'selectionMetadataDeferred': 'bool',
+    'previousPostingKid': 'str | None',
+    'previousPostingPeriod': 'int | None',
     'reversalsPending': 'bool',
     'documents': 'list[AccountDocumentResponse] | None',
 }, total=False)
@@ -238,6 +253,7 @@ BankUserResponse = TypedDict('BankUserResponse', {
     'attributes': 'list[UserAttributeResponse] | None',
     'email': 'str | None',
     'sms': 'str | None',
+    'activationCode': 'str | None',
     'iconKid': 'str | None',
 }, total=False)
 
@@ -246,6 +262,7 @@ BankUsersResponse = TypedDict('BankUsersResponse', {
     'previousCursor': 'str | None',
     'nextCursor': 'str | None',
     'scanLimitReached': 'bool',
+    'canReadActivationCodes': 'bool',
 }, total=False)
 
 BookingCommand = TypedDict('BookingCommand', {
@@ -1239,6 +1256,12 @@ PlexStartResponse = TypedDict('PlexStartResponse', {
     'ticket': 'str | None',
 }, total=False)
 
+PortalWallboardViewResponse = TypedDict('PortalWallboardViewResponse', {
+    'portalWallboard': 'Wallboard',
+    'revision': 'str | None',
+    'dateFormat': 'str | None',
+}, total=False)
+
 ProblemDetails = TypedDict('ProblemDetails', {
     'type': 'str | None',
     'title': 'str | None',
@@ -1793,6 +1816,8 @@ UserCommandRequest = TypedDict('UserCommandRequest', {
     'locationKid': 'str | None',
     'attributes': 'list[UserAttributeInput] | None',
     'icon': 'str | None',
+    'expectedState': 'str | None',
+    'transferTag': 'bool',
 }, total=False)
 
 UserCurrencyBalanceItem = TypedDict('UserCurrencyBalanceItem', {
@@ -1872,6 +1897,22 @@ UserReceiptsResponse = TypedDict('UserReceiptsResponse', {
 UserScopeState = TypedDict('UserScopeState', {
     'kid': 'str | None',
     'state': 'str | None',
+}, total=False)
+
+UserTagLastChangeResponse = TypedDict('UserTagLastChangeResponse', {
+    'changedAtUtc': 'str | None',
+    'changedBy': 'str | None',
+    'addedAtUtc': 'str | None',
+    'addedBy': 'str | None',
+    'latestPurchase': 'UserTagPurchaseResponse',
+    'state': 'str | None',
+}, total=False)
+
+UserTagPurchaseResponse = TypedDict('UserTagPurchaseResponse', {
+    'entryKid': 'str | None',
+    'recordedAtUtc': 'str',
+    'amountMinor': 'int',
+    'currency': 'str | None',
 }, total=False)
 
 UserTagResponse = TypedDict('UserTagResponse', {

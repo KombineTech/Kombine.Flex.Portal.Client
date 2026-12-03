@@ -3,7 +3,10 @@
 | Operation ID | Python | JavaScript/TypeScript | HTTP | Path |
 | --- | --- | --- | --- | --- |
 | `GetBankAccountIcon` | `get_bank_account_icon` | `getBankAccountIcon` | GET | `/api/v1/banks/{bankKid}/account/icon` |
+| `GetBankAccountLatestPurchase` | `get_bank_account_latest_purchase` | `getBankAccountLatestPurchase` | GET | `/api/v1/banks/{bankKid}/account/latest-purchase` |
 | `GetBankAccount` | `get_bank_account` | `getBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
+| `GetBankAccountEntry` | `get_bank_account_entry` | `getBankAccountEntry` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}` |
+| `GetBankAccountEntryTag` | `get_bank_account_entry_tag` | `getBankAccountEntryTag` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}/tag` |
 | `GetBankAccountReversalStatus` | `get_bank_account_reversal_status` | `getBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | `get_bank_account_revision` | `getBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `ReverseBankAccountEntry` | `reverse_bank_account_entry` | `reverseBankAccountEntry` | POST | `/api/v1/banks/{bankKid}/account/{transactionKid}/reversal` |
@@ -25,6 +28,7 @@
 | `SearchBanks` | `search_banks` | `searchBanks` | GET | `/api/v1/search/banks` |
 | `SearchBankActivation` | `search_bank_activation` | `searchBankActivation` | GET | `/api/v1/search/bank-activation` |
 | `GetSearchBank` | `get_search_bank` | `getSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
+| `GetResidentTagLastChange` | `get_resident_tag_last_change` | `getResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
 | `GetBankUserExportCount` | `get_bank_user_export_count` | `getBankUserExportCount` | GET | `/api/v1/banks/{bankKid}/users/export-count` |
 | `GetBankUsers` | `get_bank_users` | `getBankUsers` | GET | `/api/v1/banks/{bankKid}/users` |
 | `CreateBankUser` | `create_bank_user` | `createBankUser` | POST | `/api/v1/banks/{bankKid}/users` |
@@ -103,6 +107,7 @@
 | `AddMyManagerWallboard` | `add_my_manager_wallboard` | `addMyManagerWallboard` | POST | `/api/v1/session/me/wallboards` |
 | `GetMyManagerWallboards` | `get_my_manager_wallboards` | `getMyManagerWallboards` | GET | `/api/v1/session/me/wallboards` |
 | `SaveMyManagerWallboards` | `save_my_manager_wallboards` | `saveMyManagerWallboards` | PUT | `/api/v1/session/me/wallboards` |
+| `GetMyPortalWallboardView` | `get_my_portal_wallboard_view` | `getMyPortalWallboardView` | GET | `/api/v1/session/me/wallboards/portal` |
 | `GetPublicWallboardEditor` | `get_public_wallboard_editor` | `getPublicWallboardEditor` | GET | `/api/v1/session/me/wallboards/public` |
 | `SavePublicWallboardEditor` | `save_public_wallboard_editor` | `savePublicWallboardEditor` | PUT | `/api/v1/session/me/wallboards/public` |
 | `MovePublicWallboardPage` | `move_public_wallboard_page` | `movePublicWallboardPage` | POST | `/api/v1/session/me/wallboards/public/move-page` |
@@ -199,6 +204,7 @@
 | `DownloadPortalWindowsPackage` | `download_portal_windows_package` | `downloadPortalWindowsPackage` | GET | `/download/windows/{architecture}/{fileName}` |
 | `GetCircleGradient` | `get_circle_gradient` | `getCircleGradient` | GET | `/api/v1/circles/gradient/{colors}.svg` |
 | `GetCircleGradientSized` | `get_circle_gradient_sized` | `getCircleGradientSized` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}.svg` |
+| `GetCircleGradientPositioned` | `get_circle_gradient_positioned` | `getCircleGradientPositioned` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg` |
 | `GetCircleProgress` | `get_circle_progress` | `getCircleProgress` | GET | `/api/v1/circles/progress/{background}/{colors}/{percent}.svg` |
 | `GetCircleProgressSized` | `get_circle_progress_sized` | `getCircleProgressSized` | GET | `/api/v1/circles/progress/{background}/{colors}/{percent}/{width}x{height}.svg` |
 | `GetCircleRunning` | `get_circle_running` | `getCircleRunning` | GET | `/api/v1/circles/running/{color}.svg` |

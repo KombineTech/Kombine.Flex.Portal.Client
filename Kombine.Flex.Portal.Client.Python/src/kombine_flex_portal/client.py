@@ -11,9 +11,21 @@ class PortalClient(BaseClient):
         'Resolve the Forbrug icon text from the most frequent authorized Log1 currency.'
         return self._request('GetBankAccountIcon', {'bankKid': bank_kid}, None)
 
-    def get_bank_account(self, bank_kid: str, *, from_: str | None = None, through: str | None = None, time_zone: str | None = None, period: int | None = None, location_kid: str | None = None, location_kids: list[str] | None = None, unit_kid: str | None = None, unit_kids: list[str] | None = None, user_kid: str | None = None, kind: str | None = None, include_zero: bool | None = None, include_bookings: bool | None = None, include_monthly: bool | None = None, offset: int | None = None, limit: int | None = None, defer_reversals: bool | None = None) -> AccountResponse:
+    def get_bank_account_latest_purchase(self, bank_kid: str, *, user_kid: str | None = None) -> AccountLatestPurchaseResponse:
+        "Returns the local date of the resident's newest authorized purchase, or null when there is none."
+        return self._request('GetBankAccountLatestPurchase', {'bankKid': bank_kid, 'userKid': user_kid}, None)
+
+    def get_bank_account(self, bank_kid: str, *, from_: str | None = None, through: str | None = None, time_zone: str | None = None, period: int | None = None, location_kid: str | None = None, location_kids: list[str] | None = None, unit_kid: str | None = None, unit_kids: list[str] | None = None, user_kid: str | None = None, kind: str | None = None, include_zero: bool | None = None, include_bookings: bool | None = None, include_monthly: bool | None = None, offset: int | None = None, limit: int | None = None, defer_reversals: bool | None = None, find_latest_day_when_empty: bool | None = None, defer_selection_metadata: bool | None = None) -> AccountResponse:
         'Lists Account2 postings with full-selection totals per currency.'
-        return self._request('GetBankAccount', {'bankKid': bank_kid, 'From': from_, 'Through': through, 'TimeZone': time_zone, 'Period': period, 'LocationKid': location_kid, 'LocationKids': location_kids, 'UnitKid': unit_kid, 'UnitKids': unit_kids, 'UserKid': user_kid, 'Kind': kind, 'IncludeZero': include_zero, 'IncludeBookings': include_bookings, 'IncludeMonthly': include_monthly, 'Offset': offset, 'Limit': limit, 'deferReversals': defer_reversals}, None)
+        return self._request('GetBankAccount', {'bankKid': bank_kid, 'From': from_, 'Through': through, 'TimeZone': time_zone, 'Period': period, 'LocationKid': location_kid, 'LocationKids': location_kids, 'UnitKid': unit_kid, 'UnitKids': unit_kids, 'UserKid': user_kid, 'Kind': kind, 'IncludeZero': include_zero, 'IncludeBookings': include_bookings, 'IncludeMonthly': include_monthly, 'Offset': offset, 'Limit': limit, 'deferReversals': defer_reversals, 'findLatestDayWhenEmpty': find_latest_day_when_empty, 'deferSelectionMetadata': defer_selection_metadata}, None)
+
+    def get_bank_account_entry(self, bank_kid: str, entry_kid: str, *, period: int | None = None) -> AccountEntryResponse:
+        'Reads one exact Forbrug posting using the current Account2 scope and retention.'
+        return self._request('GetBankAccountEntry', {'bankKid': bank_kid, 'entryKid': entry_kid, 'period': period}, None)
+
+    def get_bank_account_entry_tag(self, bank_kid: str, entry_kid: str, *, period: int | None = None) -> AccountEntryTagResponse:
+        'Resolves the tag recorded against one authorized, non-anonymized resident posting.'
+        return self._request('GetBankAccountEntryTag', {'bankKid': bank_kid, 'entryKid': entry_kid, 'period': period}, None)
 
     def get_bank_account_reversal_status(self, bank_kid: str, *, entry_kid: list[str] | None = None) -> list[AccountReversalStatusResponse]:
         'Checks current reversal status for at most 50 exact postings visible to the active manager.'
@@ -99,13 +111,17 @@ class PortalClient(BaseClient):
         'Resolve a search result before opening its bank overview, including tenant-wide managers.'
         return self._request('GetSearchBank', {'bankKid': bank_kid}, None)
 
+    def get_resident_tag_last_change(self, bank_kid: str, user_kid: str, tag_kid: str) -> UserTagLastChangeResponse:
+        'Read the most recent change and the confirmed assignment for a tag on a visible resident.'
+        return self._request('GetResidentTagLastChange', {'bankKid': bank_kid, 'userKid': user_kid, 'tagKid': tag_kid}, None)
+
     def get_bank_user_export_count(self, bank_kid: str, *, filter: str | None = None, sort: str | None = None, direction: str | None = None, location_kid: str | None = None, deleted: str | None = None, location_kids: list[str] | None = None) -> DirectoryExportCountResponse:
         'Count the complete filtered export selection using the same directory authorization and visibility.'
         return self._request('GetBankUserExportCount', {'bankKid': bank_kid, 'filter': filter, 'sort': sort, 'direction': direction, 'locationKid': location_kid, 'deleted': deleted, 'locationKids': location_kids}, None)
 
-    def get_bank_users(self, bank_kid: str, *, page_size: int | None = None, cursor: str | None = None, sort: str | None = None, direction: str | None = None, filter: str | None = None, user_kid: str | None = None, location_kid: str | None = None, deleted: str | None = None, location_kids: list[str] | None = None) -> BankUsersResponse:
+    def get_bank_users(self, bank_kid: str, *, page_size: int | None = None, cursor: str | None = None, sort: str | None = None, direction: str | None = None, filter: str | None = None, user_kid: str | None = None, location_kid: str | None = None, deleted: str | None = None, location_kids: list[str] | None = None, include_activation_code: bool | None = None) -> BankUsersResponse:
         'Read one page of users for a bank.'
-        return self._request('GetBankUsers', {'bankKid': bank_kid, 'pageSize': page_size, 'cursor': cursor, 'sort': sort, 'direction': direction, 'filter': filter, 'userKid': user_kid, 'locationKid': location_kid, 'deleted': deleted, 'locationKids': location_kids}, None)
+        return self._request('GetBankUsers', {'bankKid': bank_kid, 'pageSize': page_size, 'cursor': cursor, 'sort': sort, 'direction': direction, 'filter': filter, 'userKid': user_kid, 'locationKid': location_kid, 'deleted': deleted, 'locationKids': location_kids, 'includeActivationCode': include_activation_code}, None)
 
     def create_bank_user(self, bank_kid: str, body: UserCommandRequest) -> UserWorkspaceResponse:
         'Create a resident. Requires bank-wide Users2/User Create. Action must be create. No hardware access is assigned automatically.'
@@ -411,6 +427,10 @@ class PortalClient(BaseClient):
         'Save your own Wallboard1 layouts and optional portal overview layout.'
         return self._request('SaveMyManagerWallboards', {}, body)
 
+    def get_my_portal_wallboard_view(self, *, after: str | None = None) -> PortalWallboardViewResponse:
+        "View the signed-in manager's own Portal wallboard independently of editor access."
+        return self._request('GetMyPortalWallboardView', {'after': after}, None)
+
     def get_public_wallboard_editor(self) -> PublicWallboardEditorResponse:
         'Read the tenant-wide public wallboard for editing.'
         return self._request('GetPublicWallboardEditor', {}, None)
@@ -632,7 +652,7 @@ class PortalClient(BaseClient):
         return self._request('GetBankUserActivation', {'bankKid': bank_kid, 'userKid': user_kid}, None)
 
     def execute_bank_user_command(self, bank_kid: str, user_kid: str, body: UserCommandRequest) -> UserWorkspaceResponse:
-        'Execute profile, icon, attributes, tag, location, delete, restore or replace with the revision from GetBankUserWorkspace.'
+        'Execute a resident command using a workspace revision, or conditionally change the state of one assigned tag or location.'
         return self._request('ExecuteBankUserCommand', {'bankKid': bank_kid, 'userKid': user_kid}, body)
 
     def get_user_export_count(self, *, filter: str | None = None, sort: str | None = None, direction: str | None = None, enabled_only: bool | None = None) -> DirectoryExportCountResponse:
@@ -692,7 +712,7 @@ class PortalClient(BaseClient):
         return self._request('GetWallboardDisplayLocationMap', {'displayId': display_id, 'portrait': portrait}, None)
 
     def get_my_wallboard_active_managers(self) -> ActiveManagerStatisticsResponse:
-        'Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant Wallboard1 access.'
+        'Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant access.'
         return self._request('GetMyWallboardActiveManagers', {}, None)
 
     def get_wallboard_display_active_managers(self, display_id: str, *, portrait: bool | None = None) -> ActiveManagerStatisticsResponse:
@@ -700,7 +720,7 @@ class PortalClient(BaseClient):
         return self._request('GetWallboardDisplayActiveManagers', {'displayId': display_id, 'portrait': portrait}, None)
 
     def get_my_wallboard_application_load_history(self, widget_type: int) -> ApplicationLoadHistoryResponse:
-        'Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant Wallboard1 access.'
+        'Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant access.'
         return self._request('GetMyWallboardApplicationLoadHistory', {'widgetType': widget_type}, None)
 
     def get_wallboard_display_application_load_history(self, widget_type: int, display_id: str, *, portrait: bool | None = None) -> ApplicationLoadHistoryResponse:
@@ -794,6 +814,10 @@ class PortalClient(BaseClient):
     def get_circle_gradient_sized(self, colors: str, width: int, height: int) -> PortalDownload:
         'Renders an angular gradient at a selected width and height.'
         return self._request('GetCircleGradientSized', {'colors': colors, 'width': width, 'height': height}, None)
+
+    def get_circle_gradient_positioned(self, colors: str, width: int, height: int, center_x: int, center_y: int) -> PortalDownload:
+        'Renders a sized angular gradient with its center positioned by percentage.'
+        return self._request('GetCircleGradientPositioned', {'colors': colors, 'width': width, 'height': height, 'centerX': center_x, 'centerY': center_y}, None)
 
     def get_circle_progress(self, background: str, colors: str, percent: int) -> PortalDownload:
         'Renders a progress circle with one square mark per percentage point.'

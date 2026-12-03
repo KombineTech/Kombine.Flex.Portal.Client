@@ -8,9 +8,24 @@ export class PortalClient extends BaseClient {
     return this.send("GetBankAccountIcon", {"bankKid": bankKid}, undefined, request) as Promise<Models.AccountIconResponse>;
   }
 
+  /** Returns the local date of the resident's newest authorized purchase, or null when there is none. */
+  getBankAccountLatestPurchase(bankKid: string, options: Models.GetBankAccountLatestPurchaseOptions = {}, request: RequestOptions = {}): Promise<Models.AccountLatestPurchaseResponse> {
+    return this.send("GetBankAccountLatestPurchase", {"bankKid": bankKid, "userKid": options.userKid}, undefined, request) as Promise<Models.AccountLatestPurchaseResponse>;
+  }
+
   /** Lists Account2 postings with full-selection totals per currency. */
   getBankAccount(bankKid: string, options: Models.GetBankAccountOptions = {}, request: RequestOptions = {}): Promise<Models.AccountResponse> {
-    return this.send("GetBankAccount", {"bankKid": bankKid, "From": options.from, "Through": options.through, "TimeZone": options.timeZone, "Period": options.period, "LocationKid": options.locationKid, "LocationKids": options.locationKids, "UnitKid": options.unitKid, "UnitKids": options.unitKids, "UserKid": options.userKid, "Kind": options.kind, "IncludeZero": options.includeZero, "IncludeBookings": options.includeBookings, "IncludeMonthly": options.includeMonthly, "Offset": options.offset, "Limit": options.limit, "deferReversals": options.deferReversals}, undefined, request) as Promise<Models.AccountResponse>;
+    return this.send("GetBankAccount", {"bankKid": bankKid, "From": options.from, "Through": options.through, "TimeZone": options.timeZone, "Period": options.period, "LocationKid": options.locationKid, "LocationKids": options.locationKids, "UnitKid": options.unitKid, "UnitKids": options.unitKids, "UserKid": options.userKid, "Kind": options.kind, "IncludeZero": options.includeZero, "IncludeBookings": options.includeBookings, "IncludeMonthly": options.includeMonthly, "Offset": options.offset, "Limit": options.limit, "deferReversals": options.deferReversals, "findLatestDayWhenEmpty": options.findLatestDayWhenEmpty, "deferSelectionMetadata": options.deferSelectionMetadata}, undefined, request) as Promise<Models.AccountResponse>;
+  }
+
+  /** Reads one exact Forbrug posting using the current Account2 scope and retention. */
+  getBankAccountEntry(bankKid: string, entryKid: string, options: Models.GetBankAccountEntryOptions = {}, request: RequestOptions = {}): Promise<Models.AccountEntryResponse> {
+    return this.send("GetBankAccountEntry", {"bankKid": bankKid, "entryKid": entryKid, "period": options.period}, undefined, request) as Promise<Models.AccountEntryResponse>;
+  }
+
+  /** Resolves the tag recorded against one authorized, non-anonymized resident posting. */
+  getBankAccountEntryTag(bankKid: string, entryKid: string, options: Models.GetBankAccountEntryTagOptions = {}, request: RequestOptions = {}): Promise<Models.AccountEntryTagResponse> {
+    return this.send("GetBankAccountEntryTag", {"bankKid": bankKid, "entryKid": entryKid, "period": options.period}, undefined, request) as Promise<Models.AccountEntryTagResponse>;
   }
 
   /** Checks current reversal status for at most 50 exact postings visible to the active manager. */
@@ -118,6 +133,11 @@ export class PortalClient extends BaseClient {
     return this.send("GetSearchBank", {"bankKid": bankKid}, undefined, request) as Promise<Models.SearchResults>;
   }
 
+  /** Read the most recent change and the confirmed assignment for a tag on a visible resident. */
+  getResidentTagLastChange(bankKid: string, userKid: string, tagKid: string, request: RequestOptions = {}): Promise<Models.UserTagLastChangeResponse> {
+    return this.send("GetResidentTagLastChange", {"bankKid": bankKid, "userKid": userKid, "tagKid": tagKid}, undefined, request) as Promise<Models.UserTagLastChangeResponse>;
+  }
+
   /** Count the complete filtered export selection using the same directory authorization and visibility. */
   getBankUserExportCount(bankKid: string, options: Models.GetBankUserExportCountOptions = {}, request: RequestOptions = {}): Promise<Models.DirectoryExportCountResponse> {
     return this.send("GetBankUserExportCount", {"bankKid": bankKid, "filter": options.filter, "sort": options.sort, "direction": options.direction, "locationKid": options.locationKid, "deleted": options.deleted, "locationKids": options.locationKids}, undefined, request) as Promise<Models.DirectoryExportCountResponse>;
@@ -125,7 +145,7 @@ export class PortalClient extends BaseClient {
 
   /** Read one page of users for a bank. */
   getBankUsers(bankKid: string, options: Models.GetBankUsersOptions = {}, request: RequestOptions = {}): Promise<Models.BankUsersResponse> {
-    return this.send("GetBankUsers", {"bankKid": bankKid, "pageSize": options.pageSize, "cursor": options.cursor, "sort": options.sort, "direction": options.direction, "filter": options.filter, "userKid": options.userKid, "locationKid": options.locationKid, "deleted": options.deleted, "locationKids": options.locationKids}, undefined, request) as Promise<Models.BankUsersResponse>;
+    return this.send("GetBankUsers", {"bankKid": bankKid, "pageSize": options.pageSize, "cursor": options.cursor, "sort": options.sort, "direction": options.direction, "filter": options.filter, "userKid": options.userKid, "locationKid": options.locationKid, "deleted": options.deleted, "locationKids": options.locationKids, "includeActivationCode": options.includeActivationCode}, undefined, request) as Promise<Models.BankUsersResponse>;
   }
 
   /** Create a resident. Requires bank-wide Users2/User Create. Action must be create. No hardware access is assigned automatically. */
@@ -508,6 +528,11 @@ export class PortalClient extends BaseClient {
     return this.send("SaveMyManagerWallboards", {}, body, request) as Promise<Models.PersonalWallboardsResponse>;
   }
 
+  /** View the signed-in manager's own Portal wallboard independently of editor access. */
+  getMyPortalWallboardView(options: Models.GetMyPortalWallboardViewOptions = {}, request: RequestOptions = {}): Promise<Models.PortalWallboardViewResponse> {
+    return this.send("GetMyPortalWallboardView", {"after": options.after}, undefined, request) as Promise<Models.PortalWallboardViewResponse>;
+  }
+
   /** Read the tenant-wide public wallboard for editing. */
   getPublicWallboardEditor(request: RequestOptions = {}): Promise<Models.PublicWallboardEditorResponse> {
     return this.send("GetPublicWallboardEditor", {}, undefined, request) as Promise<Models.PublicWallboardEditorResponse>;
@@ -783,7 +808,7 @@ export class PortalClient extends BaseClient {
     return this.send("GetBankUserActivation", {"bankKid": bankKid, "userKid": userKid}, undefined, request) as Promise<Models.UserActivationResponse>;
   }
 
-  /** Execute profile, icon, attributes, tag, location, delete, restore or replace with the revision from GetBankUserWorkspace. */
+  /** Execute a resident command using a workspace revision, or conditionally change the state of one assigned tag or location. */
   executeBankUserCommand(bankKid: string, userKid: string, body: Models.UserCommandRequest, request: RequestOptions = {}): Promise<Models.UserWorkspaceResponse> {
     return this.send("ExecuteBankUserCommand", {"bankKid": bankKid, "userKid": userKid}, body, request) as Promise<Models.UserWorkspaceResponse>;
   }
@@ -858,7 +883,7 @@ export class PortalClient extends BaseClient {
     return this.send("GetWallboardDisplayLocationMap", {"displayId": displayId, "portrait": options.portrait}, undefined, request) as Promise<Models.WallboardLocationMapResponse>;
   }
 
-  /** Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant Wallboard1 access. */
+  /** Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant access. */
   getMyWallboardActiveManagers(request: RequestOptions = {}): Promise<Models.ActiveManagerStatisticsResponse> {
     return this.send("GetMyWallboardActiveManagers", {}, undefined, request) as Promise<Models.ActiveManagerStatisticsResponse>;
   }
@@ -868,7 +893,7 @@ export class PortalClient extends BaseClient {
     return this.send("GetWallboardDisplayActiveManagers", {"displayId": displayId, "portrait": options.portrait}, undefined, request) as Promise<Models.ActiveManagerStatisticsResponse>;
   }
 
-  /** Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant Wallboard1 access. */
+  /** Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant access. */
   getMyWallboardApplicationLoadHistory(widgetType: number, request: RequestOptions = {}): Promise<Models.ApplicationLoadHistoryResponse> {
     return this.send("GetMyWallboardApplicationLoadHistory", {"widgetType": widgetType}, undefined, request) as Promise<Models.ApplicationLoadHistoryResponse>;
   }
@@ -986,6 +1011,11 @@ export class PortalClient extends BaseClient {
   /** Renders an angular gradient at a selected width and height. */
   getCircleGradientSized(colors: string, width: number, height: number, request: RequestOptions = {}): Promise<PortalDownload> {
     return this.send("GetCircleGradientSized", {"colors": colors, "width": width, "height": height}, undefined, request) as Promise<PortalDownload>;
+  }
+
+  /** Renders a sized angular gradient with its center positioned by percentage. */
+  getCircleGradientPositioned(colors: string, width: number, height: number, centerX: number, centerY: number, request: RequestOptions = {}): Promise<PortalDownload> {
+    return this.send("GetCircleGradientPositioned", {"colors": colors, "width": width, "height": height, "centerX": centerX, "centerY": centerY}, undefined, request) as Promise<PortalDownload>;
   }
 
   /** Renders a progress circle with one square mark per percentage point. */

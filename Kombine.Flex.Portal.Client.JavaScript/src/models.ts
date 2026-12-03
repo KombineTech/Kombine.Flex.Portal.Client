@@ -63,6 +63,8 @@ export interface AccountEntryResponse {
   "documentKey"?: string | null;
   /** Positive decoded DocId; null for standalone, malformed or payment-managed lines. */
   "documentId"?: number | null;
+  /** Whether this non-anonymized posting has a resident tag available on demand. */
+  "hasTag"?: boolean;
   /** Identity and free text were masked by the effective retention settings. */
   "isAnonymized"?: boolean;
   /** Credit, ReserveRefund or Managed for payment-managed lines; empty otherwise. No payment IDs. */
@@ -71,12 +73,30 @@ export interface AccountEntryResponse {
   "reversalCandidate"?: boolean;
 }
 
+/** The resident and tag recorded against the requested posting. */
+export interface AccountEntryTagResponse {
+  /** userKid */
+  "userKid"?: string | null;
+  /** tagKid */
+  "tagKid"?: string | null;
+  /** number */
+  "number"?: string | null;
+}
+
 /** Most frequent authorized currency and the ready-to-render Forbrug icon. */
 export interface AccountIconResponse {
   /** currency */
   "currency"?: string | null;
   /** iconKid */
   "iconKid"?: string | null;
+}
+
+/** The selected civil date and its IANA time zone. */
+export interface AccountLatestPurchaseResponse {
+  /** date */
+  "date"?: string | null;
+  /** timeZone */
+  "timeZone"?: string | null;
 }
 
 /** Filtered postings, full-selection totals and server-resolved query defaults. No computed resident balance is implied. */
@@ -107,6 +127,12 @@ export interface AccountResponse {
   "revision"?: string | null;
   /** dayCount */
   "dayCount"?: AccountDayCount;
+  /** Full-selection totals and revision were deferred for this read. */
+  "selectionMetadataDeferred"?: boolean;
+  /** The matching posting immediately before a deferred continuation, if it still exists. */
+  "previousPostingKid"?: string | null;
+  /** The period of the previous posting, which completes the continuation identity. */
+  "previousPostingPeriod"?: number | null;
   /** Whether the page deliberately omitted reversal statuses. */
   "reversalsPending"?: boolean;
   /** FlexOrm-style receipt grouping of this page. Items/offset/limit remain posting-based. */
@@ -411,6 +437,8 @@ export interface BankUserResponse {
   "email"?: string | null;
   /** sms */
   "sms"?: string | null;
+  /** Credential for an active resident, present only on authorized opt-in requests. */
+  "activationCode"?: string | null;
   /** API-computed icon identity; use unchanged in the icon image URL. */
   "iconKid"?: string | null;
 }
@@ -425,6 +453,8 @@ export interface BankUsersResponse {
   "nextCursor"?: string | null;
   /** scanLimitReached */
   "scanLimitReached"?: boolean;
+  /** Whether the requested activation data is authorized for this bank. */
+  "canReadActivationCodes"?: boolean;
 }
 
 /** Explicit desired operation, never a toggle that could reverse itself on retry. */
@@ -2151,6 +2181,16 @@ export interface PlexStartResponse {
   "ticket"?: string | null;
 }
 
+/** One authorized personal Portal layout and its presentation and playback revision. */
+export interface PortalWallboardViewResponse {
+  /** portalWallboard */
+  "portalWallboard"?: Wallboard;
+  /** revision */
+  "revision"?: string | null;
+  /** dateFormat */
+  "dateFormat"?: string | null;
+}
+
 /** ProblemDetails */
 export interface ProblemDetails {
   /** type */
@@ -3103,7 +3143,7 @@ export interface UserBalancesResponse {
   "items"?: (UserBalanceItem)[] | null;
 }
 
-/** One bounded resident command. Revision is required for existing residents; KIDs must belong to the site and bank. */
+/** One bounded resident command. Existing residents require a revision or a conditional tag/location state. KIDs must belong to the site and bank. */
 export interface UserCommandRequest {
   /** action */
   "action"?: string | null;
@@ -3125,6 +3165,10 @@ export interface UserCommandRequest {
   "attributes"?: (UserAttributeInput)[] | null;
   /** icon */
   "icon"?: string | null;
+  /** expectedState */
+  "expectedState"?: string | null;
+  /** When assigning a scanned tag, retire its previous assignments in the same bank. */
+  "transferTag"?: boolean;
 }
 
 /** Signed legacy minor units per currency, with no conversion. Null Currency means no stored currency code. Discount applies to DKK only. */
@@ -3263,6 +3307,34 @@ export interface UserScopeState {
   "kid"?: string | null;
   /** state */
   "state"?: string | null;
+}
+
+/** Latest change and, when retained history confirms it, when and by whom the tag was assigned to the resident. */
+export interface UserTagLastChangeResponse {
+  /** changedAtUtc */
+  "changedAtUtc"?: string | null;
+  /** changedBy */
+  "changedBy"?: string | null;
+  /** addedAtUtc */
+  "addedAtUtc"?: string | null;
+  /** addedBy */
+  "addedBy"?: string | null;
+  /** latestPurchase */
+  "latestPurchase"?: UserTagPurchaseResponse;
+  /** state */
+  "state"?: string | null;
+}
+
+/** One authorized purchase with a canonical account entry KID. */
+export interface UserTagPurchaseResponse {
+  /** entryKid */
+  "entryKid"?: string | null;
+  /** recordedAtUtc */
+  "recordedAtUtc"?: string;
+  /** amountMinor */
+  "amountMinor"?: bigint;
+  /** currency */
+  "currency"?: string | null;
 }
 
 /** A tag KID and eTagState name. */
@@ -3983,6 +4055,10 @@ export interface RunningMachinesResponse {
   "refreshAfterSeconds"?: number;
 }
 
+export interface GetBankAccountLatestPurchaseOptions {
+  userKid?: string;
+}
+
 export interface GetBankAccountOptions {
   from?: string;
   through?: string;
@@ -4000,6 +4076,16 @@ export interface GetBankAccountOptions {
   offset?: number;
   limit?: number;
   deferReversals?: boolean;
+  findLatestDayWhenEmpty?: boolean;
+  deferSelectionMetadata?: boolean;
+}
+
+export interface GetBankAccountEntryOptions {
+  period?: number;
+}
+
+export interface GetBankAccountEntryTagOptions {
+  period?: number;
 }
 
 export interface GetBankAccountReversalStatusOptions {
@@ -4131,6 +4217,7 @@ export interface GetBankUsersOptions {
   locationKid?: string;
   deleted?: string;
   locationKids?: (string)[];
+  includeActivationCode?: boolean;
 }
 
 export interface GetBankBookingsOptions {
@@ -4384,6 +4471,10 @@ export interface GetNearestLocationsOptions {
 }
 
 export interface GetMyManagerWallboardsOptions {
+  after?: string;
+}
+
+export interface GetMyPortalWallboardViewOptions {
   after?: string;
 }
 

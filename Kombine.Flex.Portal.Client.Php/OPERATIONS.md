@@ -1,7 +1,7 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `d56ce91bcdb0a1520da0119119ba933844552cb48a82f4d74ac8276c531ccc42`).
-237 operations. Business permissions are enforced by the API.
+Generated from the bundled public OpenAPI snapshot (SHA-256 `29850314d08f04b5305090b478cf12d9342fee8377cc21f6c7759dd40684721a`).
+243 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
 | --- | --- | --- | --- | --- |
@@ -34,7 +34,10 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `d56ce91bcdb0a1520da
 | `getActiveLocationCount` | `GetActiveLocationCount` | GET | `/api/v1/locations/active-count` | Bearer |
 | `getActiveTerminalCount` | `GetActiveTerminalCount` | GET | `/api/v1/terminals/active-count` | Bearer |
 | `getActiveUnitCount` | `GetActiveUnitCount` | GET | `/api/v1/units/active-count` | Bearer |
+| `getBankAccountEntryTag` | `GetBankAccountEntryTag` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}/tag` | Bearer |
+| `getBankAccountEntry` | `GetBankAccountEntry` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}` | Bearer |
 | `getBankAccountIcon` | `GetBankAccountIcon` | GET | `/api/v1/banks/{bankKid}/account/icon` | Bearer |
+| `getBankAccountLatestPurchase` | `GetBankAccountLatestPurchase` | GET | `/api/v1/banks/{bankKid}/account/latest-purchase` | Bearer |
 | `getBankAccountReversalStatus` | `GetBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` | Bearer |
 | `getBankAccountRevision` | `GetBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` | Bearer |
 | `getBankAccount` | `GetBankAccount` | GET | `/api/v1/banks/{bankKid}/account` | Bearer |
@@ -62,6 +65,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `d56ce91bcdb0a1520da
 | `getCameraResource` | `GetCameraResource` | GET | `/api/v1/camera/resource` | Bearer |
 | `getChecklistPeriod` | `GetChecklistPeriod` | GET | `/api/v1/settlement-checklist/{periodKid}` | Bearer |
 | `getChecklist` | `GetChecklist` | GET | `/api/v1/settlement-checklist` | Bearer |
+| `getCircleGradientPositioned` | `GetCircleGradientPositioned` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg` | Anonymous |
 | `getCircleGradientSized` | `GetCircleGradientSized` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}.svg` | Anonymous |
 | `getCircleGradient` | `GetCircleGradient` | GET | `/api/v1/circles/gradient/{colors}.svg` | Anonymous |
 | `getCircleProgressSized` | `GetCircleProgressSized` | GET | `/api/v1/circles/progress/{background}/{colors}/{percent}/{width}x{height}.svg` | Anonymous |
@@ -121,6 +125,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `d56ce91bcdb0a1520da
 | `getMyManagerTabs` | `GetMyManagerTabs` | GET | `/api/v1/session/me/tabs` | Bearer |
 | `getMyManagerWallboardDisplay` | `GetMyManagerWallboardDisplay` | GET | `/api/v1/session/me/wallboards/display/{displayId}` | Bearer |
 | `getMyManagerWallboards` | `GetMyManagerWallboards` | GET | `/api/v1/session/me/wallboards` | Bearer |
+| `getMyPortalWallboardView` | `GetMyPortalWallboardView` | GET | `/api/v1/session/me/wallboards/portal` | Bearer |
 | `getMyWallboardActiveManagers` | `GetMyWallboardActiveManagers` | GET | `/api/v1/session/me/wallboards/active-managers` | Bearer |
 | `getMyWallboardApplicationLoadHistory` | `GetMyWallboardApplicationLoadHistory` | GET | `/api/v1/session/me/wallboards/application-load-history/{widgetType}` | Bearer |
 | `getMyWallboardBankStorage` | `GetMyWallboardBankStorage` | GET | `/api/v1/session/me/wallboards/bank-storage` | Bearer |
@@ -152,6 +157,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `d56ce91bcdb0a1520da
 | `getPublicWallboard` | `GetPublicWallboard` | GET | `/api/v1/public/wallboard` | Anonymous |
 | `getPublicWidgetPresentation` | `GetPublicWidgetPresentation` | GET | `/api/v1/public/widgets` | Anonymous |
 | `getRecentCameraPhotoMetadata` | `GetRecentCameraPhotoMetadata` | GET | `/api/v1/camera/recent/{id}/metadata` | Bearer |
+| `getResidentTagLastChange` | `GetResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` | Bearer |
 | `getSearchBank` | `GetSearchBank` | GET | `/api/v1/search/banks/{bankKid}` | Bearer |
 | `getServiceCount` | `GetServiceCount` | GET | `/api/v1/services/count` | Bearer |
 | `getServiceExportCount` | `GetServiceExportCount` | GET | `/api/v1/services/export-count` | Bearer |

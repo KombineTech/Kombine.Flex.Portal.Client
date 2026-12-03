@@ -1,11 +1,14 @@
 # Portal Dart operations
 
-237 operations. OpenAPI SHA-256: `d56ce91bcdb0a1520da0119119ba933844552cb48a82f4d74ac8276c531ccc42`.
+243 operations. OpenAPI SHA-256: `29850314d08f04b5305090b478cf12d9342fee8377cc21f6c7759dd40684721a`.
 
 | Stable operation ID | Dart method | HTTP | Path |
 | --- | --- | --- | --- |
 | `GetBankAccountIcon` | `getBankAccountIcon` | GET | `/api/v1/banks/{bankKid}/account/icon` |
+| `GetBankAccountLatestPurchase` | `getBankAccountLatestPurchase` | GET | `/api/v1/banks/{bankKid}/account/latest-purchase` |
 | `GetBankAccount` | `getBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
+| `GetBankAccountEntry` | `getBankAccountEntry` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}` |
+| `GetBankAccountEntryTag` | `getBankAccountEntryTag` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}/tag` |
 | `GetBankAccountReversalStatus` | `getBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | `getBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `ReverseBankAccountEntry` | `reverseBankAccountEntry` | POST | `/api/v1/banks/{bankKid}/account/{transactionKid}/reversal` |
@@ -27,6 +30,7 @@
 | `SearchBanks` | `searchBanks` | GET | `/api/v1/search/banks` |
 | `SearchBankActivation` | `searchBankActivation` | GET | `/api/v1/search/bank-activation` |
 | `GetSearchBank` | `getSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
+| `GetResidentTagLastChange` | `getResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
 | `GetBankUserExportCount` | `getBankUserExportCount` | GET | `/api/v1/banks/{bankKid}/users/export-count` |
 | `GetBankUsers` | `getBankUsers` | GET | `/api/v1/banks/{bankKid}/users` |
 | `CreateBankUser` | `createBankUser` | POST | `/api/v1/banks/{bankKid}/users` |
@@ -105,6 +109,7 @@
 | `AddMyManagerWallboard` | `addMyManagerWallboard` | POST | `/api/v1/session/me/wallboards` |
 | `GetMyManagerWallboards` | `getMyManagerWallboards` | GET | `/api/v1/session/me/wallboards` |
 | `SaveMyManagerWallboards` | `saveMyManagerWallboards` | PUT | `/api/v1/session/me/wallboards` |
+| `GetMyPortalWallboardView` | `getMyPortalWallboardView` | GET | `/api/v1/session/me/wallboards/portal` |
 | `GetPublicWallboardEditor` | `getPublicWallboardEditor` | GET | `/api/v1/session/me/wallboards/public` |
 | `SavePublicWallboardEditor` | `savePublicWallboardEditor` | PUT | `/api/v1/session/me/wallboards/public` |
 | `MovePublicWallboardPage` | `movePublicWallboardPage` | POST | `/api/v1/session/me/wallboards/public/move-page` |
@@ -201,6 +206,7 @@
 | `DownloadPortalWindowsPackage` | `downloadPortalWindowsPackage` | GET | `/download/windows/{architecture}/{fileName}` |
 | `GetCircleGradient` | `getCircleGradient` | GET | `/api/v1/circles/gradient/{colors}.svg` |
 | `GetCircleGradientSized` | `getCircleGradientSized` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}.svg` |
+| `GetCircleGradientPositioned` | `getCircleGradientPositioned` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg` |
 | `GetCircleProgress` | `getCircleProgress` | GET | `/api/v1/circles/progress/{background}/{colors}/{percent}.svg` |
 | `GetCircleProgressSized` | `getCircleProgressSized` | GET | `/api/v1/circles/progress/{background}/{colors}/{percent}/{width}x{height}.svg` |
 | `GetCircleRunning` | `getCircleRunning` | GET | `/api/v1/circles/running/{color}.svg` |

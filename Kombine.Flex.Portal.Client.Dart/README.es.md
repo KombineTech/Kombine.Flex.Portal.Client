@@ -1,4 +1,4 @@
-La versión 0.30.2 agrega una consulta del estado de reversión para los movimientos de consumo autorizados.
+La versión 0.30.3 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
 
 La versión 0.30.1 agrega la vista previa autorizada de WashDoc e incluye los códigos de error de CycleInfo.
 
@@ -30,7 +30,7 @@ La versión 0.3.0 mueve ConvertToolTime e InspectToolKid a /api/v1/tenant/tools/
 
 # Cliente Dart de Kombine Flex Portal
 
-La versión **0.30.2** incluye **237 operaciones** del contrato OpenAPI adjunto. Extraiga el ZIP junto a su aplicación, añada la dependencia local y ejecute `dart pub get` o `flutter pub get`. La aplicación proporciona las credenciales del ejemplo.
+La versión **0.30.3** incluye **243 operaciones** del contrato OpenAPI adjunto. Extraiga el ZIP junto a su aplicación, añada la dependencia local y ejecute `dart pub get` o `flutter pub get`. La aplicación proporciona las credenciales del ejemplo.
 
 ```yaml
 dependencies:

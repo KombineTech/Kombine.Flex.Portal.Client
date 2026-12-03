@@ -7,9 +7,11 @@ namespace Kombine\Flex\Portal;
  * Generated wire models: associative arrays; missing and null values remain distinct.
  * @phpstan-type AccountDayCount array{'through'?: string|null, 'entries'?: int}
  * @phpstan-type AccountDocumentResponse array{'key'?: string|null, 'docId'?: int|null, 'lines'?: list<AccountEntryResponse>|null, 'totals'?: list<AccountTotal>|null}
- * @phpstan-type AccountEntryResponse array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'description'?: string|null, 'transactionType'?: string|null, 'period'?: int, 'reversed'?: bool, 'reversalOfKid'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canReverse'?: bool, 'locationIconKid'?: string|null, 'unitIconKid'?: string|null, 'documentKey'?: string|null, 'documentId'?: int|null, 'isAnonymized'?: bool, 'paymentKind'?: string|null, 'reversalCandidate'?: bool}
+ * @phpstan-type AccountEntryResponse array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'description'?: string|null, 'transactionType'?: string|null, 'period'?: int, 'reversed'?: bool, 'reversalOfKid'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canReverse'?: bool, 'locationIconKid'?: string|null, 'unitIconKid'?: string|null, 'documentKey'?: string|null, 'documentId'?: int|null, 'hasTag'?: bool, 'isAnonymized'?: bool, 'paymentKind'?: string|null, 'reversalCandidate'?: bool}
+ * @phpstan-type AccountEntryTagResponse array{'userKid'?: string|null, 'tagKid'?: string|null, 'number'?: string|null}
  * @phpstan-type AccountIconResponse array{'currency'?: string|null, 'iconKid'?: string|null}
- * @phpstan-type AccountResponse array{'items'?: list<AccountEntryResponse>|null, 'units'?: list<AccountUnitResponse>|null, 'periods'?: list<int>|null, 'totals'?: list<AccountTotal>|null, 'from'?: string, 'through'?: string|null, 'timeZone'?: string|null, 'period'?: int|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool, 'revision'?: string|null, 'dayCount'?: AccountDayCount, 'reversalsPending'?: bool, 'documents'?: list<AccountDocumentResponse>|null}
+ * @phpstan-type AccountLatestPurchaseResponse array{'date'?: string|null, 'timeZone'?: string|null}
+ * @phpstan-type AccountResponse array{'items'?: list<AccountEntryResponse>|null, 'units'?: list<AccountUnitResponse>|null, 'periods'?: list<int>|null, 'totals'?: list<AccountTotal>|null, 'from'?: string, 'through'?: string|null, 'timeZone'?: string|null, 'period'?: int|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool, 'revision'?: string|null, 'dayCount'?: AccountDayCount, 'selectionMetadataDeferred'?: bool, 'previousPostingKid'?: string|null, 'previousPostingPeriod'?: int|null, 'reversalsPending'?: bool, 'documents'?: list<AccountDocumentResponse>|null}
  * @phpstan-type AccountReversalStatusResponse array{'kid'?: string|null, 'reversed'?: bool, 'canReverse'?: bool}
  * @phpstan-type AccountRevisionResponse array{'revision'?: string|null}
  * @phpstan-type AccountTotal array{'currency'?: string|null, 'entries'?: int, 'amountMinor'?: int}
@@ -35,8 +37,8 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type BankLocationResponse array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type BankLocationStatusResponse array{'kid'?: string|null, 'name'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type BankNavigationResponse array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
- * @phpstan-type BankUserResponse array{'kid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deletedAt'?: string|null, 'locations'?: list<UserLocationResponse>|null, 'tags'?: list<UserTagResponse>|null, 'attributes'?: list<UserAttributeResponse>|null, 'email'?: string|null, 'sms'?: string|null, 'iconKid'?: string|null}
- * @phpstan-type BankUsersResponse array{'items'?: list<BankUserResponse>|null, 'previousCursor'?: string|null, 'nextCursor'?: string|null, 'scanLimitReached'?: bool}
+ * @phpstan-type BankUserResponse array{'kid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deletedAt'?: string|null, 'locations'?: list<UserLocationResponse>|null, 'tags'?: list<UserTagResponse>|null, 'attributes'?: list<UserAttributeResponse>|null, 'email'?: string|null, 'sms'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
+ * @phpstan-type BankUsersResponse array{'items'?: list<BankUserResponse>|null, 'previousCursor'?: string|null, 'nextCursor'?: string|null, 'scanLimitReached'?: bool, 'canReadActivationCodes'?: bool}
  * @phpstan-type BookingCommand array{'action'?: string|null}
  * @phpstan-type BookingResponse array{'kid'?: string|null, 'locationKid'?: string|null, 'unitKid'?: string|null, 'userKid'?: string|null, 'startLocal'?: string|null, 'endLocal'?: string|null, 'weeklyMinute'?: int|null, 'durationMinutes'?: int, 'recordedAtUtc'?: string, 'cancelled'?: bool, 'synced'?: bool, 'source'?: string|null, 'userName'?: string|null, 'userNumber'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canCancel'?: bool, 'canRestore'?: bool, 'unitIconKid'?: string|null}
  * @phpstan-type BookingRuleUnit array{'kid'?: string|null, 'name'?: string|null}
@@ -166,6 +168,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type PlexSearchItem array{'reference'?: string|null, 'title'?: string|null, 'kind'?: string|null}
  * @phpstan-type PlexSearchResponse array{'items'?: list<PlexSearchItem>|null}
  * @phpstan-type PlexStartResponse array{'ticket'?: string|null}
+ * @phpstan-type PortalWallboardViewResponse array{'portalWallboard'?: Wallboard, 'revision'?: string|null, 'dateFormat'?: string|null}
  * @phpstan-type ProblemDetails array{'type'?: string|null, 'title'?: string|null, 'status'?: int|null, 'detail'?: string|null, 'instance'?: string|null}
  * @phpstan-type PublicWallboardEditorResponse array{'wallboard'?: Wallboard, 'revision'?: string|null, 'storageUsedCharacters'?: int, 'storageLimitCharacters'?: int}
  * @phpstan-type RedeemWallboardPairing array{'deviceCode'?: string|null}
@@ -233,7 +236,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type UserBalanceItem array{'kid'?: string|null, 'status'?: string|null, 'currentBalanceMinor'?: int|null, 'previousBalanceMinor'?: int|null, 'previousPeriod'?: int|null, 'previousPeriodIsProvisional'?: bool, 'latestPostingMs2000'?: int|null, 'hasActiveSubscription'?: bool|null, 'balances'?: list<UserCurrencyBalanceItem>|null}
  * @phpstan-type UserBalancesRequest array{'userKids': list<string>}
  * @phpstan-type UserBalancesResponse array{'items'?: list<UserBalanceItem>|null}
- * @phpstan-type UserCommandRequest array{'action'?: string|null, 'revision'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deleteAtUtc'?: string|null, 'tagKid'?: string|null, 'state'?: string|null, 'locationKid'?: string|null, 'attributes'?: list<UserAttributeInput>|null, 'icon'?: string|null}
+ * @phpstan-type UserCommandRequest array{'action'?: string|null, 'revision'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deleteAtUtc'?: string|null, 'tagKid'?: string|null, 'state'?: string|null, 'locationKid'?: string|null, 'attributes'?: list<UserAttributeInput>|null, 'icon'?: string|null, 'expectedState'?: string|null, 'transferTag'?: bool}
  * @phpstan-type UserCurrencyBalanceItem array{'currency'?: string|null, 'currentBalanceMinor'?: int, 'previousBalanceMinor'?: int|null, 'previousPeriod'?: int|null, 'previousPeriodIsProvisional'?: bool}
  * @phpstan-type UserDirectoryItem array{'kid'?: string|null, 'bankKid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'iconKid'?: string|null, 'deletedAt'?: string|null}
  * @phpstan-type UserDirectoryResponse array{'items'?: list<UserDirectoryItem>|null, 'nextCursor'?: string|null, 'scanLimitReached'?: bool}
@@ -244,6 +247,8 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type UserReceiptLine array{'kid'?: string|null, 'occurredAt'?: string, 'unitKid'?: string|null, 'unitName'?: string|null, 'texts'?: list<string>|null, 'amountMinor'?: int, 'calculated'?: bool}
  * @phpstan-type UserReceiptsResponse array{'userKid'?: string|null, 'revision'?: string|null, 'items'?: list<UserReceipt>|null, 'nextOffset'?: int|null, 'periodCount'?: int}
  * @phpstan-type UserScopeState array{'kid'?: string|null, 'state'?: string|null}
+ * @phpstan-type UserTagLastChangeResponse array{'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'addedAtUtc'?: string|null, 'addedBy'?: string|null, 'latestPurchase'?: UserTagPurchaseResponse, 'state'?: string|null}
+ * @phpstan-type UserTagPurchaseResponse array{'entryKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null}
  * @phpstan-type UserTagResponse array{'kid'?: string|null, 'state'?: string|null}
  * @phpstan-type UserWorkspaceResponse array{'kid'?: string|null, 'revision'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deletedAtUtc'?: string|null, 'deleteAtUtc'?: string|null, 'locations'?: list<UserScopeState>|null, 'tags'?: list<UserScopeState>|null, 'attributes'?: list<UserAttributeInput>|null, 'canWrite'?: bool, 'canCreate'?: bool, 'synchronization'?: string|null, 'canDelete'?: bool, 'canRenameExternalId'?: bool, 'canRename'?: bool, 'iconKid'?: string|null, 'availableIcons'?: list<string>|null, 'canEditIcon'?: bool}
  * @phpstan-type ValidationProblemDetails array{'type'?: string|null, 'title'?: string|null, 'status'?: int|null, 'detail'?: string|null, 'instance'?: string|null, 'errors'?: array<string,mixed>|null}
@@ -322,14 +327,49 @@ final class PortalClient extends BaseClient
     }
 
     /**
+     * Returns the local date of the resident's newest authorized purchase, or null when there is none.
+     * @param string $bankKid
+     * @param array{'userKid'?: string} $options
+     * @return AccountLatestPurchaseResponse
+     */
+    public function getBankAccountLatestPurchase(mixed $bankKid, array $options = []): mixed
+    {
+        return $this->request('GetBankAccountLatestPurchase', ['bankKid' => $bankKid] + $options, null);
+    }
+
+    /**
      * Lists Account2 postings with full-selection totals per currency.
      * @param string $bankKid
-     * @param array{'From'?: string, 'Through'?: string, 'TimeZone'?: string, 'Period'?: int, 'LocationKid'?: string, 'LocationKids'?: list<string>, 'UnitKid'?: string, 'UnitKids'?: list<string>, 'UserKid'?: string, 'Kind'?: string, 'IncludeZero'?: bool, 'IncludeBookings'?: bool, 'IncludeMonthly'?: bool, 'Offset'?: int, 'Limit'?: int, 'deferReversals'?: bool} $options
+     * @param array{'From'?: string, 'Through'?: string, 'TimeZone'?: string, 'Period'?: int, 'LocationKid'?: string, 'LocationKids'?: list<string>, 'UnitKid'?: string, 'UnitKids'?: list<string>, 'UserKid'?: string, 'Kind'?: string, 'IncludeZero'?: bool, 'IncludeBookings'?: bool, 'IncludeMonthly'?: bool, 'Offset'?: int, 'Limit'?: int, 'deferReversals'?: bool, 'findLatestDayWhenEmpty'?: bool, 'deferSelectionMetadata'?: bool} $options
      * @return AccountResponse
      */
     public function getBankAccount(mixed $bankKid, array $options = []): mixed
     {
         return $this->request('GetBankAccount', ['bankKid' => $bankKid] + $options, null);
+    }
+
+    /**
+     * Reads one exact Forbrug posting using the current Account2 scope and retention.
+     * @param string $bankKid
+     * @param string $entryKid
+     * @param array{'period'?: int} $options
+     * @return AccountEntryResponse
+     */
+    public function getBankAccountEntry(mixed $bankKid, mixed $entryKid, array $options = []): mixed
+    {
+        return $this->request('GetBankAccountEntry', ['bankKid' => $bankKid, 'entryKid' => $entryKid] + $options, null);
+    }
+
+    /**
+     * Resolves the tag recorded against one authorized, non-anonymized resident posting.
+     * @param string $bankKid
+     * @param string $entryKid
+     * @param array{'period'?: int} $options
+     * @return AccountEntryTagResponse
+     */
+    public function getBankAccountEntryTag(mixed $bankKid, mixed $entryKid, array $options = []): mixed
+    {
+        return $this->request('GetBankAccountEntryTag', ['bankKid' => $bankKid, 'entryKid' => $entryKid] + $options, null);
     }
 
     /**
@@ -553,6 +593,18 @@ final class PortalClient extends BaseClient
     }
 
     /**
+     * Read the most recent change and the confirmed assignment for a tag on a visible resident.
+     * @param string $bankKid
+     * @param string $userKid
+     * @param string $tagKid
+     * @return UserTagLastChangeResponse
+     */
+    public function getResidentTagLastChange(mixed $bankKid, mixed $userKid, mixed $tagKid): mixed
+    {
+        return $this->request('GetResidentTagLastChange', ['bankKid' => $bankKid, 'userKid' => $userKid, 'tagKid' => $tagKid], null);
+    }
+
+    /**
      * Count the complete filtered export selection using the same directory authorization and visibility.
      * @param string $bankKid
      * @param array{'filter'?: string, 'sort'?: string, 'direction'?: string, 'locationKid'?: string, 'deleted'?: string, 'locationKids'?: list<string>} $options
@@ -566,7 +618,7 @@ final class PortalClient extends BaseClient
     /**
      * Read one page of users for a bank.
      * @param string $bankKid
-     * @param array{'pageSize'?: int, 'cursor'?: string, 'sort'?: string, 'direction'?: string, 'filter'?: string, 'userKid'?: string, 'locationKid'?: string, 'deleted'?: string, 'locationKids'?: list<string>} $options
+     * @param array{'pageSize'?: int, 'cursor'?: string, 'sort'?: string, 'direction'?: string, 'filter'?: string, 'userKid'?: string, 'locationKid'?: string, 'deleted'?: string, 'locationKids'?: list<string>, 'includeActivationCode'?: bool} $options
      * @return BankUsersResponse
      */
     public function getBankUsers(mixed $bankKid, array $options = []): mixed
@@ -1378,6 +1430,16 @@ final class PortalClient extends BaseClient
     }
 
     /**
+     * View the signed-in manager's own Portal wallboard independently of editor access.
+     * @param array{'after'?: string} $options
+     * @return PortalWallboardViewResponse
+     */
+    public function getMyPortalWallboardView(array $options = []): mixed
+    {
+        return $this->request('GetMyPortalWallboardView', [] + $options, null);
+    }
+
+    /**
      * Read the tenant-wide public wallboard for editing.
      * @return PublicWallboardEditorResponse
      */
@@ -1956,7 +2018,7 @@ final class PortalClient extends BaseClient
     }
 
     /**
-     * Execute profile, icon, attributes, tag, location, delete, restore or replace with the revision from GetBankUserWorkspace.
+     * Execute a resident command using a workspace revision, or conditionally change the state of one assigned tag or location.
      * @param string $bankKid
      * @param string $userKid
      * @param UserCommandRequest $body
@@ -2109,7 +2171,7 @@ final class PortalClient extends BaseClient
     }
 
     /**
-     * Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant Wallboard1 access.
+     * Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant access.
      * @return ActiveManagerStatisticsResponse
      */
     public function getMyWallboardActiveManagers(): mixed
@@ -2129,7 +2191,7 @@ final class PortalClient extends BaseClient
     }
 
     /**
-     * Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant Wallboard1 access.
+     * Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant access.
      * @param int $widgetType
      * @return ApplicationLoadHistoryResponse
      */
@@ -2380,6 +2442,21 @@ final class PortalClient extends BaseClient
     public function getCircleGradientSized(mixed $colors, mixed $width, mixed $height, mixed $destination): mixed
     {
         return $this->request('GetCircleGradientSized', ['colors' => $colors, 'width' => $width, 'height' => $height], null, $destination);
+    }
+
+    /**
+     * Renders a sized angular gradient with its center positioned by percentage.
+     * @param string $colors
+     * @param int $width
+     * @param int $height
+     * @param int $centerX
+     * @param int $centerY
+     * @param resource $destination Writable stream; may contain partial data on failure.
+     * @return DownloadResponse
+     */
+    public function getCircleGradientPositioned(mixed $colors, mixed $width, mixed $height, mixed $centerX, mixed $centerY, mixed $destination): mixed
+    {
+        return $this->request('GetCircleGradientPositioned', ['colors' => $colors, 'width' => $width, 'height' => $height, 'centerX' => $centerX, 'centerY' => $centerY], null, $destination);
     }
 
     /**

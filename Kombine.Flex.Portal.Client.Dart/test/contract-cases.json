@@ -28,6 +28,42 @@
     "binary": false
   },
   {
+    "operation": "GetBankAccountLatestPurchase",
+    "dartMethod": "getBankAccountLatestPurchase",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/latest-purchase",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "userKid",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/AccountLatestPurchaseResponse"
+    },
+    "binary": false
+  },
+  {
     "operation": "GetBankAccount",
     "dartMethod": "getBankAccount",
     "example": null,
@@ -184,6 +220,22 @@
         "schema": {
           "type": "boolean"
         }
+      },
+      {
+        "name": "findLatestDayWhenEmpty",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "deferSelectionMetadata",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
       }
     ],
     "body": null,
@@ -191,6 +243,96 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/AccountResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetBankAccountEntry",
+    "dartMethod": "getBankAccountEntry",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/entries/{entryKid}",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "entryKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "period",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/AccountEntryResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetBankAccountEntryTag",
+    "dartMethod": "getBankAccountEntryTag",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/entries/{entryKid}/tag",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "entryKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "period",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/AccountEntryTagResponse"
     },
     "binary": false
   },
@@ -1411,6 +1553,50 @@
     "binary": false
   },
   {
+    "operation": "GetResidentTagLastChange",
+    "dartMethod": "getResidentTagLastChange",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "userKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "tagKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/UserTagLastChangeResponse"
+    },
+    "binary": false
+  },
+  {
     "operation": "GetBankUserExportCount",
     "dartMethod": "getBankUserExportCount",
     "example": null,
@@ -1599,6 +1785,14 @@
           "items": {
             "type": "string"
           }
+        }
+      },
+      {
+        "name": "includeActivationCode",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
         }
       }
     ],
@@ -5728,6 +5922,11 @@
           "iconKid": ""
         },
         {
+          "id": 88,
+          "name": "PdfUpload1",
+          "iconKid": ""
+        },
+        {
           "id": 5,
           "name": "Banks2",
           "iconKid": ""
@@ -6302,6 +6501,34 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/PersonalWallboardsResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetMyPortalWallboardView",
+    "dartMethod": "getMyPortalWallboardView",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/session/me/wallboards/portal",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "after",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/PortalWallboardViewResponse"
     },
     "binary": false
   },
@@ -9929,6 +10156,71 @@
       },
       {
         "name": "height",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "type": "string",
+      "format": "binary"
+    },
+    "binary": true
+  },
+  {
+    "operation": "GetCircleGradientPositioned",
+    "dartMethod": "getCircleGradientPositioned",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg",
+    "auth": false,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "colors",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "width",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "height",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "centerX",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "centerY",
         "where": "path",
         "required": true,
         "schema": {

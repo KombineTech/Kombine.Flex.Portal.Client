@@ -133,13 +133,146 @@
         ]
       }
     },
+    "/api/v1/banks/{bankKid}/account/latest-purchase": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Returns the local date of the resident's newest authorized purchase, or null when there is none.",
+        "operationId": "GetBankAccountLatestPurchase",
+        "parameters": [
+          {
+            "name": "bankKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userKid",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLatestPurchaseResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLatestPurchaseResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLatestPurchaseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/banks/{bankKid}/account": {
       "get": {
         "tags": [
           "Accounts"
         ],
         "summary": "Lists Account2 postings with full-selection totals per currency.",
-        "description": "### Access\r\n            \r\n- Requires **Account2** and **Bank, Location, Unit and User Read**.\r\n- Location grants limit the rows, totals and available filter choices.\r\n- No business data is read when access is denied.\r\n            \r\n### Filters and paging\r\n            \r\n- Repeat `locationKids` for up to 1000 authorized locations; the same selection applies to totals, revision and export.\r\n- Repeat `unitKids` for up to 255 authorized canonical units, matched by location and unit together; the same selection applies to totals, revision and export. The legacy single `unitKid` remains supported.\r\n- `from` defaults to **today** in `Europe/Copenhagen`, inclusively. Omitted `through` leaves the upper date boundary open and the response's `through` is null.\r\n- An explicit `through` remains inclusive and limits the interval to **367 days**. Page, export and database timeout limits also apply to open-ended selections.\r\n- An explicit `period` replaces the date filter.\r\n- Sorted oldest first by event time (MS2000), then by location and unit. Continue toward newer entries with increasing offsets.\r\n- `dayCount` counts all matching postings through the last returned item's entire local day in `timeZone`, including matching earlier days. It honors period and all other filters; it is independent of offset/limit except for that final day. The lookahead row is excluded when choosing the day. Empty pages return `{through:null, entries:0}`. Full-selection `totals` are unchanged.\r\n- `offset`: **0–100,000**. `limit`: **1–200**, default **50**. HTTP responses remain `no-store`.\r\n            \r\n### Settlement periods\r\n            \r\n- The latest **100 closed period IDs** come from bank-level **LogA** and are cached for up to 24 hours within the authorized scope.\r\n- With location-limited access, each offered period must also contain an authorized **Log1** posting.\r\n- Period **0** remains explicitly selectable. Any nonnegative period can be requested explicitly.\r\n- Positive periods are closed: their postings and membership do not change. Authorized raw selections may be reused from a bounded, in-memory cache without time expiry; eviction or an API restart requires a new read.\r\n- Existing raw **Period 0** postings may be reused for at most **one hour per row**, measured from that row's load time. Adding a row never extends older rows' expiry. SQL still discovers matching membership and numeric metadata on every Data read; new, expired or metadata-changed rows are loaded, and rows that moved to a closed period or no longer match are removed from the open selection.\r\n- Closed and open selections share a **1 GiB**, **8192-selection** least-recently-used memory budget per tenant/API instance, allocated on demand. Cache identity includes tenant, bank, period, authorized scope and every stable filter that constrained the selection. Oversized selections and unsupported legacy currency forms use the original SQL path.\r\n- MS2000 does not determine period membership: a new period may contain older event timestamps. Date selections must still discover these postings. Current retention, display labels and refund state are applied separately from cached raw postings.\r\n            \r\n### Amounts and timestamps\r\n            \r\n- `amountMinor` preserves the signed Log1 amount. Totals describe **filtered movements**, not an account balance.\r\n- `MS2000` / `recordedAtUtc` is the event time, not an insertion watermark. Older postings may arrive days later.\r\n            \r\n### Receipts and retention\r\n            \r\n- `documents` groups this page only; merge further pages by `documentKey`. `items`, offsets and limits remain posting-based.\r\n- Positive DocId groups stay within the same resident, location and period. Missing/invalid IDs and payment-managed lines remain standalone.\r\n- `description` uses decoded `Kombine.Flex.FlexDto.KrumbValue.TransactionLine.ToString()` text, with numeric localization placeholders resolved by the API.\r\n- Safely displayable text-only legacy descriptions remain supported; absent DTO text uses a safe fallback. Raw JSON and payment identifiers are never exposed.\r\n- `LawAccountingYears` and `LawSurveillanceDays` come from tenant Log24 with positive manager Log7 overrides.\r\n- Expired identities become the GDPR user KID with empty names/numbers, safe description and `isAnonymized=true`.\r\n- An explicit `userKid` excludes expired entries. Amounts remain in unfiltered bank totals. Zero/missing retention means no identity retention.\r\n- `paymentKind` is Credit, ReserveRefund or Managed, or empty. Payment identifiers are never returned.\r\n- Payment-managed and expired entries cannot use ordinary reversal. No external payment workflow is invoked.\r\n            \r\n### Revisions and refresh\r\n            \r\n- `revision` fingerprints the complete filtered posting set: identities, periods and monetary totals. It is independent of `offset` and `limit`.\r\n- **Compare revisions across pages.** If they differ, discard the accumulated pages and reload them.\r\n- Use `GetBankAccountRevision` for lightweight polling.\r\n- A revision is not a cursor, authorization token or frozen snapshot. Display labels may change independently.\r\n            \r\n### Errors\r\n            \r\n**HTTP 403** keeps code `forbidden`. After tab/resource authorization, the optional `reason` identifies a missing Read permission:\r\n`missing-bank-read`, `missing-location-read`, `missing-unit-read` or `missing-user-read`.\r\n            \r\n**HTTP 503** uses these codes:\r\n            \r\n- `periods-timeout`: period SQL exceeded its **10-second** limit.\r\n- `storage-timeout`: another SQL command timed out.\r\n- `storage-text-comparison`: a collation error occurred.\r\n            \r\nAvoid automatic retry loops.",
+        "description": "### Access\r\n            \r\n- Requires **Account2** and **Bank, Location, Unit and User Read**.\r\n- Location grants limit the rows, totals and available filter choices.\r\n- No business data is read when access is denied.\r\n            \r\n### Filters and paging\r\n            \r\n- Repeat `locationKids` for up to 1000 authorized locations; the same selection applies to totals, revision and export.\r\n- Repeat `unitKids` for up to 255 authorized canonical units, matched by location and unit together; the same selection applies to totals, revision and export. The legacy single `unitKid` remains supported.\r\n- `from` defaults to **today** in `Europe/Copenhagen`, inclusively. Omitted `through` leaves the upper date boundary open and the response's `through` is null.\r\n- An explicit `through` remains inclusive and limits the interval to **367 days**. Page, export and database timeout limits also apply to open-ended selections.\r\n- An explicit `period` replaces the date filter.\r\n- Sorted oldest first by event time (MS2000), then by location, unit and period. Continue toward newer entries with increasing offsets.\r\n- `dayCount` counts all matching postings through the last returned item's entire local day in `timeZone`, including matching earlier days. It honors period and all other filters; it is independent of offset/limit except for that final day. The lookahead row is excluded when choosing the day. Empty pages return `{through:null, entries:0}`. Full-selection `totals` are unchanged.\r\n- `offset`: **0–100,000**. `limit`: **1–200**, default **50**. HTTP responses remain `no-store`.\r\n            \r\n### Settlement periods\r\n            \r\n- The latest **100 closed period IDs** come from bank-level **LogA** and are cached for up to 24 hours within the authorized scope.\r\n- With location-limited access, each offered period must also contain an authorized **Log1** posting.\r\n- Period **0** remains explicitly selectable. Any nonnegative period can be requested explicitly.\r\n- Positive periods are closed: their postings and membership do not change. Authorized raw selections may be reused from a bounded, in-memory cache without time expiry; eviction or an API restart requires a new read.\r\n- Existing raw **Period 0** postings may be reused for at most **one hour per row**, measured from that row's load time. Adding a row never extends older rows' expiry. SQL still discovers matching membership and numeric metadata on every Data read; new, expired or metadata-changed rows are loaded, and rows that moved to a closed period or no longer match are removed from the open selection.\r\n- Closed and open selections share a **1 GiB**, **8192-selection** least-recently-used memory budget per tenant/API instance, allocated on demand. Cache identity includes tenant, bank, period, authorized scope and every stable filter that constrained the selection. Oversized selections and unsupported legacy currency forms use the original SQL path.\r\n- MS2000 does not determine period membership: a new period may contain older event timestamps. Date selections must still discover these postings. Current retention, display labels and refund state are applied separately from cached raw postings.\r\n            \r\n### Amounts and timestamps\r\n            \r\n- `amountMinor` preserves the signed Log1 amount. Totals describe **filtered movements**, not an account balance.\r\n- `MS2000` / `recordedAtUtc` is the event time, not an insertion watermark. Older postings may arrive days later.\r\n            \r\n### Receipts and retention\r\n            \r\n- `documents` groups this page only; merge further pages by `documentKey`. `items`, offsets and limits remain posting-based.\r\n- Positive DocId groups stay within the same resident, location and period. Missing/invalid IDs and payment-managed lines remain standalone.\r\n- `description` uses decoded `Kombine.Flex.FlexDto.KrumbValue.TransactionLine.ToString()` text, with numeric localization placeholders resolved by the API.\r\n- Safely displayable text-only legacy descriptions remain supported; absent DTO text uses a safe fallback. Raw JSON and payment identifiers are never exposed.\r\n- `LawAccountingYears` and `LawSurveillanceDays` come from tenant Log24 with positive manager Log7 overrides.\r\n- Expired identities become the GDPR user KID with empty names/numbers, safe description and `isAnonymized=true`.\r\n- An explicit `userKid` excludes expired entries. Amounts remain in unfiltered bank totals. Zero/missing retention means no identity retention.\r\n- `paymentKind` is Credit, ReserveRefund or Managed, or empty. Payment identifiers are never returned.\r\n- Payment-managed and expired entries cannot use ordinary reversal. No external payment workflow is invoked.\r\n            \r\n### Revisions and refresh\r\n            \r\n- `revision` fingerprints the complete filtered posting set: identities, periods and monetary totals. It is independent of `offset` and `limit`.\r\n- **Compare full revisions across pages.** If they differ, discard the accumulated pages and reload them.\r\n- Use `GetBankAccountRevision` for lightweight polling.\r\n- With `findLatestDayWhenEmpty=true`, an empty first page of an open-ended date selection starts at the most recent earlier day matching the same authorized filters. The returned `from` is the effective date for subsequent paging, revision checks and exports.\r\n- With `deferSelectionMetadata=true`, the response sets `selectionMetadataDeferred=true`, `totals=[]` and an empty `revision`. The first page of a period can also return `dayCount=null`. On continuation, compare `previousPostingKid` and `previousPostingPeriod` with the last loaded posting's KID and period before appending. If the boundary is missing or different, reload from offset 0. Periodically reconcile the loaded range with full, non-deferred revisions.\r\n- A revision is not a cursor, authorization token or frozen snapshot. Display labels may change independently.\r\n            \r\n### Errors\r\n            \r\n**HTTP 403** keeps code `forbidden`. After tab/resource authorization, the optional `reason` identifies a missing Read permission:\r\n`missing-bank-read`, `missing-location-read`, `missing-unit-read` or `missing-user-read`.\r\n            \r\n**HTTP 503** uses these codes:\r\n            \r\n- `periods-timeout`: period SQL exceeded its **10-second** limit.\r\n- `storage-timeout`: another SQL command timed out.\r\n- `storage-text-comparison`: a collation error occurred.\r\n            \r\nAvoid automatic retry loops.",
         "operationId": "GetBankAccount",
         "parameters": [
           {
@@ -288,6 +421,22 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "findLatestDayWhenEmpty",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "deferSelectionMetadata",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -399,12 +548,298 @@
         ]
       }
     },
+    "/api/v1/banks/{bankKid}/account/entries/{entryKid}": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Reads one exact Forbrug posting using the current Account2 scope and retention.",
+        "description": "Supply period when known. A KID that matches more than one visible period requires a period.",
+        "operationId": "GetBankAccountEntry",
+        "parameters": [
+          {
+            "name": "bankKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEntryResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEntryResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEntryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/banks/{bankKid}/account/entries/{entryKid}/tag": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Resolves the tag recorded against one authorized, non-anonymized resident posting.",
+        "operationId": "GetBankAccountEntryTag",
+        "parameters": [
+          {
+            "name": "bankKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEntryTagResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEntryTagResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountEntryTagResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/banks/{bankKid}/account/reversal-status": {
       "get": {
         "tags": [
           "Accounts"
         ],
         "summary": "Checks current reversal status for at most 50 exact postings visible to the active manager.",
+        "description": "A posting KID shared by different periods is omitted because it cannot identify a unique action target.",
         "operationId": "GetBankAccountReversalStatus",
         "parameters": [
           {
@@ -811,7 +1246,7 @@
           "Accounts"
         ],
         "summary": "Reverses one eligible resident consumption posting by appending a linked compensation.",
-        "description": "### Access and eligible postings\r\n            \r\n- Requires **Account2**, a **bank-wide grant**, **Bank/User Write** and **Location/Unit Read**.\r\n- Supports recognized consumption with resident IDs and internal tags.\r\n- Payment transfers, anonymous/guest entries, monthly transfers, credits and unknown transaction types are unavailable.\r\n- No external payment provider is called.\r\n            \r\n### Transaction and delivery\r\n            \r\n- An InnoDB transaction locks and revalidates the original posting, rejects repeated reversal with **HTTP 409**, and queues `Log2 SyncUsers`.\r\n- The returned posting is **queued locally**; hardware delivery is not confirmed.\r\n- **Never automatically retry an uncertain write.**",
+        "description": "### Access and eligible postings\r\n            \r\n- Requires **Account2**, a **bank-wide grant**, **Bank/User Write** and **Location/Unit Read**.\r\n- Supports recognized consumption with resident IDs and internal tags.\r\n- A posting KID shared by different periods returns **HTTP 422** before any write.\r\n- Payment transfers, anonymous/guest entries, monthly transfers, credits and unknown transaction types are unavailable.\r\n- No external payment provider is called.\r\n            \r\n### Transaction and delivery\r\n            \r\n- An InnoDB transaction locks and revalidates the original posting, rejects repeated reversal with **HTTP 409**, and queues `Log2 SyncUsers`.\r\n- The returned posting is **queued locally**; hardware delivery is not confirmed.\r\n- **Never automatically retry an uncertain write.**",
         "operationId": "ReverseBankAccountEntry",
         "parameters": [
           {
@@ -1915,7 +2350,7 @@
           "Assistant"
         ],
         "summary": "Ask the portal assistant to discover and combine approved read operations.",
-        "description": "Sends the question, supplied visible history and relevant authorized API results to OpenAI.\r\nWith live diagnostics enabled, the current question text is recorded once in the authorized\r\nprocess-local buffer after session revalidation, before model use. Questions are not sent to Logz.io.\r\nHistory, answers and bearer credentials are not included in this log event.\r\nRequires server-side configuration and Agent1 (86) in the current manager's tabs. Missing Agent1\r\nreturns 403 missing-agent-tab before question logging, MCP discovery or model use.\r\nThe current manager session is revalidated before model use;\r\neach business read independently enforces its existing Tab/KID/Read permissions. No special agent rights.\r\nquestion: 1–2000 characters. history: at most 12 user/assistant messages, 8000 characters each,\r\n20000 total. History is untrusted context; no server-side conversation is retained. Accept-Language selects\r\nthe default answer language. Response answer is plain text. operations lists attempted business reads;\r\nlinks contains up to 20 bank/location links derived from successful authorized results.\r\nEach link includes kid/path, optional name, canonical parent bankKid and ready-to-render iconKid.\r\nThe portal uses this metadata to add the clicked object to the local workspace; access is rechecked on navigation.\r\nAt most 8 reads, pages capped at 50, 48000 bytes per result and 120 seconds per question.\r\nAvailable reads: SearchBanks, SearchLocations, SearchUsers, GetSearchBank, GetBankLocations,\r\nGetLocations, GetLocationUnits, GetTenantStatus. Missing access, partial sources and truncation must not\r\nbe interpreted as empty/healthy data. Generated answers can be wrong; verify the underlying records.\r\nBusiness tools are discovered and called through the tenant API's MCP interface, using the current\r\nmanager bearer session. The host exposes only the eight approved read-only MCP tools and forwards\r\ntheir JSON input schemas to the model; credentials stay in server-side HTTP headers. Activation-code\r\nand Visma service-key fields are withheld from chat, including when the manager could view them in the portal.\r\nReviewed AGENTS.md instructions and three named skills are packaged with the API. Skill loading uses\r\nthe same model-turn budget and grants no extra permissions. The balance skill explains that balance\r\nand account-transaction reads are not currently in the approved chat catalogue.\r\n400 invalid input; 401 invalid/revoked session; 403 session denied; 429 six questions/minute per manager\r\nor global capacity exhausted; 503 assistant-not-configured/provider unavailable/deadline. Assistant\r\nfailures have a code extension; middleware authentication, validation and throttling retain their normal\r\nerror format. No automatic retries. Responses application-state storage is disabled with store=false.",
+        "description": "Sends the question, supplied visible history and relevant authorized API results to OpenAI.\r\nWith live diagnostics enabled, the current question text is recorded once in the authorized\r\nprocess-local buffer after session revalidation, before model use. Questions are not sent to Logz.io.\r\nHistory, answers and bearer credentials are not included in this log event.\r\nRequires server-side configuration and Agent1 (86) in the current manager's tabs. Missing Agent1\r\nreturns 403 missing-agent-tab before question logging, MCP discovery or model use.\r\nThe current manager session is revalidated before model use;\r\neach business read independently enforces its existing Tab/KID/Read permissions. No special agent rights.\r\nquestion: 1–2000 characters. history: at most 12 user/assistant messages, 8000 characters each,\r\n20000 total. History is untrusted context; no server-side conversation is retained. Accept-Language selects\r\nthe default answer language. Response answer is plain text. operations lists attempted business reads;\r\nlinks contains up to 20 bank, location and cited posting links derived from successful authorized results.\r\nLinks include kid/path and optional name, parent bankKid and iconKid. Opening a posting rechecks Account2 access.\r\nAt most 8 reads, pages capped at 50, 48000 bytes per result and 120 seconds per question.\r\nAvailable reads include bank, location and machine information, status, WashDoc, residents, Forbrug,\r\nbalances, receipts, bookings, settlements and manager directories. Missing access, partial sources and\r\ntruncation must not be interpreted as empty/healthy data. Verify generated answers against the underlying records.\r\nBusiness tools are discovered and called through the tenant API's MCP interface, using the current\r\nmanager bearer session. The host exposes the reviewed read-only MCP tools and forwards\r\ntheir JSON input schemas to the model; credentials stay in server-side HTTP headers. Activation-code\r\nand Visma service-key fields are withheld from chat, including when the manager could view them in the portal.\r\nReviewed AGENTS.md instructions and three named skills are packaged with the API. Skill loading uses\r\nthe same model-turn budget and grants no extra permissions. The balance skill uses the existing\r\nauthorized resident balance and account operations.\r\n400 invalid input; 401 invalid/revoked session; 403 session denied; 429 six questions/minute per manager\r\nor global capacity exhausted; 503 assistant-not-configured/provider unavailable/deadline. Assistant\r\nfailures have a code extension; middleware authentication, validation and throttling retain their normal\r\nerror format. No automatic retries. Responses application-state storage is disabled with store=false.",
         "operationId": "AskPortalAssistant",
         "requestBody": {
           "content": {
@@ -4196,6 +4631,152 @@
         ]
       }
     },
+    "/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change": {
+      "get": {
+        "tags": [
+          "BankUsers"
+        ],
+        "summary": "Read the most recent change and the confirmed assignment for a tag on a visible resident.",
+        "description": "Requires user-list visibility. Assignment data requires retained Log7 evidence. The latest purchase is returned only with Account2 and the same read permissions, resource scope and accounting retention as Forbrug.",
+        "operationId": "GetResidentTagLastChange",
+        "parameters": [
+          {
+            "name": "bankKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tagKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTagLastChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTagLastChangeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTagLastChangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/banks/{bankKid}/users/export-count": {
       "get": {
         "tags": [
@@ -4377,7 +4958,7 @@
           "BankUsers"
         ],
         "summary": "Read one page of users for a bank.",
-        "description": "### Access and visibility\r\n            \r\n- Requires **Users2 (53)**, **User Read** and a matching tenant/bank/location grant.\r\n- An exact **userKid** lookup also accepts **UserFinder1 (77)** instead of Users2; bulk lists still require Users2.\r\n- Location-only grants include **Access** and **NoAccess** associations; other locations are removed from the response.\r\n- Ordinary users only, including `eUserId.UsersLast`. Deleted users follow **RetentionDays**.\r\n- `email` is the current Log7 `eSetting.Email` (2800), decoded from JSON or legacy plain text.\r\n- `sms` is the current Log7 `eSetting.SMS` number, decoded without changing its format. Missing email/SMS values are empty.\r\n            \r\n### Paging\r\n            \r\n- `pageSize`: **1–250**, default **25**. Copy `previousCursor` or `nextCursor` unchanged into `cursor`.\r\n- Cursors are shareable positions, not credentials.\r\n- Keep filters, sort and direction unchanged while using a cursor. Restart **without a cursor** when changing them.\r\n            \r\n### Ordering\r\n            \r\n- `sort`: `identity` (legacy default, ascending only), `number`, `name`, `location` or `deleted`.\r\n- `direction`: `asc` or `desc`. User identity breaks ties.\r\n- Number orders numeric values before text. Text comparison is ordinal and case-insensitive.\r\n- Location uses the lowest permitted Access/NoAccess location. Missing values and not-deleted users sort first in ascending order.\r\n- Sorted mode uses a **four-setting index cached for one minute** and reads details only for the selected page.\r\n            \r\n### Text and identity filters\r\n            \r\n- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.\r\n- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.\r\n- Filtering precedes paging and uses the shared sorting index.\r\n- `userKid` selects exactly one ordinary bank user and cannot be combined with `filter` or `cursor`.\r\n- The same Tab, scope, operation and retention checks apply. Missing or inaccessible users return empty items.\r\n            \r\n### Location and deletion filters\r\n            \r\n- `locationKid` filters an authorized location in the same bank, including Access and NoAccess associations.\r\n- Repeat `locationKids` for up to 1000 authorized locations; residents matching any selected association are included.\r\n- `deleted`: `all` (default), `active`, `deleted` or `no-access`.\r\n- `no-access` means no recorded Access in any manager-visible location. Empty lists and NoAccess-only lists match; hidden locations do not affect the result.\r\n- Existing visibility and deletion retention still apply. `locationKid` remains an additional association filter.\r\n            \r\n### Cache and scan limits\r\n            \r\n- Every request rechecks access. Data may be cached for **60 seconds**. No total count is queried.\r\n- Legacy identity mode examines at most **1,000 candidates**. `scanLimitReached` may accompany an empty or short page; follow `nextCursor` to continue.\r\n- Concurrent changes are not a transactionally frozen snapshot.",
+        "description": "### Access and visibility\r\n            \r\n- Requires **Users2 (53)**, **User Read** and a matching tenant/bank/location grant.\r\n- An exact **userKid** lookup also accepts **UserFinder1 (77)** instead of Users2; bulk lists still require Users2.\r\n- Location-only grants include **Access** and **NoAccess** associations; other locations are removed from the response.\r\n- Ordinary users only, including `eUserId.UsersLast`. Deleted users follow **RetentionDays**.\r\n- `email` is the current Log7 `eSetting.Email` (2800), decoded from JSON or legacy plain text.\r\n- `sms` is the current Log7 `eSetting.SMS` number, decoded without changing its format. Missing email/SMS values are empty.\r\n            \r\n### Paging\r\n            \r\n- `pageSize`: **1–250**, default **25**. Copy `previousCursor` or `nextCursor` unchanged into `cursor`.\r\n- Cursors are shareable positions, not credentials.\r\n- Keep filters, sort and direction unchanged while using a cursor. Restart **without a cursor** when changing them.\r\n            \r\n### Ordering\r\n            \r\n- `sort`: `identity` (legacy default, ascending only), `number`, `name`, `location` or `deleted`.\r\n- `direction`: `asc` or `desc`. User identity breaks ties.\r\n- Number orders numeric values before text. Text comparison is ordinal and case-insensitive.\r\n- Location uses the lowest permitted Access/NoAccess location. Missing values and not-deleted users sort first in ascending order.\r\n- Sorted mode uses a **four-setting index cached for one minute** and reads details only for the selected page.\r\n            \r\n### Text and identity filters\r\n            \r\n- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.\r\n- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.\r\n- Filtering precedes paging and uses the shared sorting index.\r\n- `userKid` selects exactly one ordinary bank user and cannot be combined with `filter` or `cursor`.\r\n- The same Tab, scope, operation and retention checks apply. Missing or inaccessible users return empty items.\r\n            \r\n### Location and deletion filters\r\n            \r\n- `locationKid` filters an authorized location in the same bank, including Access and NoAccess associations.\r\n- Repeat `locationKids` for up to 1000 authorized locations; residents matching any selected association are included.\r\n- `deleted`: `all` (default), `active`, `deleted` or `no-access`.\r\n- `no-access` means no recorded Access in any manager-visible location. Empty lists and NoAccess-only lists match; hidden locations do not affect the result.\r\n- Existing visibility and deletion retention still apply. `locationKid` remains an additional association filter.\r\n            \r\n### Cache and scan limits\r\n            \r\n- Every request rechecks access. Data may be cached for **60 seconds**. No total count is queried.\r\n- Legacy identity mode examines at most **1,000 candidates**. `scanLimitReached` may accompany an empty or short page; follow `nextCursor` to continue.\r\n- Concurrent changes are not a transactionally frozen snapshot.\r\n- `includeActivationCode=true` adds `canReadActivationCodes` and each active resident's `activationCode`\r\n  when the caller has Users2, bank-wide User Read and User Create. Treat codes as credentials.\r\n  Codes are omitted by default, without the required access, or if the resident is no longer active.",
         "operationId": "GetBankUsers",
         "parameters": [
           {
@@ -4457,6 +5038,14 @@
               "items": {
                 "type": "string"
               }
+            }
+          },
+          {
+            "name": "includeActivationCode",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -6924,7 +7513,7 @@
           "DatabaseLoadHistory"
         ],
         "summary": "Read the trusted Team, Electrolux, Portal or Finelec MySQL cluster's 24-hour load and CPU history.",
-        "description": "Requires active manager, Wallboard1, Hosting1, Managers Read and a whole-tenant grant, rechecked uncached before and after the read. Series contains load1; CpuSeries contains actual CPU percentage from 0 to 100. Each source may independently return an empty array; both failing returns 503. Uses fixed server configuration; no provider IDs or credentials are returned. Invalid stored wallboards return 409 invalid-stored-wallboards.",
+        "description": "Requires active manager, Hosting1, Managers Read and a whole-tenant grant, rechecked uncached before and after the read. A manager without editor access must have the widget in their personal Portal layout. Series contains load1; CpuSeries contains actual CPU percentage from 0 to 100. Each source may independently return an empty array; both failing returns 503. Uses fixed server configuration; no provider IDs or credentials are returned. Invalid stored wallboards return 409 invalid-stored-wallboards.",
         "operationId": "GetMyWallboardDatabaseLoadHistory",
         "responses": {
           "200": {
@@ -15600,6 +16189,11 @@
                       "iconKid": ""
                     },
                     {
+                      "id": 88,
+                      "name": "PdfUpload1",
+                      "iconKid": ""
+                    },
+                    {
                       "id": 5,
                       "name": "Banks2",
                       "iconKid": ""
@@ -17754,6 +18348,155 @@
         ]
       }
     },
+    "/api/v1/session/me/wallboards/portal": {
+      "get": {
+        "tags": [
+          "PersonalManager"
+        ],
+        "summary": "View the signed-in manager's own Portal wallboard independently of editor access.",
+        "description": "Returns the personal layout and presentation preference only. Scoped widgets outside the manager's current grants are blanked. A matching revision waits up to eight seconds for a save. Device sessions use their separate bound display endpoint.",
+        "operationId": "GetMyPortalWallboardView",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalWallboardViewResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalWallboardViewResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalWallboardViewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/session/me/wallboards/public": {
       "get": {
         "tags": [
@@ -18130,7 +18873,7 @@
           "PersonalManager"
         ],
         "summary": "Read the selected orientation for one of your Wallboards.",
-        "description": "Active manager with Wallboard1, or an approved read-only screen bound to this exact display.\r\n            Rechecks current credentials, tab and scoped-widget grants; device sessions additionally pass durable approval validation.\r\n            Finds the requested ID in the layout's i array and falls back to the other orientation. A missing layout returns 200 with layout=null. An approved screen receives only its own ID in i; a manager receives the full array.\r\n            Optional after is the last 64-hex revision: waits up to eight seconds if unchanged. A committed save on this API instance wakes the request immediately.\r\n            Returns the same response shape, including on timeout. Reconnect with the returned revision; credentials, grants and device approval are checked again before returning.\r\n            Both immediate and revision-wait responses return legacy stored Video (26) widgets as YouTube (39), preserving KID and rectangle without writes or revision changes.\r\n            dateFormat is the authorized owner's validated presentation preference, not part of the layout revision. Apply it even when the revision is unchanged; empty uses the browser language and the device's time zone is retained.\r\n            Other replicas or external writers are discovered at timeout. Cancel when hidden. 400 invalid-wallboard-revision; 429 wallboard-watch-limit requires backoff.",
+        "description": "Active manager viewing their own display, or an approved read-only screen bound to this exact display with current owner Wallboard1 authority.\r\n            Rechecks current credentials, tab and scoped-widget grants; device sessions additionally pass durable approval validation.\r\n            Finds the requested ID in the layout's i array and falls back to the other orientation. A missing layout returns 200 with layout=null. An approved screen receives only its own ID in i; a manager receives the full array.\r\n            Optional after is the last 64-hex revision: waits up to eight seconds if unchanged. A committed save on this API instance wakes the request immediately.\r\n            Returns the same response shape, including on timeout. Reconnect with the returned revision; credentials, grants and device approval are checked again before returning.\r\n            Both immediate and revision-wait responses return legacy stored Video (26) widgets as YouTube (39), preserving KID and rectangle without writes or revision changes.\r\n            dateFormat is the authorized owner's validated presentation preference, not part of the layout revision. Apply it even when the revision is unchanged; empty uses the browser language and the device's time zone is retained.\r\n            Other replicas or external writers are discovered at timeout. Cancel when hidden. 400 invalid-wallboard-revision; 429 wallboard-watch-limit requires backoff.",
         "operationId": "GetMyManagerWallboardDisplay",
         "parameters": [
           {
@@ -25365,8 +26108,8 @@
         "tags": [
           "UserChanges"
         ],
-        "summary": "Execute profile, icon, attributes, tag, location, delete, restore or replace with the revision from GetBankUserWorkspace.",
-        "description": "### Access and revision\r\n            \r\n- Every command requires **Users2**, **User Read** and a **bank-wide grant**.\r\n- Send the `revision` returned by `GetBankUserWorkspace`.\r\n            \r\n### Required User permissions\r\n            \r\n- **Profile:** Rename / RenameExtrenatId for the changed fields.\r\n- **Icon / attributes:** Write.\r\n- **Icon:** send `action: \"icon\"`, `icon` (an exact eIcon name with eIconSubject.Person metadata) and `revision`.\r\n  Read `availableIcons` from GetBankUserWorkspace; an existing non-Person icon is display-only.\r\n  The confirmed response includes `icon`, `availableIcons`, `canEditIcon` and the new `revision`.\r\n  Numeric values, URLs and non-Person assignments return 400; deleted residents cannot be edited.\r\n- **Delete / restore:** Delete.\r\n- **Replace:** Delete and Create.\r\n- **Create / tag / location:** Create.\r\n            \r\n### Conflicts and synchronization\r\n            \r\n- **HTTP 409:** reload and review the current data before retrying.\r\n- Successful changes schedule existing backend synchronization, not instant hardware confirmation.\r\n- Resident data and synchronization use **Log tables exclusively**. No notification or billing operation is executed.\r\n- Disabled, unconfigured or nontransactional storage returns **HTTP 503**.",
+        "summary": "Execute a resident command using a workspace revision, or conditionally change the state of one assigned tag or location.",
+        "description": "### Access and revision\r\n            \r\n- Every command requires **Users2**, **User Read** and a **bank-wide grant**.\r\n- Send the `revision` returned by `GetBankUserWorkspace` for standard edits.\r\n- For an existing tag or location, send `expectedState` (the displayed state) and `state` (the requested opposite state), with the matching KID and no revision.\r\n- The comparison runs in the write transaction. An already-applied state returns 200. A changed or unavailable marker returns 409 with code `marker-conflict` and nullable `currentState`.\r\n            \r\n### Required User permissions\r\n            \r\n- **Profile:** Rename / RenameExtrenatId for the changed fields.\r\n- **Icon / attributes:** Write.\r\n- **Icon:** send `action: \"icon\"`, `icon` (an exact eIcon name with eIconSubject.Person metadata) and `revision`.\r\n  Read `availableIcons` from GetBankUserWorkspace; an existing non-Person icon is display-only.\r\n  The confirmed response includes `icon`, `availableIcons`, `canEditIcon` and the new `revision`.\r\n  Numeric values, URLs and non-Person assignments return 400; deleted residents cannot be edited.\r\n- **Delete / restore:** Delete.\r\n- **Replace:** Delete and Create.\r\n- **Create / tag / location:** Create.\r\n            \r\n### Conflicts and synchronization\r\n            \r\n- **HTTP 409:** reload and review the current data before retrying.\r\n- Locking or unlocking a tag and changing location access append controller updates to Log0 in the same transaction as Log7.\r\n  Location access is sent to controllers at the changed location.\r\n- Successful changes schedule existing backend synchronization, not instant hardware confirmation.\r\n- Resident data and synchronization use **Log tables exclusively**. No notification or billing operation is executed.\r\n- Disabled, unconfigured or nontransactional storage returns **HTTP 503**.",
         "operationId": "ExecuteBankUserCommand",
         "parameters": [
           {
@@ -26658,7 +27401,7 @@
           "WallboardBankStorage"
         ],
         "summary": "Read visible banks' saved storage measurements for a manager preview.",
-        "description": "Requires active manager, Wallboard1, Bank Read and whole-bank or whole-tenant resource grants. Location-only grants do not expose bank totals. Permission snapshots are at most 60 seconds old. Values are nonnegative decimal byte strings or null; each timestamp is its recorded state time. More than 10000 visible banks returns 503 without partial results. Invalid stored wallboards return 409.",
+        "description": "Requires active manager, Bank Read and whole-bank or whole-tenant resource grants. A manager without editor access must have the widget in their personal Portal layout. Location-only grants do not expose bank totals. Permission snapshots are at most 60 seconds old. Values are nonnegative decimal byte strings or null; each timestamp is its recorded state time. More than 10000 visible banks returns 503 without partial results. Invalid stored wallboards return 409.",
         "operationId": "GetMyWallboardBankStorage",
         "responses": {
           "200": {
@@ -26896,7 +27639,7 @@
           "WallboardLocationInfo"
         ],
         "summary": "Read a location name for a manager's LocationInfo preview.",
-        "description": "Requires active credentials, Wallboard1, Location Read and a current matching tenant/bank/location grant. Use a canonical same-tenant location KID without Style. Location retention applies; missing or invisible locations return 404. Names use the existing Log24 location cache (up to 60 seconds). Authorization is freshly checked before and after the read. No units or resident data are read. Not anonymous.",
+        "description": "Requires active credentials, Location Read and a matching current resource grant. A manager without editor access must have a matching widget in their personal Portal layout. Use a canonical same-tenant location KID without Style. Location retention applies; missing or invisible locations return 404. Names use the existing Log24 location cache (up to 60 seconds). Authorization is freshly checked before and after the read. No units or resident data are read. Not anonymous.",
         "operationId": "GetMyWallboardLocationInfo",
         "parameters": [
           {
@@ -27210,7 +27953,7 @@
           "WallboardLocationMap"
         ],
         "summary": "Read all visible locations with valid coordinates for a manager preview.",
-        "description": "Requires Wallboard1, Bank Read, Location Read and a tenant, bank or location grant. The existing location directory visibility and retention apply. The request fails with 503 rather than returning a partial map if over 10000 catalogue rows or 4 MiB. Permission snapshots are at most 60 seconds old.",
+        "description": "Requires Bank Read, Location Read and a tenant, bank or location grant. A manager without editor access must have the widget in their personal Portal layout. The existing location directory visibility and retention apply. The request fails with 503 rather than returning a partial map if over 10000 catalogue rows or 4 MiB. Permission snapshots are at most 60 seconds old.",
         "operationId": "GetMyWallboardLocationMap",
         "responses": {
           "200": {
@@ -27447,7 +28190,7 @@
         "tags": [
           "WallboardOperations"
         ],
-        "summary": "Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant Wallboard1 access.",
+        "summary": "Counts unique administrators active in the last fifteen minutes; requires Managers Read and whole-tenant access.",
         "operationId": "GetMyWallboardActiveManagers",
         "responses": {
           "200": {
@@ -27537,7 +28280,7 @@
         "tags": [
           "WallboardOperations"
         ],
-        "summary": "Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant Wallboard1 access.",
+        "summary": "Team production CPU/memory for widgets 49–51, or dedicated Electrolux/Portal/Finelec beta Portal Web+API for widget 50; requires Hosting1, Managers Read and whole-tenant access.",
         "operationId": "GetMyWallboardApplicationLoadHistory",
         "parameters": [
           {
@@ -28707,7 +29450,7 @@
           "WallboardReservationCalendar"
         ],
         "summary": "Read two local days of a location's reservation schedule and anonymous occupancy for a preview.",
-        "description": "Requires Wallboard1, Bookings1, Location, Unit and User Read, and matching location grant/retention visibility. The location KID must be canonical and belong to this site. No resident identifiers, names, numbers or payments are read or returned. Unknown schedules are not free. Active weekly reservations or malformed start times return 503 because their occupancy cannot be safely projected. No writes; 503 means unavailable, not free.",
+        "description": "Requires Bookings1, Location, Unit and User Read, and matching location grant/retention visibility. A manager without editor access must have a matching widget in their personal Portal layout. The location KID must be canonical and belong to this site. No resident identifiers, names, numbers or payments are read or returned. Unknown schedules are not free. Active weekly reservations or malformed start times return 503 because their occupancy cannot be safely projected. No writes; 503 means unavailable, not free.",
         "operationId": "GetMyWallboardReservationCalendar",
         "parameters": [
           {
@@ -29398,6 +30141,111 @@
               "format": "int32"
             },
             "example": 200
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg": {
+      "get": {
+        "tags": [
+          "Circles"
+        ],
+        "summary": "Renders a sized angular gradient with its center positioned by percentage.",
+        "description": "Center X is measured from the left and center Y from the top. Both are integers from 0 to 100. Use 50-50 for the default center or 33-55 for 33% across and 55% down.",
+        "operationId": "GetCircleGradientPositioned",
+        "parameters": [
+          {
+            "name": "colors",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "22aa88-ffcc33-ee4444"
+          },
+          {
+            "name": "width",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maximum": 4096,
+              "minimum": 16,
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 200
+          },
+          {
+            "name": "height",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maximum": 4096,
+              "minimum": 16,
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 200
+          },
+          {
+            "name": "centerX",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 33
+          },
+          {
+            "name": "centerY",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 55
           }
         ],
         "responses": {
@@ -32673,6 +33521,10 @@
             "format": "int32",
             "nullable": true
           },
+          "hasTag": {
+            "type": "boolean",
+            "description": "Whether this non-anonymized posting has a resident tag available on demand."
+          },
           "isAnonymized": {
             "type": "boolean",
             "description": "Identity and free text were masked by the effective retention settings."
@@ -32690,6 +33542,25 @@
         "additionalProperties": false,
         "description": "One posting, with its original sign/currency and an independently authorized reversal capability."
       },
+      "AccountEntryTagResponse": {
+        "type": "object",
+        "properties": {
+          "userKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "tagKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "number": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The resident and tag recorded against the requested posting."
+      },
       "AccountIconResponse": {
         "type": "object",
         "properties": {
@@ -32704,6 +33575,22 @@
         },
         "additionalProperties": false,
         "description": "Most frequent authorized currency and the ready-to-render Forbrug icon."
+      },
+      "AccountLatestPurchaseResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The selected civil date and its IANA time zone."
       },
       "AccountResponse": {
         "type": "object",
@@ -32772,6 +33659,21 @@
           },
           "dayCount": {
             "$ref": "#/components/schemas/AccountDayCount"
+          },
+          "selectionMetadataDeferred": {
+            "type": "boolean",
+            "description": "Full-selection totals and revision were deferred for this read."
+          },
+          "previousPostingKid": {
+            "type": "string",
+            "description": "The matching posting immediately before a deferred continuation, if it still exists.",
+            "nullable": true
+          },
+          "previousPostingPeriod": {
+            "type": "integer",
+            "description": "The period of the previous posting, which completes the continuation identity.",
+            "format": "int32",
+            "nullable": true
           },
           "reversalsPending": {
             "type": "boolean",
@@ -33452,6 +34354,11 @@
             "type": "string",
             "nullable": true
           },
+          "activationCode": {
+            "type": "string",
+            "description": "Credential for an active resident, present only on authorized opt-in requests.",
+            "nullable": true
+          },
           "iconKid": {
             "type": "string",
             "description": "API-computed icon identity; use unchanged in the icon image URL.",
@@ -33481,6 +34388,10 @@
           },
           "scanLimitReached": {
             "type": "boolean"
+          },
+          "canReadActivationCodes": {
+            "type": "boolean",
+            "description": "Whether the requested activation data is authorized for this bank."
           }
         },
         "additionalProperties": false,
@@ -37246,6 +38157,24 @@
         "additionalProperties": false,
         "description": "An opaque ticket bound to the same authenticated manager/screen and selected layout."
       },
+      "PortalWallboardViewResponse": {
+        "type": "object",
+        "properties": {
+          "portalWallboard": {
+            "$ref": "#/components/schemas/Wallboard"
+          },
+          "revision": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateFormat": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One authorized personal Portal layout and its presentation and playback revision."
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -39319,10 +40248,18 @@
           "icon": {
             "type": "string",
             "nullable": true
+          },
+          "expectedState": {
+            "type": "string",
+            "nullable": true
+          },
+          "transferTag": {
+            "type": "boolean",
+            "description": "When assigning a scanned tag, retire its previous assignments in the same bank."
           }
         },
         "additionalProperties": false,
-        "description": "One bounded resident command. Revision is required for existing residents; KIDs must belong to the site and bank."
+        "description": "One bounded resident command. Existing residents require a revision or a conditional tag/location state. KIDs must belong to the site and bank."
       },
       "UserCurrencyBalanceItem": {
         "type": "object",
@@ -39603,6 +40540,61 @@
         },
         "additionalProperties": false,
         "description": "Canonical location or tag KID with its current state."
+      },
+      "UserTagLastChangeResponse": {
+        "type": "object",
+        "properties": {
+          "changedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "changedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "addedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "addedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "latestPurchase": {
+            "$ref": "#/components/schemas/UserTagPurchaseResponse"
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Latest change and, when retained history confirms it, when and by whom the tag was assigned to the resident."
+      },
+      "UserTagPurchaseResponse": {
+        "type": "object",
+        "properties": {
+          "entryKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "recordedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One authorized purchase with a canonical account entry KID."
       },
       "UserTagResponse": {
         "type": "object",
@@ -41335,6 +42327,9 @@
     },
     {
       "name": "NearestLocations"
+    },
+    {
+      "name": "PdfTemplates"
     },
     {
       "name": "PeopleDirectoryCounts"

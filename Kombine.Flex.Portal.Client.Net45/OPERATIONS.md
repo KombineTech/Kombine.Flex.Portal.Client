@@ -31,7 +31,10 @@
 | `GetActiveLocationCount` | GET | `/api/v1/locations/active-count` |
 | `GetActiveTerminalCount` | GET | `/api/v1/terminals/active-count` |
 | `GetActiveUnitCount` | GET | `/api/v1/units/active-count` |
+| `GetBankAccountEntryTag` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}/tag` |
+| `GetBankAccountEntry` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}` |
 | `GetBankAccountIcon` | GET | `/api/v1/banks/{bankKid}/account/icon` |
+| `GetBankAccountLatestPurchase` | GET | `/api/v1/banks/{bankKid}/account/latest-purchase` |
 | `GetBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `GetBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
@@ -59,6 +62,7 @@
 | `GetCameraResource` | GET | `/api/v1/camera/resource` |
 | `GetChecklistPeriod` | GET | `/api/v1/settlement-checklist/{periodKid}` |
 | `GetChecklist` | GET | `/api/v1/settlement-checklist` |
+| `GetCircleGradientPositioned` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg` |
 | `GetCircleGradientSized` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}.svg` |
 | `GetCircleGradient` | GET | `/api/v1/circles/gradient/{colors}.svg` |
 | `GetCircleProgressSized` | GET | `/api/v1/circles/progress/{background}/{colors}/{percent}/{width}x{height}.svg` |
@@ -118,6 +122,7 @@
 | `GetMyManagerTabs` | GET | `/api/v1/session/me/tabs` |
 | `GetMyManagerWallboardDisplay` | GET | `/api/v1/session/me/wallboards/display/{displayId}` |
 | `GetMyManagerWallboards` | GET | `/api/v1/session/me/wallboards` |
+| `GetMyPortalWallboardView` | GET | `/api/v1/session/me/wallboards/portal` |
 | `GetMyWallboardActiveManagers` | GET | `/api/v1/session/me/wallboards/active-managers` |
 | `GetMyWallboardApplicationLoadHistory` | GET | `/api/v1/session/me/wallboards/application-load-history/{widgetType}` |
 | `GetMyWallboardBankStorage` | GET | `/api/v1/session/me/wallboards/bank-storage` |
@@ -149,6 +154,7 @@
 | `GetPublicWallboard` | GET | `/api/v1/public/wallboard` |
 | `GetPublicWidgetPresentation` | GET | `/api/v1/public/widgets` |
 | `GetRecentCameraPhotoMetadata` | GET | `/api/v1/camera/recent/{id}/metadata` |
+| `GetResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
 | `GetSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
 | `GetServiceCount` | GET | `/api/v1/services/count` |
 | `GetServiceExportCount` | GET | `/api/v1/services/export-count` |

@@ -130,6 +130,9 @@
           "format": "int32",
           "nullable": true
         },
+        "hasTag": {
+          "type": "boolean"
+        },
         "isAnonymized": {
           "type": "boolean"
         },
@@ -143,6 +146,24 @@
       },
       "additionalProperties": false
     },
+    "AccountEntryTagResponse": {
+      "type": "object",
+      "properties": {
+        "userKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "tagKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "number": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "AccountIconResponse": {
       "type": "object",
       "properties": {
@@ -151,6 +172,21 @@
           "nullable": true
         },
         "iconKid": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "AccountLatestPurchaseResponse": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date",
+          "nullable": true
+        },
+        "timeZone": {
           "type": "string",
           "nullable": true
         }
@@ -224,6 +260,18 @@
         },
         "dayCount": {
           "$ref": "#/components/schemas/AccountDayCount"
+        },
+        "selectionMetadataDeferred": {
+          "type": "boolean"
+        },
+        "previousPostingKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "previousPostingPeriod": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
         },
         "reversalsPending": {
           "type": "boolean"
@@ -837,6 +885,10 @@
           "type": "string",
           "nullable": true
         },
+        "activationCode": {
+          "type": "string",
+          "nullable": true
+        },
         "iconKid": {
           "type": "string",
           "nullable": true
@@ -863,6 +915,9 @@
           "nullable": true
         },
         "scanLimitReached": {
+          "type": "boolean"
+        },
+        "canReadActivationCodes": {
           "type": "boolean"
         }
       },
@@ -4295,6 +4350,23 @@
       },
       "additionalProperties": false
     },
+    "PortalWallboardViewResponse": {
+      "type": "object",
+      "properties": {
+        "portalWallboard": {
+          "$ref": "#/components/schemas/Wallboard"
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "dateFormat": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "ProblemDetails": {
       "type": "object",
       "properties": {
@@ -6212,6 +6284,13 @@
         "icon": {
           "type": "string",
           "nullable": true
+        },
+        "expectedState": {
+          "type": "string",
+          "nullable": true
+        },
+        "transferTag": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -6479,6 +6558,59 @@
           "nullable": true
         },
         "state": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "UserTagLastChangeResponse": {
+      "type": "object",
+      "properties": {
+        "changedAtUtc": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "changedBy": {
+          "type": "string",
+          "nullable": true
+        },
+        "addedAtUtc": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "addedBy": {
+          "type": "string",
+          "nullable": true
+        },
+        "latestPurchase": {
+          "$ref": "#/components/schemas/UserTagPurchaseResponse"
+        },
+        "state": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "UserTagPurchaseResponse": {
+      "type": "object",
+      "properties": {
+        "entryKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "recordedAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "amountMinor": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "currency": {
           "type": "string",
           "nullable": true
         }
@@ -7948,6 +8080,38 @@
       },
       "binary": false
     },
+    "GetBankAccountLatestPurchase": {
+      "method": "GET",
+      "path": "api/v1/banks/{bankKid}/account/latest-purchase",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "bankKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "userKid",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/AccountLatestPurchaseResponse"
+      },
+      "binary": false
+    },
     "GetBankAccount": {
       "method": "GET",
       "path": "api/v1/banks/{bankKid}/account",
@@ -8102,12 +8266,110 @@
           "schema": {
             "type": "boolean"
           }
+        },
+        {
+          "name": "findLatestDayWhenEmpty",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "deferSelectionMetadata",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
         }
       ],
       "body": null,
       "multipart": null,
       "response": {
         "$ref": "#/components/schemas/AccountResponse"
+      },
+      "binary": false
+    },
+    "GetBankAccountEntry": {
+      "method": "GET",
+      "path": "api/v1/banks/{bankKid}/account/entries/{entryKid}",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "bankKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "entryKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "period",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/AccountEntryResponse"
+      },
+      "binary": false
+    },
+    "GetBankAccountEntryTag": {
+      "method": "GET",
+      "path": "api/v1/banks/{bankKid}/account/entries/{entryKid}/tag",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "bankKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "entryKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "period",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/AccountEntryTagResponse"
       },
       "binary": false
     },
@@ -9241,6 +9503,46 @@
       },
       "binary": false
     },
+    "GetResidentTagLastChange": {
+      "method": "GET",
+      "path": "api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "bankKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "userKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "tagKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/UserTagLastChangeResponse"
+      },
+      "binary": false
+    },
     "GetBankUserExportCount": {
       "method": "GET",
       "path": "api/v1/banks/{bankKid}/users/export-count",
@@ -9406,6 +9708,14 @@
             "items": {
               "type": "string"
             }
+          }
+        },
+        {
+          "name": "includeActivationCode",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
           }
         }
       ],
@@ -12123,6 +12433,30 @@
       "multipart": null,
       "response": {
         "$ref": "#/components/schemas/PersonalWallboardsResponse"
+      },
+      "binary": false
+    },
+    "GetMyPortalWallboardView": {
+      "method": "GET",
+      "path": "api/v1/session/me/wallboards/portal",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "after",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/PortalWallboardViewResponse"
       },
       "binary": false
     },
@@ -15308,6 +15642,67 @@
         },
         {
           "name": "height",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "type": "string",
+        "format": "binary"
+      },
+      "binary": true
+    },
+    "GetCircleGradientPositioned": {
+      "method": "GET",
+      "path": "api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg",
+      "statuses": [
+        200
+      ],
+      "auth": false,
+      "parameters": [
+        {
+          "name": "colors",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "width",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        {
+          "name": "height",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        {
+          "name": "centerX",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        {
+          "name": "centerY",
           "where": "path",
           "required": true,
           "schema": {

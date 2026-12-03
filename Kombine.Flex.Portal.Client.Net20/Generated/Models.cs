@@ -152,6 +152,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         public int? DocumentId { get { return _DocumentId; } set { _DocumentId = value; } }
         private int? _DocumentId;
 
+        /// <summary>Whether this non-anonymized posting has a resident tag available on demand.</summary>
+        [JsonField("hasTag")]
+        public bool? HasTag { get { return _HasTag; } set { _HasTag = value; } }
+        private bool? _HasTag;
+
         /// <summary>Identity and free text were masked by the effective retention settings.</summary>
         [JsonField("isAnonymized")]
         public bool? IsAnonymized { get { return _IsAnonymized; } set { _IsAnonymized = value; } }
@@ -169,6 +174,26 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>The resident and tag recorded against the requested posting.</summary>
+    public sealed class AccountEntryTagResponse
+    {
+        /// <summary>userKid</summary>
+        [JsonField("userKid")]
+        public string UserKid { get { return _UserKid; } set { _UserKid = value; } }
+        private string _UserKid;
+
+        /// <summary>tagKid</summary>
+        [JsonField("tagKid")]
+        public string TagKid { get { return _TagKid; } set { _TagKid = value; } }
+        private string _TagKid;
+
+        /// <summary>number</summary>
+        [JsonField("number")]
+        public string Number { get { return _Number; } set { _Number = value; } }
+        private string _Number;
+
+    }
+
     /// <summary>Most frequent authorized currency and the ready-to-render Forbrug icon.</summary>
     public sealed class AccountIconResponse
     {
@@ -181,6 +206,21 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("iconKid")]
         public string IconKid { get { return _IconKid; } set { _IconKid = value; } }
         private string _IconKid;
+
+    }
+
+    /// <summary>The selected civil date and its IANA time zone.</summary>
+    public sealed class AccountLatestPurchaseResponse
+    {
+        /// <summary>date ISO 8601 text, sent unchanged.</summary>
+        [JsonField("date")]
+        public string Date { get { return _Date; } set { _Date = value; } }
+        private string _Date;
+
+        /// <summary>timeZone</summary>
+        [JsonField("timeZone")]
+        public string TimeZone { get { return _TimeZone; } set { _TimeZone = value; } }
+        private string _TimeZone;
 
     }
 
@@ -251,6 +291,21 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("dayCount")]
         public AccountDayCount DayCount { get { return _DayCount; } set { _DayCount = value; } }
         private AccountDayCount _DayCount;
+
+        /// <summary>Full-selection totals and revision were deferred for this read.</summary>
+        [JsonField("selectionMetadataDeferred")]
+        public bool? SelectionMetadataDeferred { get { return _SelectionMetadataDeferred; } set { _SelectionMetadataDeferred = value; } }
+        private bool? _SelectionMetadataDeferred;
+
+        /// <summary>The matching posting immediately before a deferred continuation, if it still exists.</summary>
+        [JsonField("previousPostingKid")]
+        public string PreviousPostingKid { get { return _PreviousPostingKid; } set { _PreviousPostingKid = value; } }
+        private string _PreviousPostingKid;
+
+        /// <summary>The period of the previous posting, which completes the continuation identity.</summary>
+        [JsonField("previousPostingPeriod")]
+        public int? PreviousPostingPeriod { get { return _PreviousPostingPeriod; } set { _PreviousPostingPeriod = value; } }
+        private int? _PreviousPostingPeriod;
 
         /// <summary>Whether the page deliberately omitted reversal statuses.</summary>
         [JsonField("reversalsPending")]
@@ -882,6 +937,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         public string Sms { get { return _Sms; } set { _Sms = value; } }
         private string _Sms;
 
+        /// <summary>Credential for an active resident, present only on authorized opt-in requests.</summary>
+        [JsonField("activationCode")]
+        public string ActivationCode { get { return _ActivationCode; } set { _ActivationCode = value; } }
+        private string _ActivationCode;
+
         /// <summary>API-computed icon identity; use unchanged in the icon image URL.</summary>
         [JsonField("iconKid")]
         public string IconKid { get { return _IconKid; } set { _IconKid = value; } }
@@ -911,6 +971,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("scanLimitReached")]
         public bool? ScanLimitReached { get { return _ScanLimitReached; } set { _ScanLimitReached = value; } }
         private bool? _ScanLimitReached;
+
+        /// <summary>Whether the requested activation data is authorized for this bank.</summary>
+        [JsonField("canReadActivationCodes")]
+        public bool? CanReadActivationCodes { get { return _CanReadActivationCodes; } set { _CanReadActivationCodes = value; } }
+        private bool? _CanReadActivationCodes;
 
     }
 
@@ -4579,6 +4644,26 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>One authorized personal Portal layout and its presentation and playback revision.</summary>
+    public sealed class PortalWallboardViewResponse
+    {
+        /// <summary>portalWallboard</summary>
+        [JsonField("portalWallboard")]
+        public Wallboard PortalWallboard { get { return _PortalWallboard; } set { _PortalWallboard = value; } }
+        private Wallboard _PortalWallboard;
+
+        /// <summary>revision</summary>
+        [JsonField("revision")]
+        public string Revision { get { return _Revision; } set { _Revision = value; } }
+        private string _Revision;
+
+        /// <summary>dateFormat</summary>
+        [JsonField("dateFormat")]
+        public string DateFormat { get { return _DateFormat; } set { _DateFormat = value; } }
+        private string _DateFormat;
+
+    }
+
     /// <summary>ProblemDetails</summary>
     public sealed class ProblemDetails
     {
@@ -6628,7 +6713,7 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
-    /// <summary>One bounded resident command. Revision is required for existing residents; KIDs must belong to the site and bank.</summary>
+    /// <summary>One bounded resident command. Existing residents require a revision or a conditional tag/location state. KIDs must belong to the site and bank.</summary>
     public sealed class UserCommandRequest
     {
         /// <summary>action</summary>
@@ -6680,6 +6765,16 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("icon")]
         public string Icon { get { return _Icon; } set { _Icon = value; } }
         private string _Icon;
+
+        /// <summary>expectedState</summary>
+        [JsonField("expectedState")]
+        public string ExpectedState { get { return _ExpectedState; } set { _ExpectedState = value; } }
+        private string _ExpectedState;
+
+        /// <summary>When assigning a scanned tag, retire its previous assignments in the same bank.</summary>
+        [JsonField("transferTag")]
+        public bool? TransferTag { get { return _TransferTag; } set { _TransferTag = value; } }
+        private bool? _TransferTag;
 
     }
 
@@ -6975,6 +7070,66 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("state")]
         public string State { get { return _State; } set { _State = value; } }
         private string _State;
+
+    }
+
+    /// <summary>Latest change and, when retained history confirms it, when and by whom the tag was assigned to the resident.</summary>
+    public sealed class UserTagLastChangeResponse
+    {
+        /// <summary>changedAtUtc ISO 8601 text, sent unchanged.</summary>
+        [JsonField("changedAtUtc")]
+        public string ChangedAtUtc { get { return _ChangedAtUtc; } set { _ChangedAtUtc = value; } }
+        private string _ChangedAtUtc;
+
+        /// <summary>changedBy</summary>
+        [JsonField("changedBy")]
+        public string ChangedBy { get { return _ChangedBy; } set { _ChangedBy = value; } }
+        private string _ChangedBy;
+
+        /// <summary>addedAtUtc ISO 8601 text, sent unchanged.</summary>
+        [JsonField("addedAtUtc")]
+        public string AddedAtUtc { get { return _AddedAtUtc; } set { _AddedAtUtc = value; } }
+        private string _AddedAtUtc;
+
+        /// <summary>addedBy</summary>
+        [JsonField("addedBy")]
+        public string AddedBy { get { return _AddedBy; } set { _AddedBy = value; } }
+        private string _AddedBy;
+
+        /// <summary>latestPurchase</summary>
+        [JsonField("latestPurchase")]
+        public UserTagPurchaseResponse LatestPurchase { get { return _LatestPurchase; } set { _LatestPurchase = value; } }
+        private UserTagPurchaseResponse _LatestPurchase;
+
+        /// <summary>state</summary>
+        [JsonField("state")]
+        public string State { get { return _State; } set { _State = value; } }
+        private string _State;
+
+    }
+
+    /// <summary>One authorized purchase with a canonical account entry KID.</summary>
+    public sealed class UserTagPurchaseResponse
+    {
+        /// <summary>entryKid</summary>
+        [JsonField("entryKid")]
+        public string EntryKid { get { return _EntryKid; } set { _EntryKid = value; } }
+        private string _EntryKid;
+
+        /// <summary>recordedAtUtc ISO 8601 text, sent unchanged.</summary>
+        [JsonField("recordedAtUtc")]
+        public string RecordedAtUtc { get { return _RecordedAtUtc; } set { _RecordedAtUtc = value; } }
+        private string _RecordedAtUtc;
+
+        /// <summary>amountMinor</summary>
+        [JsonField("amountMinor")]
+        public long? AmountMinor { get { return _AmountMinor; } set { _AmountMinor = value; } }
+        private long? _AmountMinor;
+
+        /// <summary>currency</summary>
+        [JsonField("currency")]
+        public string Currency { get { return _Currency; } set { _Currency = value; } }
+        private string _Currency;
 
     }
 
@@ -8508,6 +8663,15 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Optional query/header parameters for GetBankAccountLatestPurchase. Null values use API defaults.</summary>
+    public sealed class GetBankAccountLatestPurchaseOptions
+    {
+        /// <summary>userKid</summary>
+        public string UserKid { get { return _UserKid; } set { _UserKid = value; } }
+        private string _UserKid;
+
+    }
+
     /// <summary>Optional query/header parameters for GetBankAccount. Null values use API defaults.</summary>
     public sealed class GetBankAccountOptions
     {
@@ -8574,6 +8738,32 @@ namespace Kombine.Flex.Portal.Client.Net20
         /// <summary>deferReversals</summary>
         public bool? DeferReversals { get { return _DeferReversals; } set { _DeferReversals = value; } }
         private bool? _DeferReversals;
+
+        /// <summary>findLatestDayWhenEmpty</summary>
+        public bool? FindLatestDayWhenEmpty { get { return _FindLatestDayWhenEmpty; } set { _FindLatestDayWhenEmpty = value; } }
+        private bool? _FindLatestDayWhenEmpty;
+
+        /// <summary>deferSelectionMetadata</summary>
+        public bool? DeferSelectionMetadata { get { return _DeferSelectionMetadata; } set { _DeferSelectionMetadata = value; } }
+        private bool? _DeferSelectionMetadata;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetBankAccountEntry. Null values use API defaults.</summary>
+    public sealed class GetBankAccountEntryOptions
+    {
+        /// <summary>period</summary>
+        public int? Period { get { return _Period; } set { _Period = value; } }
+        private int? _Period;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetBankAccountEntryTag. Null values use API defaults.</summary>
+    public sealed class GetBankAccountEntryTagOptions
+    {
+        /// <summary>period</summary>
+        public int? Period { get { return _Period; } set { _Period = value; } }
+        private int? _Period;
 
     }
 
@@ -9007,6 +9197,10 @@ namespace Kombine.Flex.Portal.Client.Net20
         /// <summary>locationKids</summary>
         public string[] LocationKids { get { return _LocationKids; } set { _LocationKids = value; } }
         private string[] _LocationKids;
+
+        /// <summary>includeActivationCode</summary>
+        public bool? IncludeActivationCode { get { return _IncludeActivationCode; } set { _IncludeActivationCode = value; } }
+        private bool? _IncludeActivationCode;
 
     }
 
@@ -9718,6 +9912,15 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     /// <summary>Optional query/header parameters for GetMyManagerWallboards. Null values use API defaults.</summary>
     public sealed class GetMyManagerWallboardsOptions
+    {
+        /// <summary>after</summary>
+        public string After { get { return _After; } set { _After = value; } }
+        private string _After;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetMyPortalWallboardView. Null values use API defaults.</summary>
+    public sealed class GetMyPortalWallboardViewOptions
     {
         /// <summary>after</summary>
         public string After { get { return _After; } set { _After = value; } }

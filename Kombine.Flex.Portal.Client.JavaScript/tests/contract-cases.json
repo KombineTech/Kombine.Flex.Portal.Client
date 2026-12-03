@@ -30,6 +30,45 @@
     "example": {}
   },
   {
+    "operation": "GetBankAccountLatestPurchase",
+    "python": "get_bank_account_latest_purchase",
+    "javascript": "getBankAccountLatestPurchase",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/latest-purchase",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "userKid",
+        "where": "query",
+        "py": "user_kid",
+        "js": "userKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/AccountLatestPurchaseResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "GetBankAccount",
     "python": "get_bank_account",
     "javascript": "getBankAccount",
@@ -204,12 +243,128 @@
         "schema": {
           "type": "boolean"
         }
+      },
+      {
+        "name": "findLatestDayWhenEmpty",
+        "where": "query",
+        "py": "find_latest_day_when_empty",
+        "js": "findLatestDayWhenEmpty",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "deferSelectionMetadata",
+        "where": "query",
+        "py": "defer_selection_metadata",
+        "js": "deferSelectionMetadata",
+        "schema": {
+          "type": "boolean"
+        }
       }
     ],
     "body": null,
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/AccountResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetBankAccountEntry",
+    "python": "get_bank_account_entry",
+    "javascript": "getBankAccountEntry",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/entries/{entryKid}",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "entryKid",
+        "where": "path",
+        "py": "entry_kid",
+        "js": "entryKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "period",
+        "where": "query",
+        "py": "period",
+        "js": "period",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/AccountEntryResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetBankAccountEntryTag",
+    "python": "get_bank_account_entry_tag",
+    "javascript": "getBankAccountEntryTag",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/entries/{entryKid}/tag",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "entryKid",
+        "where": "path",
+        "py": "entry_kid",
+        "js": "entryKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "period",
+        "where": "query",
+        "py": "period",
+        "js": "period",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/AccountEntryTagResponse"
     },
     "binary": false,
     "example": {}
@@ -1544,6 +1699,54 @@
     "example": {}
   },
   {
+    "operation": "GetResidentTagLastChange",
+    "python": "get_resident_tag_last_change",
+    "javascript": "getResidentTagLastChange",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "userKid",
+        "where": "path",
+        "py": "user_kid",
+        "js": "userKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "tagKid",
+        "where": "path",
+        "py": "tag_kid",
+        "js": "tagKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/UserTagLastChangeResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "GetBankUserExportCount",
     "python": "get_bank_user_export_count",
     "javascript": "getBankUserExportCount",
@@ -1734,6 +1937,15 @@
           "items": {
             "type": "string"
           }
+        }
+      },
+      {
+        "name": "includeActivationCode",
+        "where": "query",
+        "py": "include_activation_code",
+        "js": "includeActivationCode",
+        "schema": {
+          "type": "boolean"
         }
       }
     ],
@@ -6132,6 +6344,11 @@
           "iconKid": ""
         },
         {
+          "id": 88,
+          "name": "PdfUpload1",
+          "iconKid": ""
+        },
+        {
           "id": 5,
           "name": "Banks2",
           "iconKid": ""
@@ -6705,6 +6922,36 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/PersonalWallboardsResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetMyPortalWallboardView",
+    "python": "get_my_portal_wallboard_view",
+    "javascript": "getMyPortalWallboardView",
+    "method": "GET",
+    "path": "api/v1/session/me/wallboards/portal",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "after",
+        "where": "query",
+        "py": "after",
+        "js": "after",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/PortalWallboardViewResponse"
     },
     "binary": false,
     "example": {}
@@ -10632,6 +10879,77 @@
         "where": "path",
         "py": "height",
         "js": "height",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "type": "string",
+      "format": "binary"
+    },
+    "binary": true,
+    "example": {}
+  },
+  {
+    "operation": "GetCircleGradientPositioned",
+    "python": "get_circle_gradient_positioned",
+    "javascript": "getCircleGradientPositioned",
+    "method": "GET",
+    "path": "api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": false,
+    "parameters": [
+      {
+        "name": "colors",
+        "where": "path",
+        "py": "colors",
+        "js": "colors",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "width",
+        "where": "path",
+        "py": "width",
+        "js": "width",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "height",
+        "where": "path",
+        "py": "height",
+        "js": "height",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "centerX",
+        "where": "path",
+        "py": "center_x",
+        "js": "centerX",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "centerY",
+        "where": "path",
+        "py": "center_y",
+        "js": "centerY",
         "schema": {
           "type": "integer",
           "format": "int32"

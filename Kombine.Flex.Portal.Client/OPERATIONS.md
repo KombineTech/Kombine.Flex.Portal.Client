@@ -34,7 +34,10 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetActiveTerminalCountAsync` | GET | `/api/v1/terminals/active-count` |
 | `GetActiveUnitCountAsync` | GET | `/api/v1/units/active-count` |
 | `GetBankAccountAsync` | GET | `/api/v1/banks/{bankKid}/account` |
+| `GetBankAccountEntryAsync` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}` |
+| `GetBankAccountEntryTagAsync` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}/tag` |
 | `GetBankAccountIconAsync` | GET | `/api/v1/banks/{bankKid}/account/icon` |
+| `GetBankAccountLatestPurchaseAsync` | GET | `/api/v1/banks/{bankKid}/account/latest-purchase` |
 | `GetBankAccountReversalStatusAsync` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevisionAsync` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `GetBankBookingsAsync` | GET | `/api/v1/banks/{bankKid}/bookings` |
@@ -62,6 +65,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetChecklistAsync` | GET | `/api/v1/settlement-checklist` |
 | `GetChecklistPeriodAsync` | GET | `/api/v1/settlement-checklist/{periodKid}` |
 | `GetCircleGradientAsync` | GET | `/api/v1/circles/gradient/{colors}.svg` |
+| `GetCircleGradientPositionedAsync` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}/{centerX}-{centerY}/.svg` |
 | `GetCircleGradientSizedAsync` | GET | `/api/v1/circles/gradient/{colors}/{width}x{height}.svg` |
 | `GetCircleProgressAsync` | GET | `/api/v1/circles/progress/{background}/{colors}/{percent}.svg` |
 | `GetCircleProgressSizedAsync` | GET | `/api/v1/circles/progress/{background}/{colors}/{percent}/{width}x{height}.svg` |
@@ -120,6 +124,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetMyManagerTabsAsync` | GET | `/api/v1/session/me/tabs` |
 | `GetMyManagerWallboardDisplayAsync` | GET | `/api/v1/session/me/wallboards/display/{displayId}` |
 | `GetMyManagerWallboardsAsync` | GET | `/api/v1/session/me/wallboards` |
+| `GetMyPortalWallboardViewAsync` | GET | `/api/v1/session/me/wallboards/portal` |
 | `GetMyWallboardActiveManagersAsync` | GET | `/api/v1/session/me/wallboards/active-managers` |
 | `GetMyWallboardApplicationLoadHistoryAsync` | GET | `/api/v1/session/me/wallboards/application-load-history/{widgetType}` |
 | `GetMyWallboardBankStorageAsync` | GET | `/api/v1/session/me/wallboards/bank-storage` |
@@ -151,6 +156,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetPublicWallboardEditorAsync` | GET | `/api/v1/session/me/wallboards/public` |
 | `GetPublicWidgetPresentationAsync` | GET | `/api/v1/public/widgets` |
 | `GetRecentCameraPhotoMetadataAsync` | GET | `/api/v1/camera/recent/{id}/metadata` |
+| `GetResidentTagLastChangeAsync` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
 | `GetSearchBankAsync` | GET | `/api/v1/search/banks/{bankKid}` |
 | `GetServiceAsync` | GET | `/api/v1/services/{serviceKid}` |
 | `GetServiceCountAsync` | GET | `/api/v1/services/count` |
