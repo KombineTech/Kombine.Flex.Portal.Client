@@ -31,6 +31,7 @@ namespace Kombine.Flex.Portal.Client.Net20
             if (options != null)
             {
                 path = AddQuery(path, "userKid", options.UserKid);
+                path = AddQuery(path, "includeDetails", options.IncludeDetails);
             }
             return (AccountLatestPurchaseResponse)SendJson("GET", path, null, headers, 200, typeof(AccountLatestPurchaseResponse));
         }
@@ -109,6 +110,26 @@ namespace Kombine.Flex.Portal.Client.Net20
                 path = AddQuery(path, "period", options.Period);
             }
             return (AccountEntryTagResponse)SendJson("GET", path, null, headers, 200, typeof(AccountEntryTagResponse));
+        }
+
+        /// <summary>Returns the current resident-side state for tags on up to 20 authorized postings.</summary>
+        public AccountTagStateResponse[] GetBankAccountTagStates(string @bankKid)
+        {
+            return GetBankAccountTagStates(@bankKid, null);
+        }
+
+        /// <summary>Returns the current resident-side state for tags on up to 20 authorized postings.</summary>
+        public AccountTagStateResponse[] GetBankAccountTagStates(string @bankKid, GetBankAccountTagStatesOptions options)
+        {
+            string path = "api/v1/banks/{bankKid}/account/tag-states";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "entryKid", options.EntryKid);
+                path = AddQuery(path, "period", options.Period);
+            }
+            return (AccountTagStateResponse[])SendJson("GET", path, null, headers, 200, typeof(AccountTagStateResponse[]));
         }
 
         /// <summary>Checks current reversal status for at most 50 exact postings visible to the active manager.</summary>
@@ -470,14 +491,35 @@ namespace Kombine.Flex.Portal.Client.Net20
             return (SearchResults)SendJson("GET", path, null, headers, 200, typeof(SearchResults));
         }
 
+        /// <summary>Read the current recorded access and its audit information for a visible resident and location.</summary>
+        public UserLocationAccessLastChangeResponse GetResidentLocationAccessLastChange(string @bankKid, string @userKid, string @locationKid)
+        {
+            string path = "api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            path = path.Replace("{userKid}", PathValue(@userKid));
+            path = path.Replace("{locationKid}", PathValue(@locationKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (UserLocationAccessLastChangeResponse)SendJson("GET", path, null, headers, 200, typeof(UserLocationAccessLastChangeResponse));
+        }
+
         /// <summary>Read the most recent change and the confirmed assignment for a tag on a visible resident.</summary>
         public UserTagLastChangeResponse GetResidentTagLastChange(string @bankKid, string @userKid, string @tagKid)
+        {
+            return GetResidentTagLastChange(@bankKid, @userKid, @tagKid, null);
+        }
+
+        /// <summary>Read the most recent change and the confirmed assignment for a tag on a visible resident.</summary>
+        public UserTagLastChangeResponse GetResidentTagLastChange(string @bankKid, string @userKid, string @tagKid, GetResidentTagLastChangeOptions options)
         {
             string path = "api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change";
             path = path.Replace("{bankKid}", PathValue(@bankKid));
             path = path.Replace("{userKid}", PathValue(@userKid));
             path = path.Replace("{tagKid}", PathValue(@tagKid));
             Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "includePreviousOwners", options.IncludePreviousOwners);
+            }
             return (UserTagLastChangeResponse)SendJson("GET", path, null, headers, 200, typeof(UserTagLastChangeResponse));
         }
 
@@ -1085,6 +1127,7 @@ namespace Kombine.Flex.Portal.Client.Net20
                 path = AddQuery(path, "fields", options.Fields);
                 path = AddQuery(path, "includeCoordinates", options.IncludeCoordinates);
                 path = AddQuery(path, "bankKid", options.BankKid);
+                path = AddQuery(path, "includeBankStatus", options.IncludeBankStatus);
             }
             return (LocationDirectoryResponse)SendJson("GET", path, null, headers, 200, typeof(LocationDirectoryResponse));
         }
@@ -1498,7 +1541,7 @@ namespace Kombine.Flex.Portal.Client.Net20
             return (ManagerOperationPermissionResponse)SendJson("POST", path, body, headers, 200, typeof(ManagerOperationPermissionResponse));
         }
 
-        /// <summary>Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon or Email on an administrator.</summary>
+        /// <summary>Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email or ActivationCodePdfTemplate on an administrator.</summary>
         public ManagerProfileChangeResponse SetManagerProfileField(string @managerKid, string @field, ManagerProfileChangeRequest body)
         {
             string path = "api/v1/managers/{managerKid}/profile/{field}";

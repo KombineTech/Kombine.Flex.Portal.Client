@@ -58,6 +58,15 @@
         "schema": {
           "type": "string"
         }
+      },
+      {
+        "name": "includeDetails",
+        "where": "query",
+        "py": "include_details",
+        "js": "includeDetails",
+        "schema": {
+          "type": "boolean"
+        }
       }
     ],
     "body": null,
@@ -368,6 +377,64 @@
     },
     "binary": false,
     "example": {}
+  },
+  {
+    "operation": "GetBankAccountTagStates",
+    "python": "get_bank_account_tag_states",
+    "javascript": "getBankAccountTagStates",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/tag-states",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "entryKid",
+        "where": "query",
+        "py": "entry_kid",
+        "js": "entryKid",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "period",
+        "where": "query",
+        "py": "period",
+        "js": "period",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/AccountTagStateResponse"
+      }
+    },
+    "binary": false,
+    "example": []
   },
   {
     "operation": "GetBankAccountReversalStatus",
@@ -1699,6 +1766,54 @@
     "example": {}
   },
   {
+    "operation": "GetResidentLocationAccessLastChange",
+    "python": "get_resident_location_access_last_change",
+    "javascript": "getResidentLocationAccessLastChange",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "userKid",
+        "where": "path",
+        "py": "user_kid",
+        "js": "userKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "locationKid",
+        "where": "path",
+        "py": "location_kid",
+        "js": "locationKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/UserLocationAccessLastChangeResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "GetResidentTagLastChange",
     "python": "get_resident_tag_last_change",
     "javascript": "getResidentTagLastChange",
@@ -1735,6 +1850,15 @@
         "js": "tagKid",
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "name": "includePreviousOwners",
+        "where": "query",
+        "py": "include_previous_owners",
+        "js": "includePreviousOwners",
+        "schema": {
+          "type": "boolean"
         }
       }
     ],
@@ -3717,7 +3841,7 @@
           "enabled": true,
           "deleted": false,
           "deletedAt": null,
-          "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
+          "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
         }
       ],
       "nextCursor": null
@@ -3772,7 +3896,7 @@
         "enabled": true,
         "deleted": false,
         "deletedAt": null,
-        "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
+        "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
       },
       "canEditIcon": true,
       "iconRevision": "5CE7200DE215F47D73E8C782F447813306BD7DD66F0C468AD961D92D0C950FDE",
@@ -4132,6 +4256,15 @@
         "js": "bankKid",
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "name": "includeBankStatus",
+        "where": "query",
+        "py": "include_bank_status",
+        "js": "includeBankStatus",
+        "schema": {
+          "type": "boolean"
         }
       }
     ],
@@ -5024,13 +5157,13 @@
           "enabled": true,
           "deleted": false,
           "deletedAt": null,
-          "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
+          "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
           "retentionDays": 30,
           "canEditPermissions": true,
           "canEditTabs": true,
           "isCurrentManager": false,
           "canEditProfile": true,
-          "profileRevision": "61461452DAE1676B1E2EA99320D987DF7FB1AB26219A5A0CD3C748F944013A51",
+          "profileRevision": "B013FF4AA3D195050098417DB9CE583C3E3B24B8B840785BAF9050FF29EF23AE",
           "tabsRevision": "B8FB8869A5281D0DAD8A15E82DB9A7E6F1C6C89611DB79A276E557F7A6BDEA3E",
           "operationPermissions": [
             {
@@ -5736,7 +5869,7 @@
         "user_time",
         "user_view"
       ],
-      "profileRevision": "BE70C7CEB4C321706DA4CAE5322405FFFE96E8AECB40662448DB47B67DED8FFD",
+      "profileRevision": "BC962F3D5E2C3306949307DE12EF6F0CF5FF50169F3A1E8AE5A8B4A8629197B9",
       "canEditProfile": true
     }
   },
@@ -5825,13 +5958,13 @@
       "enabled": true,
       "deleted": false,
       "deletedAt": null,
-      "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
+      "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
       "retentionDays": 30,
       "canEditPermissions": true,
       "canEditTabs": true,
       "isCurrentManager": false,
       "canEditProfile": true,
-      "profileRevision": "61461452DAE1676B1E2EA99320D987DF7FB1AB26219A5A0CD3C748F944013A51",
+      "profileRevision": "B013FF4AA3D195050098417DB9CE583C3E3B24B8B840785BAF9050FF29EF23AE",
       "tabsRevision": "B8FB8869A5281D0DAD8A15E82DB9A7E6F1C6C89611DB79A276E557F7A6BDEA3E",
       "operationPermissions": [
         {
@@ -6346,6 +6479,16 @@
         {
           "id": 88,
           "name": "PdfUpload1",
+          "iconKid": ""
+        },
+        {
+          "id": 89,
+          "name": "AppSimulator1",
+          "iconKid": ""
+        },
+        {
+          "id": 90,
+          "name": "PageColors1",
           "iconKid": ""
         },
         {
@@ -12382,8 +12525,8 @@
         }
       ],
       "lookbackHours": 1,
-      "sinceUtc": "2026-09-23T09:00:00+00:00",
-      "measuredAtUtc": "2026-09-23T10:00:00+00:00"
+      "sinceUtc": "2026-09-23T11:00:00+02:00",
+      "measuredAtUtc": "2026-09-23T12:00:00+02:00"
     }
   },
   {
@@ -12408,8 +12551,8 @@
       "tenantKid": "3E7QAo",
       "count": 12450,
       "lookbackDays": 100,
-      "sinceUtc": "2026-06-15T10:00:00+00:00",
-      "measuredAtUtc": "2026-09-23T10:00:00+00:00"
+      "sinceUtc": "2026-06-15T12:00:00+02:00",
+      "measuredAtUtc": "2026-09-23T12:00:00+02:00"
     }
   },
   {

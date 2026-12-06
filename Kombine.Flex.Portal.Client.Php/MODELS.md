@@ -32,10 +32,16 @@ array{'userKid'?: string|null, 'tagKid'?: string|null, 'number'?: string|null}
 array{'currency'?: string|null, 'iconKid'?: string|null}
 ```
 
+### AccountLatestPurchaseDetails
+
+```php
+array{'recordedAtUtc'?: string, 'locationName'?: string|null, 'locationIconKid'?: string|null, 'unitName'?: string|null, 'unitIconKid'?: string|null, 'entryKid'?: string|null, 'period'?: int|null}
+```
+
 ### AccountLatestPurchaseResponse
 
 ```php
-array{'date'?: string|null, 'timeZone'?: string|null}
+array{'date'?: string|null, 'timeZone'?: string|null, 'purchase'?: AccountLatestPurchaseDetails}
 ```
 
 ### AccountResponse
@@ -54,6 +60,12 @@ array{'kid'?: string|null, 'reversed'?: bool, 'canReverse'?: bool}
 
 ```php
 array{'revision'?: string|null}
+```
+
+### AccountTagStateResponse
+
+```php
+array{'kid'?: string|null, 'period'?: int, 'state'?: string|null}
 ```
 
 ### AccountTotal
@@ -186,6 +198,12 @@ array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
 
 ```php
 array{'kid'?: string|null, 'name'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'iconKid'?: string|null}
+```
+
+### BankLocationUnitStatus
+
+```php
+array{'state'?: string|null, 'iconKid'?: string|null}
 ```
 
 ### BankNavigationResponse
@@ -551,13 +569,19 @@ array{'count'?: int}
 ### LocationDirectoryItem
 
 ```php
-array{'kid'?: string|null, 'bankKid'?: string|null, 'bankName'?: string|null, 'name'?: string|null, 'vismaCustNo'?: string|null, 'bankActivationCode'?: string|null, 'locationActivationCode'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'address'?: string|null, 'zip'?: string|null, 'longitude'?: int|float|null, 'latitude'?: int|float|null, 'teltonikaSms'?: string|null, 'alternativeBankName'?: string|null, 'mask'?: string|null, 'timeZone'?: string|null, 'online'?: bool|null, 'lastContactAt'?: string|null, 'vismaCrAcNo'?: string|null, 'vismaInvoiceVersion'?: string|null, 'vismaOrdre'?: string|null, 'vismaPNTurnover'?: string|null, 'vismaPNSettlement'?: string|null, 'vismaSettlement'?: string|null, 'vismaVAT'?: string|null, 'vismaServiceKey'?: string|null, 'vismaStart'?: string|null, 'vismaNote'?: string|null, 'hiddenNote'?: string|null, 'vismaGuaranteeMonth'?: string|null, 'vismaGuaranteeUnder'?: string|null, 'vismaGuarantee'?: string|null, 'vismaGuaranteeCustomer'?: string|null, 'vismaGuaranteeOver'?: string|null, 'gift'?: string|null, 'giftBegin'?: string|null, 'giftEnd'?: string|null, 'giftSplit'?: string|null, 'giftPN'?: string|null, 'soapEnd'?: string|null, 'iconKid'?: string|null, 'bankIconKid'?: string|null}
+array{'kid'?: string|null, 'bankKid'?: string|null, 'bankName'?: string|null, 'name'?: string|null, 'vismaCustNo'?: string|null, 'bankActivationCode'?: string|null, 'locationActivationCode'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'address'?: string|null, 'zip'?: string|null, 'longitude'?: int|float|null, 'latitude'?: int|float|null, 'teltonikaSms'?: string|null, 'alternativeBankName'?: string|null, 'mask'?: string|null, 'timeZone'?: string|null, 'online'?: bool|null, 'lastContactAt'?: string|null, 'vismaCrAcNo'?: string|null, 'vismaInvoiceVersion'?: string|null, 'vismaOrdre'?: string|null, 'vismaPNTurnover'?: string|null, 'vismaPNSettlement'?: string|null, 'vismaSettlement'?: string|null, 'vismaVAT'?: string|null, 'vismaServiceKey'?: string|null, 'vismaStart'?: string|null, 'vismaNote'?: string|null, 'hiddenNote'?: string|null, 'vismaGuaranteeMonth'?: string|null, 'vismaGuaranteeUnder'?: string|null, 'vismaGuarantee'?: string|null, 'vismaGuaranteeCustomer'?: string|null, 'vismaGuaranteeOver'?: string|null, 'gift'?: string|null, 'giftBegin'?: string|null, 'giftEnd'?: string|null, 'giftSplit'?: string|null, 'giftPN'?: string|null, 'soapEnd'?: string|null, 'iconKid'?: string|null, 'bankIconKid'?: string|null, 'unitIcons'?: list<LocationDirectoryUnitIcon>|null, 'bankStatus'?: BankLocationUnitStatus}
 ```
 
 ### LocationDirectoryResponse
 
 ```php
 array{'items'?: list<LocationDirectoryItem>|null, 'nextCursor'?: string|null, 'hasAllBanksAccess'?: bool, 'fields'?: list<string>|null}
+```
+
+### LocationDirectoryUnitIcon
+
+```php
+array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null, 'bankStatus'?: BankLocationUnitStatus}
 ```
 
 ### LocationIconResponse
@@ -629,7 +653,7 @@ array{'kid'?: string|null}
 ### ManagerDirectoryItem
 
 ```php
-array{'kid'?: string|null, 'name'?: string|null, 'email'?: string|null, 'resourceGrants'?: list<ManagerResourceGrantResponse>|null, 'tabs'?: list<ManagerTabResponse>|null, 'iconKid'?: string|null, 'gravatarUrl'?: string|null, 'organisation'?: string|null, 'enabled'?: bool|null, 'deleted'?: bool, 'deletedAt'?: string|null, 'lastActiveAt'?: string|null, 'operationPermissions'?: list<ManagerOperationPermissionResponse>|null, 'retentionDays'?: int, 'isCurrentManager'?: bool, 'canEditPermissions'?: bool, 'canEditTabs'?: bool, 'canEditProfile'?: bool, 'profileRevision'?: string|null, 'tabsRevision'?: string|null, 'kidsRevision'?: string|null, 'canEditKids'?: bool, 'availableTabs'?: list<ManagerTabResponse>|null, 'availableIcons'?: list<string>|null}
+array{'kid'?: string|null, 'name'?: string|null, 'email'?: string|null, 'resourceGrants'?: list<ManagerResourceGrantResponse>|null, 'tabs'?: list<ManagerTabResponse>|null, 'iconKid'?: string|null, 'gravatarUrl'?: string|null, 'organisation'?: string|null, 'enabled'?: bool|null, 'deleted'?: bool, 'deletedAt'?: string|null, 'lastActiveAt'?: string|null, 'operationPermissions'?: list<ManagerOperationPermissionResponse>|null, 'retentionDays'?: int, 'activationCodePdfTemplate'?: string|null, 'isCurrentManager'?: bool, 'canEditPermissions'?: bool, 'canEditTabs'?: bool, 'canEditProfile'?: bool, 'profileRevision'?: string|null, 'tabsRevision'?: string|null, 'kidsRevision'?: string|null, 'canEditKids'?: bool, 'availableTabs'?: list<ManagerTabResponse>|null, 'availableIcons'?: list<string>|null}
 ```
 
 ### ManagerDirectoryResponse
@@ -725,7 +749,7 @@ array{'value': mixed, 'expectedRevision': string|null}
 ### ManagerProfileChangeResponse
 
 ```php
-array{'field': string|null, 'name': string|null, 'organisation': string|null, 'email': string|null, 'iconKid': string|null, 'gravatarUrl'?: string|null, 'availableIcons'?: list<string>|null, 'enabled'?: bool|null, 'deleted'?: bool, 'deletedMs2000'?: int, 'deletedAt'?: string|null, 'retentionDays'?: int, 'profileRevision': string|null, 'canEditProfile'?: bool}
+array{'field': string|null, 'name': string|null, 'organisation': string|null, 'email': string|null, 'iconKid': string|null, 'gravatarUrl'?: string|null, 'availableIcons'?: list<string>|null, 'enabled'?: bool|null, 'deleted'?: bool, 'deletedMs2000'?: int, 'deletedAt'?: string|null, 'retentionDays'?: int, 'activationCodePdfTemplate'?: string|null, 'profileRevision': string|null, 'canEditProfile'?: bool}
 ```
 
 ### ManagerProfileResponse
@@ -1418,6 +1442,12 @@ array{'items'?: list<UserDirectoryItem>|null, 'nextCursor'?: string|null, 'scanL
 array{'kid'?: string|null, 'url'?: string|null, 'expiresAtUtc'?: string}
 ```
 
+### UserLocationAccessLastChangeResponse
+
+```php
+array{'state'?: string|null, 'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'changedByIconKid'?: string|null}
+```
+
 ### UserLocationResponse
 
 ```php
@@ -1457,13 +1487,19 @@ array{'kid'?: string|null, 'state'?: string|null}
 ### UserTagLastChangeResponse
 
 ```php
-array{'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'addedAtUtc'?: string|null, 'addedBy'?: string|null, 'latestPurchase'?: UserTagPurchaseResponse, 'state'?: string|null}
+array{'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'addedAtUtc'?: string|null, 'addedBy'?: string|null, 'latestPurchase'?: UserTagPurchaseResponse, 'state'?: string|null, 'changedByIconKid'?: string|null, 'previousOwners'?: list<UserTagPreviousOwnerResponse>|null}
+```
+
+### UserTagPreviousOwnerResponse
+
+```php
+array{'number'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
 ```
 
 ### UserTagPurchaseResponse
 
 ```php
-array{'entryKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null}
+array{'entryKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'period'?: int|null, 'locationName'?: string|null, 'locationIconKid'?: string|null, 'unitName'?: string|null, 'unitIconKid'?: string|null}
 ```
 
 ### UserTagResponse

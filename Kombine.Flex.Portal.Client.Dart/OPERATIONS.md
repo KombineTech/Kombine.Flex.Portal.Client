@@ -1,6 +1,6 @@
 # Portal Dart operations
 
-243 operations. OpenAPI SHA-256: `29850314d08f04b5305090b478cf12d9342fee8377cc21f6c7759dd40684721a`.
+245 operations. OpenAPI SHA-256: `c0503d24d56977130d0cd80ad621d1f248ab285857efbf60cc892971961241d6`.
 
 | Stable operation ID | Dart method | HTTP | Path |
 | --- | --- | --- | --- |
@@ -9,6 +9,7 @@
 | `GetBankAccount` | `getBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
 | `GetBankAccountEntry` | `getBankAccountEntry` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}` |
 | `GetBankAccountEntryTag` | `getBankAccountEntryTag` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}/tag` |
+| `GetBankAccountTagStates` | `getBankAccountTagStates` | GET | `/api/v1/banks/{bankKid}/account/tag-states` |
 | `GetBankAccountReversalStatus` | `getBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | `getBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `ReverseBankAccountEntry` | `reverseBankAccountEntry` | POST | `/api/v1/banks/{bankKid}/account/{transactionKid}/reversal` |
@@ -30,6 +31,7 @@
 | `SearchBanks` | `searchBanks` | GET | `/api/v1/search/banks` |
 | `SearchBankActivation` | `searchBankActivation` | GET | `/api/v1/search/bank-activation` |
 | `GetSearchBank` | `getSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
+| `GetResidentLocationAccessLastChange` | `getResidentLocationAccessLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` |
 | `GetResidentTagLastChange` | `getResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
 | `GetBankUserExportCount` | `getBankUserExportCount` | GET | `/api/v1/banks/{bankKid}/users/export-count` |
 | `GetBankUsers` | `getBankUsers` | GET | `/api/v1/banks/{bankKid}/users` |

@@ -91,12 +91,32 @@ export interface AccountIconResponse {
   "iconKid"?: string | null;
 }
 
+/** Presentation details for the resident's latest authorized purchase. */
+export interface AccountLatestPurchaseDetails {
+  /** recordedAtUtc */
+  "recordedAtUtc"?: string;
+  /** locationName */
+  "locationName"?: string | null;
+  /** locationIconKid */
+  "locationIconKid"?: string | null;
+  /** unitName */
+  "unitName"?: string | null;
+  /** unitIconKid */
+  "unitIconKid"?: string | null;
+  /** The KID of the posting in the bank account list. */
+  "entryKid"?: string | null;
+  /** The posting's period, where zero denotes the open period. */
+  "period"?: number | null;
+}
+
 /** The selected civil date and its IANA time zone. */
 export interface AccountLatestPurchaseResponse {
   /** date */
   "date"?: string | null;
   /** timeZone */
   "timeZone"?: string | null;
+  /** purchase */
+  "purchase"?: AccountLatestPurchaseDetails;
 }
 
 /** Filtered postings, full-selection totals and server-resolved query defaults. No computed resident balance is implied. */
@@ -153,6 +173,16 @@ export interface AccountReversalStatusResponse {
 export interface AccountRevisionResponse {
   /** revision */
   "revision"?: string | null;
+}
+
+/** Current state of the resident tag on a posting identified by its KID and period. */
+export interface AccountTagStateResponse {
+  /** kid */
+  "kid"?: string | null;
+  /** period */
+  "period"?: number;
+  /** state */
+  "state"?: string | null;
 }
 
 /** AccountTotal */
@@ -404,6 +434,14 @@ export interface BankLocationStatusResponse {
   /** UTC deletion timestamp, or null for zero or an unrepresentable value. */
   "deletedAt"?: string | null;
   /** API-computed icon identity; use unchanged in the icon image URL. */
+  "iconKid"?: string | null;
+}
+
+/** Online, synchronized after settlement, or offline. A location with no visible units uses the green variant. */
+export interface BankLocationUnitStatus {
+  /** state */
+  "state"?: string | null;
+  /** iconKid */
   "iconKid"?: string | null;
 }
 
@@ -1271,6 +1309,10 @@ export interface LocationDirectoryItem {
   "iconKid"?: string | null;
   /** API-computed icon identity; use unchanged in the icon image URL. */
   "bankIconKid"?: string | null;
+  /** Visible units, included only when requested and the manager has Unit Read. */
+  "unitIcons"?: (LocationDirectoryUnitIcon)[] | null;
+  /** bankStatus */
+  "bankStatus"?: BankLocationUnitStatus;
 }
 
 /** One authorized location page. Continue with NextCursor until null. */
@@ -1283,6 +1325,18 @@ export interface LocationDirectoryResponse {
   "hasAllBanksAccess"?: boolean;
   /** fields */
   "fields"?: (string)[] | null;
+}
+
+/** Canonical unit identity and its display metadata. */
+export interface LocationDirectoryUnitIcon {
+  /** kid */
+  "kid"?: string | null;
+  /** name */
+  "name"?: string | null;
+  /** API-computed icon identity; use unchanged in the icon image URL. */
+  "iconKid"?: string | null;
+  /** bankStatus */
+  "bankStatus"?: BankLocationUnitStatus;
 }
 
 /** Null offline means empty or incomplete status, never a confirmed online location. */
@@ -1457,15 +1511,17 @@ export interface ManagerDirectoryItem {
   "operationPermissions"?: (ManagerOperationPermissionResponse)[] | null;
   /** The listed manager's RetentionDays: days of visibility after deletion for otherwise authorized records. Missing values default to 10; invalid or negative values become zero. Explicit zero is preserved. Does not alter the caller's retention or schedule deletion. */
   "retentionDays"?: number;
+  /** GetManager with PDF catalog access only: selected activation-letter template ID, or empty when unset. */
+  "activationCodePdfTemplate"?: string | null;
   /** Whether this record belongs to the caller. Own permission edits require the sole active tenant-wide manager exception. */
   "isCurrentManager"?: boolean;
   /** Caller has Managers Write and this is another administrator or the caller is the sole active tenant-wide manager. Display hint only: every write reauthorizes from current Log7. */
   "canEditPermissions"?: boolean;
   /** Whether the caller may edit this manager's Tabs, under the same policy as permission editing. A display hint only. */
   "canEditTabs"?: boolean;
-  /** Whether the caller may change Name, Organisation, Enabled, Deleted, RetentionDays, Icon and Email. Same fresh authorization and own-card exception as permission editing. */
+  /** Whether the caller may edit profile fields. Template selection additionally requires access to the PDF catalog. */
   "canEditProfile"?: boolean;
-  /** Opaque revision of all seven profile settings; send unchanged to SetManagerProfileField. */
+  /** Opaque revision of all profile settings; send unchanged to SetManagerProfileField. */
   "profileRevision"?: string | null;
   /** Opaque concurrency revision of the complete stored Tabs value; copy unchanged to SetManagerTab. */
   "tabsRevision"?: string | null;
@@ -1633,7 +1689,7 @@ export interface ManagerPermissionRoleResponse {
 
 /** One desired profile value plus the profile revision last shown to the caller. */
 export interface ManagerProfileChangeRequest {
-  /** Name/Organisation: string, maximum 200 characters, no controls. Enabled/Deleted: boolean. RetentionDays: integer 0 through 2147483647. Icon: exact eIcon name with eIconSubject.Person metadata. Email: one nonempty address, maximum 254 characters, no whitespace or controls. */
+  /** Name/Organisation: string, maximum 200 characters, no controls. Enabled/Deleted: boolean. RetentionDays: integer 0 through 2147483647. Icon: exact eIcon name with eIconSubject.Person metadata. Email: one nonempty address, maximum 254 characters, no whitespace or controls. ActivationCodePdfTemplate: a published activation-letter template ID, or empty to clear. */
   "value": unknown;
   /** Required opaque profileRevision returned by GetManager or the previous successful edit. */
   "expectedRevision": string | null;
@@ -1665,6 +1721,8 @@ export interface ManagerProfileChangeResponse {
   "deletedAt"?: string | null;
   /** Saved visibility window for deleted records. */
   "retentionDays"?: number;
+  /** Confirmed activation-letter template ID when that field was edited, or empty when cleared. */
+  "activationCodePdfTemplate"?: string | null;
   /** Revision for the next profile edit. */
   "profileRevision": string | null;
   /** False after disabling/deleting yourself, or when deletion hides the target under caller retention. */
@@ -3221,6 +3279,18 @@ export interface UserEvaskeriSession {
   "expiresAtUtc"?: string;
 }
 
+/** The resident's recorded location access and available audit details. */
+export interface UserLocationAccessLastChangeResponse {
+  /** The current Access or NoAccess state. */
+  "state"?: string | null;
+  /** The last recorded change in UTC, if available. */
+  "changedAtUtc"?: string | null;
+  /** The recorded manager's display name, if available. */
+  "changedBy"?: string | null;
+  /** The manager's icon, if available. */
+  "changedByIconKid"?: string | null;
+}
+
 /** A location KID, Access/NoAccess state and eIcon name (default house), cached up to 60 seconds. Location-scoped managers see only their locations. */
 export interface UserLocationResponse {
   /** kid */
@@ -3323,6 +3393,20 @@ export interface UserTagLastChangeResponse {
   "latestPurchase"?: UserTagPurchaseResponse;
   /** state */
   "state"?: string | null;
+  /** The latest manager's public icon identity when a display name and configured icon are available. */
+  "changedByIconKid"?: string | null;
+  /** Visible previous residents with this tag recorded in History, when requested. */
+  "previousOwners"?: (UserTagPreviousOwnerResponse)[] | null;
+}
+
+/** Display details for a visible former owner of the tag. */
+export interface UserTagPreviousOwnerResponse {
+  /** Resident number. */
+  "number"?: string | null;
+  /** Resident name. */
+  "name"?: string | null;
+  /** Resident icon. */
+  "iconKid"?: string | null;
 }
 
 /** One authorized purchase with a canonical account entry KID. */
@@ -3335,6 +3419,16 @@ export interface UserTagPurchaseResponse {
   "amountMinor"?: bigint;
   /** currency */
   "currency"?: string | null;
+  /** The accounting period that identifies the posting together with its entry KID. */
+  "period"?: number | null;
+  /** The location's display name, or its number if the label is unavailable. */
+  "locationName"?: string | null;
+  /** The icon identity for the authorized posting's location. */
+  "locationIconKid"?: string | null;
+  /** The unit's display name, or its number if the label is unavailable. */
+  "unitName"?: string | null;
+  /** The icon identity for the authorized posting's unit. */
+  "unitIconKid"?: string | null;
 }
 
 /** A tag KID and eTagState name. */
@@ -4057,6 +4151,7 @@ export interface RunningMachinesResponse {
 
 export interface GetBankAccountLatestPurchaseOptions {
   userKid?: string;
+  includeDetails?: boolean;
 }
 
 export interface GetBankAccountOptions {
@@ -4086,6 +4181,11 @@ export interface GetBankAccountEntryOptions {
 
 export interface GetBankAccountEntryTagOptions {
   period?: number;
+}
+
+export interface GetBankAccountTagStatesOptions {
+  entryKid?: (string)[];
+  period?: (number)[];
 }
 
 export interface GetBankAccountReversalStatusOptions {
@@ -4196,6 +4296,10 @@ export interface SearchBanksOptions {
 
 export interface SearchBankActivationOptions {
   q?: string;
+}
+
+export interface GetResidentTagLastChangeOptions {
+  includePreviousOwners?: boolean;
 }
 
 export interface GetBankUserExportCountOptions {
@@ -4365,6 +4469,7 @@ export interface GetLocationsOptions {
   fields?: string;
   includeCoordinates?: boolean;
   bankKid?: string;
+  includeBankStatus?: boolean;
 }
 
 export interface GetLocationCountOptions {

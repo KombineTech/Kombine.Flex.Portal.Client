@@ -7,6 +7,7 @@
 | `GetBankAccount` | `get_bank_account` | `getBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
 | `GetBankAccountEntry` | `get_bank_account_entry` | `getBankAccountEntry` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}` |
 | `GetBankAccountEntryTag` | `get_bank_account_entry_tag` | `getBankAccountEntryTag` | GET | `/api/v1/banks/{bankKid}/account/entries/{entryKid}/tag` |
+| `GetBankAccountTagStates` | `get_bank_account_tag_states` | `getBankAccountTagStates` | GET | `/api/v1/banks/{bankKid}/account/tag-states` |
 | `GetBankAccountReversalStatus` | `get_bank_account_reversal_status` | `getBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | `get_bank_account_revision` | `getBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
 | `ReverseBankAccountEntry` | `reverse_bank_account_entry` | `reverseBankAccountEntry` | POST | `/api/v1/banks/{bankKid}/account/{transactionKid}/reversal` |
@@ -28,6 +29,7 @@
 | `SearchBanks` | `search_banks` | `searchBanks` | GET | `/api/v1/search/banks` |
 | `SearchBankActivation` | `search_bank_activation` | `searchBankActivation` | GET | `/api/v1/search/bank-activation` |
 | `GetSearchBank` | `get_search_bank` | `getSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
+| `GetResidentLocationAccessLastChange` | `get_resident_location_access_last_change` | `getResidentLocationAccessLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` |
 | `GetResidentTagLastChange` | `get_resident_tag_last_change` | `getResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
 | `GetBankUserExportCount` | `get_bank_user_export_count` | `getBankUserExportCount` | GET | `/api/v1/banks/{bankKid}/users/export-count` |
 | `GetBankUsers` | `get_bank_users` | `getBankUsers` | GET | `/api/v1/banks/{bankKid}/users` |

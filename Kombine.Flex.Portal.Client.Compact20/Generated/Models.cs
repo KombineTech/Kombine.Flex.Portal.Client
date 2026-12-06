@@ -209,6 +209,46 @@ namespace Kombine.Flex.Portal.Client.Compact20
 
     }
 
+    /// <summary>Presentation details for the resident's latest authorized purchase.</summary>
+    public sealed class AccountLatestPurchaseDetails
+    {
+        /// <summary>recordedAtUtc ISO 8601 text, sent unchanged.</summary>
+        [JsonField("recordedAtUtc")]
+        public string RecordedAtUtc { get { return _RecordedAtUtc; } set { _RecordedAtUtc = value; } }
+        private string _RecordedAtUtc;
+
+        /// <summary>locationName</summary>
+        [JsonField("locationName")]
+        public string LocationName { get { return _LocationName; } set { _LocationName = value; } }
+        private string _LocationName;
+
+        /// <summary>locationIconKid</summary>
+        [JsonField("locationIconKid")]
+        public string LocationIconKid { get { return _LocationIconKid; } set { _LocationIconKid = value; } }
+        private string _LocationIconKid;
+
+        /// <summary>unitName</summary>
+        [JsonField("unitName")]
+        public string UnitName { get { return _UnitName; } set { _UnitName = value; } }
+        private string _UnitName;
+
+        /// <summary>unitIconKid</summary>
+        [JsonField("unitIconKid")]
+        public string UnitIconKid { get { return _UnitIconKid; } set { _UnitIconKid = value; } }
+        private string _UnitIconKid;
+
+        /// <summary>The KID of the posting in the bank account list.</summary>
+        [JsonField("entryKid")]
+        public string EntryKid { get { return _EntryKid; } set { _EntryKid = value; } }
+        private string _EntryKid;
+
+        /// <summary>The posting's period, where zero denotes the open period.</summary>
+        [JsonField("period")]
+        public int? Period { get { return _Period; } set { _Period = value; } }
+        private int? _Period;
+
+    }
+
     /// <summary>The selected civil date and its IANA time zone.</summary>
     public sealed class AccountLatestPurchaseResponse
     {
@@ -221,6 +261,11 @@ namespace Kombine.Flex.Portal.Client.Compact20
         [JsonField("timeZone")]
         public string TimeZone { get { return _TimeZone; } set { _TimeZone = value; } }
         private string _TimeZone;
+
+        /// <summary>purchase</summary>
+        [JsonField("purchase")]
+        public AccountLatestPurchaseDetails Purchase { get { return _Purchase; } set { _Purchase = value; } }
+        private AccountLatestPurchaseDetails _Purchase;
 
     }
 
@@ -346,6 +391,26 @@ namespace Kombine.Flex.Portal.Client.Compact20
         [JsonField("revision")]
         public string Revision { get { return _Revision; } set { _Revision = value; } }
         private string _Revision;
+
+    }
+
+    /// <summary>Current state of the resident tag on a posting identified by its KID and period.</summary>
+    public sealed class AccountTagStateResponse
+    {
+        /// <summary>kid</summary>
+        [JsonField("kid")]
+        public string Kid { get { return _Kid; } set { _Kid = value; } }
+        private string _Kid;
+
+        /// <summary>period</summary>
+        [JsonField("period")]
+        public int? Period { get { return _Period; } set { _Period = value; } }
+        private int? _Period;
+
+        /// <summary>state</summary>
+        [JsonField("state")]
+        public string State { get { return _State; } set { _State = value; } }
+        private string _State;
 
     }
 
@@ -863,6 +928,21 @@ namespace Kombine.Flex.Portal.Client.Compact20
         private string _DeletedAt;
 
         /// <summary>API-computed icon identity; use unchanged in the icon image URL.</summary>
+        [JsonField("iconKid")]
+        public string IconKid { get { return _IconKid; } set { _IconKid = value; } }
+        private string _IconKid;
+
+    }
+
+    /// <summary>Online, synchronized after settlement, or offline. A location with no visible units uses the green variant.</summary>
+    public sealed class BankLocationUnitStatus
+    {
+        /// <summary>state</summary>
+        [JsonField("state")]
+        public string State { get { return _State; } set { _State = value; } }
+        private string _State;
+
+        /// <summary>iconKid</summary>
         [JsonField("iconKid")]
         public string IconKid { get { return _IconKid; } set { _IconKid = value; } }
         private string _IconKid;
@@ -2727,6 +2807,16 @@ namespace Kombine.Flex.Portal.Client.Compact20
         public string BankIconKid { get { return _BankIconKid; } set { _BankIconKid = value; } }
         private string _BankIconKid;
 
+        /// <summary>Visible units, included only when requested and the manager has Unit Read.</summary>
+        [JsonField("unitIcons")]
+        public LocationDirectoryUnitIcon[] UnitIcons { get { return _UnitIcons; } set { _UnitIcons = value; } }
+        private LocationDirectoryUnitIcon[] _UnitIcons;
+
+        /// <summary>bankStatus</summary>
+        [JsonField("bankStatus")]
+        public BankLocationUnitStatus BankStatus { get { return _BankStatus; } set { _BankStatus = value; } }
+        private BankLocationUnitStatus _BankStatus;
+
     }
 
     /// <summary>One authorized location page. Continue with NextCursor until null.</summary>
@@ -2751,6 +2841,31 @@ namespace Kombine.Flex.Portal.Client.Compact20
         [JsonField("fields")]
         public string[] Fields { get { return _Fields; } set { _Fields = value; } }
         private string[] _Fields;
+
+    }
+
+    /// <summary>Canonical unit identity and its display metadata.</summary>
+    public sealed class LocationDirectoryUnitIcon
+    {
+        /// <summary>kid</summary>
+        [JsonField("kid")]
+        public string Kid { get { return _Kid; } set { _Kid = value; } }
+        private string _Kid;
+
+        /// <summary>name</summary>
+        [JsonField("name")]
+        public string Name { get { return _Name; } set { _Name = value; } }
+        private string _Name;
+
+        /// <summary>API-computed icon identity; use unchanged in the icon image URL.</summary>
+        [JsonField("iconKid")]
+        public string IconKid { get { return _IconKid; } set { _IconKid = value; } }
+        private string _IconKid;
+
+        /// <summary>bankStatus</summary>
+        [JsonField("bankStatus")]
+        public BankLocationUnitStatus BankStatus { get { return _BankStatus; } set { _BankStatus = value; } }
+        private BankLocationUnitStatus _BankStatus;
 
     }
 
@@ -3127,6 +3242,11 @@ namespace Kombine.Flex.Portal.Client.Compact20
         public int? RetentionDays { get { return _RetentionDays; } set { _RetentionDays = value; } }
         private int? _RetentionDays;
 
+        /// <summary>GetManager with PDF catalog access only: selected activation-letter template ID, or empty when unset.</summary>
+        [JsonField("activationCodePdfTemplate")]
+        public string ActivationCodePdfTemplate { get { return _ActivationCodePdfTemplate; } set { _ActivationCodePdfTemplate = value; } }
+        private string _ActivationCodePdfTemplate;
+
         /// <summary>Whether this record belongs to the caller. Own permission edits require the sole active tenant-wide manager exception.</summary>
         [JsonField("isCurrentManager")]
         public bool? IsCurrentManager { get { return _IsCurrentManager; } set { _IsCurrentManager = value; } }
@@ -3142,12 +3262,12 @@ namespace Kombine.Flex.Portal.Client.Compact20
         public bool? CanEditTabs { get { return _CanEditTabs; } set { _CanEditTabs = value; } }
         private bool? _CanEditTabs;
 
-        /// <summary>Whether the caller may change Name, Organisation, Enabled, Deleted, RetentionDays, Icon and Email. Same fresh authorization and own-card exception as permission editing.</summary>
+        /// <summary>Whether the caller may edit profile fields. Template selection additionally requires access to the PDF catalog.</summary>
         [JsonField("canEditProfile")]
         public bool? CanEditProfile { get { return _CanEditProfile; } set { _CanEditProfile = value; } }
         private bool? _CanEditProfile;
 
-        /// <summary>Opaque revision of all seven profile settings; send unchanged to SetManagerProfileField.</summary>
+        /// <summary>Opaque revision of all profile settings; send unchanged to SetManagerProfileField.</summary>
         [JsonField("profileRevision")]
         public string ProfileRevision { get { return _ProfileRevision; } set { _ProfileRevision = value; } }
         private string _ProfileRevision;
@@ -3492,7 +3612,7 @@ namespace Kombine.Flex.Portal.Client.Compact20
     /// <summary>One desired profile value plus the profile revision last shown to the caller.</summary>
     public sealed class ManagerProfileChangeRequest
     {
-        /// <summary>Name/Organisation: string, maximum 200 characters, no controls. Enabled/Deleted: boolean. RetentionDays: integer 0 through 2147483647. Icon: exact eIcon name with eIconSubject.Person metadata. Email: one nonempty address, maximum 254 characters, no whitespace or controls.</summary>
+        /// <summary>Name/Organisation: string, maximum 200 characters, no controls. Enabled/Deleted: boolean. RetentionDays: integer 0 through 2147483647. Icon: exact eIcon name with eIconSubject.Person metadata. Email: one nonempty address, maximum 254 characters, no whitespace or controls. ActivationCodePdfTemplate: a published activation-letter template ID, or empty to clear.</summary>
         [JsonField("value")]
         public object Value { get { return _Value; } set { _Value = value; } }
         private object _Value;
@@ -3566,6 +3686,11 @@ namespace Kombine.Flex.Portal.Client.Compact20
         [JsonField("retentionDays")]
         public int? RetentionDays { get { return _RetentionDays; } set { _RetentionDays = value; } }
         private int? _RetentionDays;
+
+        /// <summary>Confirmed activation-letter template ID when that field was edited, or empty when cleared.</summary>
+        [JsonField("activationCodePdfTemplate")]
+        public string ActivationCodePdfTemplate { get { return _ActivationCodePdfTemplate; } set { _ActivationCodePdfTemplate = value; } }
+        private string _ActivationCodePdfTemplate;
 
         /// <summary>Revision for the next profile edit.</summary>
         [JsonField("profileRevision")]
@@ -6883,6 +7008,31 @@ namespace Kombine.Flex.Portal.Client.Compact20
 
     }
 
+    /// <summary>The resident's recorded location access and available audit details.</summary>
+    public sealed class UserLocationAccessLastChangeResponse
+    {
+        /// <summary>The current Access or NoAccess state.</summary>
+        [JsonField("state")]
+        public string State { get { return _State; } set { _State = value; } }
+        private string _State;
+
+        /// <summary>The last recorded change in UTC, if available. ISO 8601 text, sent unchanged.</summary>
+        [JsonField("changedAtUtc")]
+        public string ChangedAtUtc { get { return _ChangedAtUtc; } set { _ChangedAtUtc = value; } }
+        private string _ChangedAtUtc;
+
+        /// <summary>The recorded manager's display name, if available.</summary>
+        [JsonField("changedBy")]
+        public string ChangedBy { get { return _ChangedBy; } set { _ChangedBy = value; } }
+        private string _ChangedBy;
+
+        /// <summary>The manager's icon, if available.</summary>
+        [JsonField("changedByIconKid")]
+        public string ChangedByIconKid { get { return _ChangedByIconKid; } set { _ChangedByIconKid = value; } }
+        private string _ChangedByIconKid;
+
+    }
+
     /// <summary>A location KID, Access/NoAccess state and eIcon name (default house), cached up to 60 seconds. Location-scoped managers see only their locations.</summary>
     public sealed class UserLocationResponse
     {
@@ -7106,6 +7256,36 @@ namespace Kombine.Flex.Portal.Client.Compact20
         public string State { get { return _State; } set { _State = value; } }
         private string _State;
 
+        /// <summary>The latest manager's public icon identity when a display name and configured icon are available.</summary>
+        [JsonField("changedByIconKid")]
+        public string ChangedByIconKid { get { return _ChangedByIconKid; } set { _ChangedByIconKid = value; } }
+        private string _ChangedByIconKid;
+
+        /// <summary>Visible previous residents with this tag recorded in History, when requested.</summary>
+        [JsonField("previousOwners")]
+        public UserTagPreviousOwnerResponse[] PreviousOwners { get { return _PreviousOwners; } set { _PreviousOwners = value; } }
+        private UserTagPreviousOwnerResponse[] _PreviousOwners;
+
+    }
+
+    /// <summary>Display details for a visible former owner of the tag.</summary>
+    public sealed class UserTagPreviousOwnerResponse
+    {
+        /// <summary>Resident number.</summary>
+        [JsonField("number")]
+        public string Number { get { return _Number; } set { _Number = value; } }
+        private string _Number;
+
+        /// <summary>Resident name.</summary>
+        [JsonField("name")]
+        public string Name { get { return _Name; } set { _Name = value; } }
+        private string _Name;
+
+        /// <summary>Resident icon.</summary>
+        [JsonField("iconKid")]
+        public string IconKid { get { return _IconKid; } set { _IconKid = value; } }
+        private string _IconKid;
+
     }
 
     /// <summary>One authorized purchase with a canonical account entry KID.</summary>
@@ -7130,6 +7310,31 @@ namespace Kombine.Flex.Portal.Client.Compact20
         [JsonField("currency")]
         public string Currency { get { return _Currency; } set { _Currency = value; } }
         private string _Currency;
+
+        /// <summary>The accounting period that identifies the posting together with its entry KID.</summary>
+        [JsonField("period")]
+        public int? Period { get { return _Period; } set { _Period = value; } }
+        private int? _Period;
+
+        /// <summary>The location's display name, or its number if the label is unavailable.</summary>
+        [JsonField("locationName")]
+        public string LocationName { get { return _LocationName; } set { _LocationName = value; } }
+        private string _LocationName;
+
+        /// <summary>The icon identity for the authorized posting's location.</summary>
+        [JsonField("locationIconKid")]
+        public string LocationIconKid { get { return _LocationIconKid; } set { _LocationIconKid = value; } }
+        private string _LocationIconKid;
+
+        /// <summary>The unit's display name, or its number if the label is unavailable.</summary>
+        [JsonField("unitName")]
+        public string UnitName { get { return _UnitName; } set { _UnitName = value; } }
+        private string _UnitName;
+
+        /// <summary>The icon identity for the authorized posting's unit.</summary>
+        [JsonField("unitIconKid")]
+        public string UnitIconKid { get { return _UnitIconKid; } set { _UnitIconKid = value; } }
+        private string _UnitIconKid;
 
     }
 
@@ -8670,6 +8875,10 @@ namespace Kombine.Flex.Portal.Client.Compact20
         public string UserKid { get { return _UserKid; } set { _UserKid = value; } }
         private string _UserKid;
 
+        /// <summary>includeDetails</summary>
+        public bool? IncludeDetails { get { return _IncludeDetails; } set { _IncludeDetails = value; } }
+        private bool? _IncludeDetails;
+
     }
 
     /// <summary>Optional query/header parameters for GetBankAccount. Null values use API defaults.</summary>
@@ -8764,6 +8973,19 @@ namespace Kombine.Flex.Portal.Client.Compact20
         /// <summary>period</summary>
         public int? Period { get { return _Period; } set { _Period = value; } }
         private int? _Period;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetBankAccountTagStates. Null values use API defaults.</summary>
+    public sealed class GetBankAccountTagStatesOptions
+    {
+        /// <summary>entryKid</summary>
+        public string[] EntryKid { get { return _EntryKid; } set { _EntryKid = value; } }
+        private string[] _EntryKid;
+
+        /// <summary>period</summary>
+        public int[] Period { get { return _Period; } set { _Period = value; } }
+        private int[] _Period;
 
     }
 
@@ -9127,6 +9349,15 @@ namespace Kombine.Flex.Portal.Client.Compact20
         /// <summary>q</summary>
         public string Q { get { return _Q; } set { _Q = value; } }
         private string _Q;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetResidentTagLastChange. Null values use API defaults.</summary>
+    public sealed class GetResidentTagLastChangeOptions
+    {
+        /// <summary>includePreviousOwners</summary>
+        public bool? IncludePreviousOwners { get { return _IncludePreviousOwners; } set { _IncludePreviousOwners = value; } }
+        private bool? _IncludePreviousOwners;
 
     }
 
@@ -9642,6 +9873,10 @@ namespace Kombine.Flex.Portal.Client.Compact20
         /// <summary>bankKid</summary>
         public string BankKid { get { return _BankKid; } set { _BankKid = value; } }
         private string _BankKid;
+
+        /// <summary>includeBankStatus</summary>
+        public bool? IncludeBankStatus { get { return _IncludeBankStatus; } set { _IncludeBankStatus = value; } }
+        private bool? _IncludeBankStatus;
 
     }
 

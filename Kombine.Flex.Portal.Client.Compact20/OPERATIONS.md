@@ -37,6 +37,7 @@
 | `GetBankAccountLatestPurchase` | GET | `/api/v1/banks/{bankKid}/account/latest-purchase` |
 | `GetBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` |
+| `GetBankAccountTagStates` | GET | `/api/v1/banks/{bankKid}/account/tag-states` |
 | `GetBankAccount` | GET | `/api/v1/banks/{bankKid}/account` |
 | `GetBankBookings` | GET | `/api/v1/banks/{bankKid}/bookings` |
 | `GetBankDocumentsCount` | GET | `/api/v1/banks/{bankKid}/documents/count` |
@@ -154,6 +155,7 @@
 | `GetPublicWallboard` | GET | `/api/v1/public/wallboard` |
 | `GetPublicWidgetPresentation` | GET | `/api/v1/public/widgets` |
 | `GetRecentCameraPhotoMetadata` | GET | `/api/v1/camera/recent/{id}/metadata` |
+| `GetResidentLocationAccessLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` |
 | `GetResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
 | `GetSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
 | `GetServiceCount` | GET | `/api/v1/services/count` |

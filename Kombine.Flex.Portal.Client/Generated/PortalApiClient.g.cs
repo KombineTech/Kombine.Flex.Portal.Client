@@ -49,9 +49,12 @@ namespace Kombine.Flex.Portal.Client
         /// <summary>
         /// Returns the local date of the resident's newest authorized purchase, or null when there is none.
         /// </summary>
+        /// <remarks>
+        /// Set includeDetails to return the purchase time, posting identity and authorized location and unit labels and icons.
+        /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<AccountLatestPurchaseResponse> GetBankAccountLatestPurchaseAsync(string bankKid, string? userKid = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<AccountLatestPurchaseResponse> GetBankAccountLatestPurchaseAsync(string bankKid, string? userKid = null, bool? includeDetails = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -161,6 +164,17 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<AccountEntryTagResponse> GetBankAccountEntryTagAsync(string bankKid, string entryKid, int? period = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Returns the current resident-side state for tags on up to 20 authorized postings.
+        /// </summary>
+        /// <remarks>
+        /// Each entryKid has a period at the same index. Unavailable postings and tags are omitted.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<AccountTagStateResponse>> GetBankAccountTagStatesAsync(string bankKid, System.Collections.Generic.IEnumerable<string>? entryKid = null, System.Collections.Generic.IEnumerable<int>? period = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -632,6 +646,14 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Read the current recorded access and its audit information for a visible resident and location.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<UserLocationAccessLastChangeResponse> GetResidentLocationAccessLastChangeAsync(string bankKid, string userKid, string locationKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Read the most recent change and the confirmed assignment for a tag on a visible resident.
         /// </summary>
         /// <remarks>
@@ -639,7 +661,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<UserTagLastChangeResponse> GetResidentTagLastChangeAsync(string bankKid, string userKid, string tagKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<UserTagLastChangeResponse> GetResidentTagLastChangeAsync(string bankKid, string userKid, string tagKid, bool? includePreviousOwners = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -683,6 +705,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Text and identity filters
         /// <br/>
         /// <br/>- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.
+        /// <br/>- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.
         /// <br/>- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.
         /// <br/>- Filtering precedes paging and uses the shared sorting index.
         /// <br/>- `userKid` selects exactly one ordinary bank user and cannot be combined with `filter` or `cursor`.
@@ -1359,7 +1382,14 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Address and Zip are location-owned settings without bank fallback. Coordinates are decimal degrees (stored microdegrees / 1,000,000), null when missing/invalid.
         /// <br/>Only selected settings are joined, plus the sort setting and VismaCustNo when required for search. Codes retain all scope/Create checks.
         /// <br/>includeCoordinates=true additionally returns latitude/longitude for map presentation without adding them to text search.
-        /// <br/>Defaults to false; keep it unchanged across cursor requests. Authorization and coordinate null/degree rules are unchanged.
+        /// <br/>It defaults to false. Authorization and coordinate null/degree rules are unchanged.
+        /// <br/>The optional unitIcons field returns canonical KID, name and icon for every retention-visible unit in a visible location.
+        /// <br/>For an exact bank, each unit includes its Alive status and a colored icon. The synchronized state uses the unit's Log24
+        /// <br/>InSync timestamp after the scheduled settlement, and is only available to managers who may read the bank's settlement.
+        /// <br/>It requires Unit Read, uses the current page's authorized locations only, and is not a search or sort field.
+        /// <br/>includeBankStatus=true additionally returns each visible location's aggregate icon status for an exact bank with Unit Read.
+        /// <br/>Offline units take precedence over online units. Locations with neither receive the green icon.
+        /// <br/>includeBankStatus defaults to false. Keep both options unchanged when using a cursor.
         /// <br/>The response fields array names the requested columns. Keep fields unchanged across cursor requests; order and duplicates do not matter.
         /// <br/>
         /// <br/>Online and LastContactAt read the tenant-bound Alive table only when selected or sorted, for Log24-discovered visible main units (Alive.UnitId = Alive.MainId).
@@ -1396,7 +1426,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<LocationDirectoryResponse> GetLocationsAsync(int? pageSize = null, string? cursor = null, string? filter = null, string? sort = null, string? direction = null, bool? enabledOnly = null, string? fields = null, bool? includeCoordinates = null, string? bankKid = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<LocationDirectoryResponse> GetLocationsAsync(int? pageSize = null, string? cursor = null, string? filter = null, string? sort = null, string? direction = null, bool? enabledOnly = null, string? fields = null, bool? includeCoordinates = null, string? bankKid = null, bool? includeBankStatus = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -2056,20 +2086,21 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon or Email on an administrator.
+        /// Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email or ActivationCodePdfTemplate on an administrator.
         /// </summary>
         /// <remarks>
         /// ### Access
         /// <br/>
-        /// <br/>- Requires an active account, Managers1 (28), independent Managers Read and Write and whole-tenant access. Own edits require the sole active tenant-wide manager exception. No extra Delete/Rename flag is required for these seven fields.
+        /// <br/>- Requires an active account, Managers1 (28), independent Managers Read and Write and whole-tenant access. Own edits require the sole active tenant-wide manager exception. No extra Delete/Rename flag is required for profile fields.
         /// <br/>- Every write rechecks the locked current actor account, credential stamp, tab and permissions, plus target existence and caller deletion retention. No cached edit hint grants access.
         /// <br/>
         /// <br/>### Values and saving
         /// <br/>
-        /// <br/>- Read GetManager and send its profileRevision as expectedRevision. Field names are case-sensitive: Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email. Only the selected field changes.
+        /// <br/>- Read GetManager and send its profileRevision as expectedRevision. Field names are case-sensitive. Only the selected field changes.
         /// <br/>- Name/Organisation accept a string up to 200 characters with no control characters; empty clears the field. Whitespace and Unicode are preserved. RetentionDays accepts a nonnegative 32-bit integer. Enabled and Deleted accept true/false, not numbers or strings.
         /// <br/>- Email accepts one plain ASCII internet address, up to 254 characters. The local part has at most 64 characters without leading/trailing/consecutive dots. The domain requires at least two DNS labels, each 1–63 letters/digits/hyphens without a leading/trailing hyphen; international domains use punycode. Whitespace, controls, quoted local parts, address literals and display-name syntax return 400 invalid-profile-change before storage. This checks format, not mailbox existence. Case is preserved. This changes the login address without changing the password or revoking existing sessions; no verification or invitation message is sent. Existing duplicate-email login behavior is unchanged (email plus password must identify one account). The response includes the confirmed email.
         /// <br/>- Icon accepts an exact, case-sensitive eIcon name whose metadata is eIconSubject.Person. Read availableIcons from GetManager; an existing non-Person icon appears first for display only. Numeric values, URLs and new non-Person assignments return 400. Responses include saved icon and updated availableIcons. No-op clicks on the selected legacy icon should not send a write.
+        /// <br/>- ActivationCodePdfTemplate accepts a confirmed activation-letter template ID for the current tenant and environment. Empty clears the selection. This field additionally requires PDF catalog access. Unknown or differently typed template IDs return 400.
         /// <br/>- Enabled is stored as 1/0. Deleted=true stores the database server's current MS2000 (milliseconds since 2000-01-01 UTC); Deleted=false stores 0. Repeated true preserves the original deletion time. Clients cannot choose the timestamp; 1 is never written as a new deletion marker.
         /// <br/>- Write-time deletion retention and the confirmed canEditProfile hint use that same database clock, so clock differences cannot lock a freshly deleted target that remains within caller retention.
         /// <br/>- Uses the shared serializable bank-zero Log7 history writer with actor attribution and verified current-value trigger. Unchanged values add no history. Other settings and the password remain unchanged.
@@ -2078,7 +2109,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Errors and freshness
         /// <br/>
         /// <br/>- 400 invalid-manager-kid or invalid-profile-change: foreign/invalid identity, unknown field, invalid type/range, missing revision. 401 requires login. 403 uses the same codes as SetManagerPermission, including own-manager-permissions. 404 manager-not-found includes retention-hidden targets.
-        /// <br/>- 409 profile-conflict: reread and review before retrying. The revision covers all seven profile fields, including their raw stored forms.
+        /// <br/>- 409 profile-conflict: reread and review before retrying. The revision covers all profile fields, including their raw stored forms.
         /// <br/>- 503 manager-profile-unavailable or timeout: keep the prior UI and reread before a manual retry. A lost response may follow commit; never retry automatically.
         /// <br/>- Actor/target sessions and local directory indexes are invalidated even on uncertain outcomes. Other API instances may retain snapshots for up to 60 seconds. Existing sessions of a disabled/deleted target are denied on their next fresh authorization check. Every write rechecks immediately. The 12-second deadline and sole-manager scan bound apply.
         /// </remarks>
@@ -2116,7 +2147,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- `availableTabs` lists every known eTab except None/Length, with numeric aliases deduplicated and metadata ordering. Includes legacy/unimplemented pages; it does not grant access. Only GetManager includes this catalog.
         /// <br/>- `availableIcons` is included only in GetManager: all eIcon names with eIconSubject.Person metadata, ordered by numeric identity. The current display icon is prepended when outside this catalog. It is display-only in that case; new assignments must be Person icons. Missing/unsafe stored filenames display as the user icon without rewriting storage.
         /// <br/>- `tabs` remains the selected set. `tabsRevision` covers the complete stored setting, including unknown numbers. Use SetManagerTab with this revision to toggle one tab. `canEditTabs` follows the same fresh-write policy as permission editing.
-        /// <br/>- `canEditProfile` follows the same policy. `profileRevision` covers Name, Organisation, Enabled, Deleted, RetentionDays, Icon and Email. Use SetManagerProfileField to change one field; deletion time is set by the server in MS2000.
+        /// <br/>- `canEditProfile` follows the same policy. `profileRevision` covers Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email and ActivationCodePdfTemplate. Use SetManagerProfileField to change one field; deletion time is set by the server in MS2000.
         /// <br/>- `operationPermissions` also includes **Service**, from `PermissionService2` (3017). Its flags are independent and do not grant login or permissions in other categories.
         /// <br/>- `operationPermissions` includes **Installer** from `PermissionInstaller2`, using the same independent flags and defaults as the other six categories. GetInstallers requires Installer Read, Installers1 and tenant-wide access; GetInstaller uses the same read access and SetInstallerIcon additionally requires Installer Write.
         /// </remarks>
@@ -3585,6 +3616,8 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Required User permissions
         /// <br/>
         /// <br/>- **Profile:** Rename / RenameExtrenatId for the changed fields.
+        /// <br/>- **Rename:** Rename. Send `action: "rename"`, `name` and `revision` to update only the name.
+        /// <br/>- **Renumber:** RenameExtrenatId. Send `action: "renumber"`, `number` and `revision` to update only the number.
         /// <br/>- **Icon / attributes:** Write.
         /// <br/>- **Icon:** send `action: "icon"`, `icon` (an exact eIcon name with eIconSubject.Person metadata) and `revision`.
         /// <br/>  Read `availableIcons` from GetBankUserWorkspace; an existing non-Person icon is display-only.
@@ -4959,9 +4992,12 @@ namespace Kombine.Flex.Portal.Client
         /// <summary>
         /// Returns the local date of the resident's newest authorized purchase, or null when there is none.
         /// </summary>
+        /// <remarks>
+        /// Set includeDetails to return the purchase time, posting identity and authorized location and unit labels and icons.
+        /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<AccountLatestPurchaseResponse> GetBankAccountLatestPurchaseAsync(string bankKid, string? userKid = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<AccountLatestPurchaseResponse> GetBankAccountLatestPurchaseAsync(string bankKid, string? userKid = null, bool? includeDetails = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             if (bankKid == null)
                 throw new System.ArgumentNullException("bankKid");
@@ -4985,6 +5021,10 @@ namespace Kombine.Flex.Portal.Client
                     if (userKid != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("userKid")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(userKid, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (includeDetails != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("includeDetails")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeDetails, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
                     urlBuilder_.Length--;
 
@@ -5596,6 +5636,128 @@ namespace Kombine.Flex.Portal.Client
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Returns the current resident-side state for tags on up to 20 authorized postings.
+        /// </summary>
+        /// <remarks>
+        /// Each entryKid has a period at the same index. Unavailable postings and tags are omitted.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<AccountTagStateResponse>> GetBankAccountTagStatesAsync(string bankKid, System.Collections.Generic.IEnumerable<string>? entryKid = null, System.Collections.Generic.IEnumerable<int>? period = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/account/tag-states"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/account/tag-states");
+                    urlBuilder_.Append('?');
+                    if (entryKid != null)
+                    {
+                            foreach (var item_ in entryKid) { urlBuilder_.Append(System.Uri.EscapeDataString("entryKid")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (period != null)
+                    {
+                            foreach (var item_ in period) { urlBuilder_.Append(System.Uri.EscapeDataString("period")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<AccountTagStateResponse>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         {
@@ -8946,6 +9108,141 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Read the current recorded access and its audit information for a visible resident and location.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<UserLocationAccessLastChangeResponse> GetResidentLocationAccessLastChangeAsync(string bankKid, string userKid, string locationKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            if (userKid == null)
+                throw new System.ArgumentNullException("userKid");
+
+            if (locationKid == null)
+                throw new System.ArgumentNullException("locationKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/users/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(userKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/locations/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/last-change");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UserLocationAccessLastChangeResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Read the most recent change and the confirmed assignment for a tag on a visible resident.
         /// </summary>
         /// <remarks>
@@ -8953,7 +9250,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<UserTagLastChangeResponse> GetResidentTagLastChangeAsync(string bankKid, string userKid, string tagKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<UserTagLastChangeResponse> GetResidentTagLastChangeAsync(string bankKid, string userKid, string tagKid, bool? includePreviousOwners = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             if (bankKid == null)
                 throw new System.ArgumentNullException("bankKid");
@@ -8983,6 +9280,12 @@ namespace Kombine.Flex.Portal.Client
                     urlBuilder_.Append("/tags/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(tagKid, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/last-change");
+                    urlBuilder_.Append('?');
+                    if (includePreviousOwners != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("includePreviousOwners")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includePreviousOwners, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -9261,6 +9564,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Text and identity filters
         /// <br/>
         /// <br/>- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.
+        /// <br/>- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.
         /// <br/>- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.
         /// <br/>- Filtering precedes paging and uses the shared sorting index.
         /// <br/>- `userKid` selects exactly one ordinary bank user and cannot be combined with `filter` or `cursor`.
@@ -14205,7 +14509,14 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Address and Zip are location-owned settings without bank fallback. Coordinates are decimal degrees (stored microdegrees / 1,000,000), null when missing/invalid.
         /// <br/>Only selected settings are joined, plus the sort setting and VismaCustNo when required for search. Codes retain all scope/Create checks.
         /// <br/>includeCoordinates=true additionally returns latitude/longitude for map presentation without adding them to text search.
-        /// <br/>Defaults to false; keep it unchanged across cursor requests. Authorization and coordinate null/degree rules are unchanged.
+        /// <br/>It defaults to false. Authorization and coordinate null/degree rules are unchanged.
+        /// <br/>The optional unitIcons field returns canonical KID, name and icon for every retention-visible unit in a visible location.
+        /// <br/>For an exact bank, each unit includes its Alive status and a colored icon. The synchronized state uses the unit's Log24
+        /// <br/>InSync timestamp after the scheduled settlement, and is only available to managers who may read the bank's settlement.
+        /// <br/>It requires Unit Read, uses the current page's authorized locations only, and is not a search or sort field.
+        /// <br/>includeBankStatus=true additionally returns each visible location's aggregate icon status for an exact bank with Unit Read.
+        /// <br/>Offline units take precedence over online units. Locations with neither receive the green icon.
+        /// <br/>includeBankStatus defaults to false. Keep both options unchanged when using a cursor.
         /// <br/>The response fields array names the requested columns. Keep fields unchanged across cursor requests; order and duplicates do not matter.
         /// <br/>
         /// <br/>Online and LastContactAt read the tenant-bound Alive table only when selected or sorted, for Log24-discovered visible main units (Alive.UnitId = Alive.MainId).
@@ -14242,7 +14553,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<LocationDirectoryResponse> GetLocationsAsync(int? pageSize = null, string? cursor = null, string? filter = null, string? sort = null, string? direction = null, bool? enabledOnly = null, string? fields = null, bool? includeCoordinates = null, string? bankKid = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<LocationDirectoryResponse> GetLocationsAsync(int? pageSize = null, string? cursor = null, string? filter = null, string? sort = null, string? direction = null, bool? enabledOnly = null, string? fields = null, bool? includeCoordinates = null, string? bankKid = null, bool? includeBankStatus = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -14293,6 +14604,10 @@ namespace Kombine.Flex.Portal.Client
                     if (bankKid != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("bankKid")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (includeBankStatus != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("includeBankStatus")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeBankStatus, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
                     urlBuilder_.Length--;
 
@@ -18117,20 +18432,21 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon or Email on an administrator.
+        /// Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email or ActivationCodePdfTemplate on an administrator.
         /// </summary>
         /// <remarks>
         /// ### Access
         /// <br/>
-        /// <br/>- Requires an active account, Managers1 (28), independent Managers Read and Write and whole-tenant access. Own edits require the sole active tenant-wide manager exception. No extra Delete/Rename flag is required for these seven fields.
+        /// <br/>- Requires an active account, Managers1 (28), independent Managers Read and Write and whole-tenant access. Own edits require the sole active tenant-wide manager exception. No extra Delete/Rename flag is required for profile fields.
         /// <br/>- Every write rechecks the locked current actor account, credential stamp, tab and permissions, plus target existence and caller deletion retention. No cached edit hint grants access.
         /// <br/>
         /// <br/>### Values and saving
         /// <br/>
-        /// <br/>- Read GetManager and send its profileRevision as expectedRevision. Field names are case-sensitive: Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email. Only the selected field changes.
+        /// <br/>- Read GetManager and send its profileRevision as expectedRevision. Field names are case-sensitive. Only the selected field changes.
         /// <br/>- Name/Organisation accept a string up to 200 characters with no control characters; empty clears the field. Whitespace and Unicode are preserved. RetentionDays accepts a nonnegative 32-bit integer. Enabled and Deleted accept true/false, not numbers or strings.
         /// <br/>- Email accepts one plain ASCII internet address, up to 254 characters. The local part has at most 64 characters without leading/trailing/consecutive dots. The domain requires at least two DNS labels, each 1–63 letters/digits/hyphens without a leading/trailing hyphen; international domains use punycode. Whitespace, controls, quoted local parts, address literals and display-name syntax return 400 invalid-profile-change before storage. This checks format, not mailbox existence. Case is preserved. This changes the login address without changing the password or revoking existing sessions; no verification or invitation message is sent. Existing duplicate-email login behavior is unchanged (email plus password must identify one account). The response includes the confirmed email.
         /// <br/>- Icon accepts an exact, case-sensitive eIcon name whose metadata is eIconSubject.Person. Read availableIcons from GetManager; an existing non-Person icon appears first for display only. Numeric values, URLs and new non-Person assignments return 400. Responses include saved icon and updated availableIcons. No-op clicks on the selected legacy icon should not send a write.
+        /// <br/>- ActivationCodePdfTemplate accepts a confirmed activation-letter template ID for the current tenant and environment. Empty clears the selection. This field additionally requires PDF catalog access. Unknown or differently typed template IDs return 400.
         /// <br/>- Enabled is stored as 1/0. Deleted=true stores the database server's current MS2000 (milliseconds since 2000-01-01 UTC); Deleted=false stores 0. Repeated true preserves the original deletion time. Clients cannot choose the timestamp; 1 is never written as a new deletion marker.
         /// <br/>- Write-time deletion retention and the confirmed canEditProfile hint use that same database clock, so clock differences cannot lock a freshly deleted target that remains within caller retention.
         /// <br/>- Uses the shared serializable bank-zero Log7 history writer with actor attribution and verified current-value trigger. Unchanged values add no history. Other settings and the password remain unchanged.
@@ -18139,7 +18455,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Errors and freshness
         /// <br/>
         /// <br/>- 400 invalid-manager-kid or invalid-profile-change: foreign/invalid identity, unknown field, invalid type/range, missing revision. 401 requires login. 403 uses the same codes as SetManagerPermission, including own-manager-permissions. 404 manager-not-found includes retention-hidden targets.
-        /// <br/>- 409 profile-conflict: reread and review before retrying. The revision covers all seven profile fields, including their raw stored forms.
+        /// <br/>- 409 profile-conflict: reread and review before retrying. The revision covers all profile fields, including their raw stored forms.
         /// <br/>- 503 manager-profile-unavailable or timeout: keep the prior UI and reread before a manual retry. A lost response may follow commit; never retry automatically.
         /// <br/>- Actor/target sessions and local directory indexes are invalidated even on uncertain outcomes. Other API instances may retain snapshots for up to 60 seconds. Existing sessions of a disabled/deleted target are denied on their next fresh authorization check. Every write rechecks immediately. The 12-second deadline and sole-manager scan bound apply.
         /// </remarks>
@@ -18436,7 +18752,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- `availableTabs` lists every known eTab except None/Length, with numeric aliases deduplicated and metadata ordering. Includes legacy/unimplemented pages; it does not grant access. Only GetManager includes this catalog.
         /// <br/>- `availableIcons` is included only in GetManager: all eIcon names with eIconSubject.Person metadata, ordered by numeric identity. The current display icon is prepended when outside this catalog. It is display-only in that case; new assignments must be Person icons. Missing/unsafe stored filenames display as the user icon without rewriting storage.
         /// <br/>- `tabs` remains the selected set. `tabsRevision` covers the complete stored setting, including unknown numbers. Use SetManagerTab with this revision to toggle one tab. `canEditTabs` follows the same fresh-write policy as permission editing.
-        /// <br/>- `canEditProfile` follows the same policy. `profileRevision` covers Name, Organisation, Enabled, Deleted, RetentionDays, Icon and Email. Use SetManagerProfileField to change one field; deletion time is set by the server in MS2000.
+        /// <br/>- `canEditProfile` follows the same policy. `profileRevision` covers Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email and ActivationCodePdfTemplate. Use SetManagerProfileField to change one field; deletion time is set by the server in MS2000.
         /// <br/>- `operationPermissions` also includes **Service**, from `PermissionService2` (3017). Its flags are independent and do not grant login or permissions in other categories.
         /// <br/>- `operationPermissions` includes **Installer** from `PermissionInstaller2`, using the same independent flags and defaults as the other six categories. GetInstallers requires Installer Read, Installers1 and tenant-wide access; GetInstaller uses the same read access and SetInstallerIcon additionally requires Installer Write.
         /// </remarks>
@@ -28370,6 +28686,8 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Required User permissions
         /// <br/>
         /// <br/>- **Profile:** Rename / RenameExtrenatId for the changed fields.
+        /// <br/>- **Rename:** Rename. Send `action: "rename"`, `name` and `revision` to update only the name.
+        /// <br/>- **Renumber:** RenameExtrenatId. Send `action: "renumber"`, `number` and `revision` to update only the number.
         /// <br/>- **Icon / attributes:** Write.
         /// <br/>- **Icon:** send `action: "icon"`, `icon` (an exact eIcon name with eIconSubject.Person metadata) and `revision`.
         /// <br/>  Read `availableIcons` from GetBankUserWorkspace; an existing non-Person icon is display-only.
@@ -37954,6 +38272,42 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// Presentation details for the resident's latest authorized purchase.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AccountLatestPurchaseDetails
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("recordedAtUtc")]
+        public System.DateTimeOffset? RecordedAtUtc { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("locationName")]
+        public string? LocationName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("locationIconKid")]
+        public string? LocationIconKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("unitName")]
+        public string? UnitName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("unitIconKid")]
+        public string? UnitIconKid { get; set; } = default!;
+
+        /// <summary>
+        /// The KID of the posting in the bank account list.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("entryKid")]
+        public string? EntryKid { get; set; } = default!;
+
+        /// <summary>
+        /// The posting's period, where zero denotes the open period.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("period")]
+        public int? Period { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// The selected civil date and its IANA time zone.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -37966,6 +38320,9 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
         public string? TimeZone { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("purchase")]
+        public AccountLatestPurchaseDetails? Purchase { get; set; } = default!;
 
     }
 
@@ -38076,6 +38433,24 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("revision")]
         public string? Revision { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Current state of the resident tag on a posting identified by its KID and period.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AccountTagStateResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("kid")]
+        public string? Kid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("period")]
+        public int? Period { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
 
     }
 
@@ -38618,6 +38993,21 @@ namespace Kombine.Flex.Portal.Client
         /// <summary>
         /// API-computed icon identity; use unchanged in the icon image URL.
         /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("iconKid")]
+        public string? IconKid { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Online, synchronized after settlement, or offline. A location with no visible units uses the green variant.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BankLocationUnitStatus
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("iconKid")]
         public string? IconKid { get; set; } = default!;
 
@@ -40268,6 +40658,15 @@ namespace Kombine.Flex.Portal.Client
         [System.Text.Json.Serialization.JsonPropertyName("bankIconKid")]
         public string? BankIconKid { get; set; } = default!;
 
+        /// <summary>
+        /// Visible units, included only when requested and the manager has Unit Read.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unitIcons")]
+        public System.Collections.Generic.ICollection<LocationDirectoryUnitIcon>? UnitIcons { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("bankStatus")]
+        public BankLocationUnitStatus? BankStatus { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -40288,6 +40687,30 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("fields")]
         public System.Collections.Generic.ICollection<string>? Fields { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Canonical unit identity and its display metadata.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LocationDirectoryUnitIcon
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("kid")]
+        public string? Kid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// API-computed icon identity; use unchanged in the icon image URL.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("iconKid")]
+        public string? IconKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("bankStatus")]
+        public BankLocationUnitStatus? BankStatus { get; set; } = default!;
 
     }
 
@@ -40634,6 +41057,12 @@ namespace Kombine.Flex.Portal.Client
         public int? RetentionDays { get; set; } = default!;
 
         /// <summary>
+        /// GetManager with PDF catalog access only: selected activation-letter template ID, or empty when unset.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("activationCodePdfTemplate")]
+        public string? ActivationCodePdfTemplate { get; set; } = default!;
+
+        /// <summary>
         /// Whether this record belongs to the caller. Own permission edits require the sole active tenant-wide manager exception.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("isCurrentManager")]
@@ -40652,13 +41081,13 @@ namespace Kombine.Flex.Portal.Client
         public bool? CanEditTabs { get; set; } = default!;
 
         /// <summary>
-        /// Whether the caller may change Name, Organisation, Enabled, Deleted, RetentionDays, Icon and Email. Same fresh authorization and own-card exception as permission editing.
+        /// Whether the caller may edit profile fields. Template selection additionally requires access to the PDF catalog.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("canEditProfile")]
         public bool? CanEditProfile { get; set; } = default!;
 
         /// <summary>
-        /// Opaque revision of all seven profile settings; send unchanged to SetManagerProfileField.
+        /// Opaque revision of all profile settings; send unchanged to SetManagerProfileField.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("profileRevision")]
         public string? ProfileRevision { get; set; } = default!;
@@ -41096,7 +41525,7 @@ namespace Kombine.Flex.Portal.Client
     {
 
         /// <summary>
-        /// Name/Organisation: string, maximum 200 characters, no controls. Enabled/Deleted: boolean. RetentionDays: integer 0 through 2147483647. Icon: exact eIcon name with eIconSubject.Person metadata. Email: one nonempty address, maximum 254 characters, no whitespace or controls.
+        /// Name/Organisation: string, maximum 200 characters, no controls. Enabled/Deleted: boolean. RetentionDays: integer 0 through 2147483647. Icon: exact eIcon name with eIconSubject.Person metadata. Email: one nonempty address, maximum 254 characters, no whitespace or controls. ActivationCodePdfTemplate: a published activation-letter template ID, or empty to clear.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("value")]
         public object Value { get; set; } = default!;
@@ -41187,6 +41616,12 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("retentionDays")]
         public int? RetentionDays { get; set; } = default!;
+
+        /// <summary>
+        /// Confirmed activation-letter template ID when that field was edited, or empty when cleared.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("activationCodePdfTemplate")]
+        public string? ActivationCodePdfTemplate { get; set; } = default!;
 
         /// <summary>
         /// Revision for the next profile edit.
@@ -44270,6 +44705,39 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// The resident's recorded location access and available audit details.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class UserLocationAccessLastChangeResponse
+    {
+
+        /// <summary>
+        /// The current Access or NoAccess state.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        /// <summary>
+        /// The last recorded change in UTC, if available.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("changedAtUtc")]
+        public System.DateTimeOffset? ChangedAtUtc { get; set; } = default!;
+
+        /// <summary>
+        /// The recorded manager's display name, if available.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("changedBy")]
+        public string? ChangedBy { get; set; } = default!;
+
+        /// <summary>
+        /// The manager's icon, if available.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("changedByIconKid")]
+        public string? ChangedByIconKid { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// A location KID, Access/NoAccess state and eIcon name (default house), cached up to 60 seconds. Location-scoped managers see only their locations.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -44448,6 +44916,45 @@ namespace Kombine.Flex.Portal.Client
         [System.Text.Json.Serialization.JsonPropertyName("state")]
         public string? State { get; set; } = default!;
 
+        /// <summary>
+        /// The latest manager's public icon identity when a display name and configured icon are available.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("changedByIconKid")]
+        public string? ChangedByIconKid { get; set; } = default!;
+
+        /// <summary>
+        /// Visible previous residents with this tag recorded in History, when requested.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("previousOwners")]
+        public System.Collections.Generic.ICollection<UserTagPreviousOwnerResponse>? PreviousOwners { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Display details for a visible former owner of the tag.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class UserTagPreviousOwnerResponse
+    {
+
+        /// <summary>
+        /// Resident number.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("number")]
+        public string? Number { get; set; } = default!;
+
+        /// <summary>
+        /// Resident name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Resident icon.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("iconKid")]
+        public string? IconKid { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -44468,6 +44975,36 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("currency")]
         public string? Currency { get; set; } = default!;
+
+        /// <summary>
+        /// The accounting period that identifies the posting together with its entry KID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("period")]
+        public int? Period { get; set; } = default!;
+
+        /// <summary>
+        /// The location's display name, or its number if the label is unavailable.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("locationName")]
+        public string? LocationName { get; set; } = default!;
+
+        /// <summary>
+        /// The icon identity for the authorized posting's location.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("locationIconKid")]
+        public string? LocationIconKid { get; set; } = default!;
+
+        /// <summary>
+        /// The unit's display name, or its number if the label is unavailable.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unitName")]
+        public string? UnitName { get; set; } = default!;
+
+        /// <summary>
+        /// The icon identity for the authorized posting's unit.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unitIconKid")]
+        public string? UnitIconKid { get; set; } = default!;
 
     }
 

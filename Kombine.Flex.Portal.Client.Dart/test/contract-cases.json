@@ -53,6 +53,14 @@
         "schema": {
           "type": "string"
         }
+      },
+      {
+        "name": "includeDetails",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
       }
     ],
     "body": null,
@@ -333,6 +341,60 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/AccountEntryTagResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetBankAccountTagStates",
+    "dartMethod": "getBankAccountTagStates",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/account/tag-states",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "entryKid",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "period",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/AccountTagStateResponse"
+      }
     },
     "binary": false
   },
@@ -1553,6 +1615,50 @@
     "binary": false
   },
   {
+    "operation": "GetResidentLocationAccessLastChange",
+    "dartMethod": "getResidentLocationAccessLastChange",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "userKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "locationKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/UserLocationAccessLastChangeResponse"
+    },
+    "binary": false
+  },
+  {
     "operation": "GetResidentTagLastChange",
     "dartMethod": "getResidentTagLastChange",
     "example": null,
@@ -1585,6 +1691,14 @@
         "required": true,
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "name": "includePreviousOwners",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
         }
       }
     ],
@@ -3359,7 +3473,7 @@
           "enabled": true,
           "deleted": false,
           "deletedAt": null,
-          "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
+          "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
         }
       ],
       "nextCursor": null
@@ -3453,7 +3567,7 @@
         "enabled": true,
         "deleted": false,
         "deletedAt": null,
-        "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
+        "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
       },
       "canEditIcon": true,
       "iconRevision": "5CE7200DE215F47D73E8C782F447813306BD7DD66F0C468AD961D92D0C950FDE",
@@ -3823,6 +3937,14 @@
         "required": false,
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "name": "includeBankStatus",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
         }
       }
     ],
@@ -4589,13 +4711,13 @@
           "enabled": true,
           "deleted": false,
           "deletedAt": null,
-          "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
+          "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
           "retentionDays": 30,
           "canEditPermissions": true,
           "canEditTabs": true,
           "isCurrentManager": false,
           "canEditProfile": true,
-          "profileRevision": "61461452DAE1676B1E2EA99320D987DF7FB1AB26219A5A0CD3C748F944013A51",
+          "profileRevision": "B013FF4AA3D195050098417DB9CE583C3E3B24B8B840785BAF9050FF29EF23AE",
           "tabsRevision": "B8FB8869A5281D0DAD8A15E82DB9A7E6F1C6C89611DB79A276E557F7A6BDEA3E",
           "operationPermissions": [
             {
@@ -5310,7 +5432,7 @@
         "user_time",
         "user_view"
       ],
-      "profileRevision": "BE70C7CEB4C321706DA4CAE5322405FFFE96E8AECB40662448DB47B67DED8FFD",
+      "profileRevision": "BC962F3D5E2C3306949307DE12EF6F0CF5FF50169F3A1E8AE5A8B4A8629197B9",
       "canEditProfile": true
     },
     "method": "POST",
@@ -5403,13 +5525,13 @@
       "enabled": true,
       "deleted": false,
       "deletedAt": null,
-      "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
+      "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
       "retentionDays": 30,
       "canEditPermissions": true,
       "canEditTabs": true,
       "isCurrentManager": false,
       "canEditProfile": true,
-      "profileRevision": "61461452DAE1676B1E2EA99320D987DF7FB1AB26219A5A0CD3C748F944013A51",
+      "profileRevision": "B013FF4AA3D195050098417DB9CE583C3E3B24B8B840785BAF9050FF29EF23AE",
       "tabsRevision": "B8FB8869A5281D0DAD8A15E82DB9A7E6F1C6C89611DB79A276E557F7A6BDEA3E",
       "operationPermissions": [
         {
@@ -5924,6 +6046,16 @@
         {
           "id": 88,
           "name": "PdfUpload1",
+          "iconKid": ""
+        },
+        {
+          "id": 89,
+          "name": "AppSimulator1",
+          "iconKid": ""
+        },
+        {
+          "id": 90,
+          "name": "PageColors1",
           "iconKid": ""
         },
         {
@@ -11535,8 +11667,8 @@
         }
       ],
       "lookbackHours": 1,
-      "sinceUtc": "2026-09-23T09:00:00+00:00",
-      "measuredAtUtc": "2026-09-23T10:00:00+00:00"
+      "sinceUtc": "2026-09-23T11:00:00+02:00",
+      "measuredAtUtc": "2026-09-23T12:00:00+02:00"
     },
     "method": "GET",
     "path": "api/v1/public/statistics/purchases",
@@ -11560,8 +11692,8 @@
       "tenantKid": "3E7QAo",
       "count": 12450,
       "lookbackDays": 100,
-      "sinceUtc": "2026-06-15T10:00:00+00:00",
-      "measuredAtUtc": "2026-09-23T10:00:00+00:00"
+      "sinceUtc": "2026-06-15T12:00:00+02:00",
+      "measuredAtUtc": "2026-09-23T12:00:00+02:00"
     },
     "method": "GET",
     "path": "api/v1/public/statistics/active-users",

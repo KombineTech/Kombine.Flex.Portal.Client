@@ -53,9 +53,20 @@ AccountIconResponse = TypedDict('AccountIconResponse', {
     'iconKid': 'str | None',
 }, total=False)
 
+AccountLatestPurchaseDetails = TypedDict('AccountLatestPurchaseDetails', {
+    'recordedAtUtc': 'str',
+    'locationName': 'str | None',
+    'locationIconKid': 'str | None',
+    'unitName': 'str | None',
+    'unitIconKid': 'str | None',
+    'entryKid': 'str | None',
+    'period': 'int | None',
+}, total=False)
+
 AccountLatestPurchaseResponse = TypedDict('AccountLatestPurchaseResponse', {
     'date': 'str | None',
     'timeZone': 'str | None',
+    'purchase': 'AccountLatestPurchaseDetails',
 }, total=False)
 
 AccountResponse = TypedDict('AccountResponse', {
@@ -87,6 +98,12 @@ AccountReversalStatusResponse = TypedDict('AccountReversalStatusResponse', {
 
 AccountRevisionResponse = TypedDict('AccountRevisionResponse', {
     'revision': 'str | None',
+}, total=False)
+
+AccountTagStateResponse = TypedDict('AccountTagStateResponse', {
+    'kid': 'str | None',
+    'period': 'int',
+    'state': 'str | None',
 }, total=False)
 
 AccountTotal = TypedDict('AccountTotal', {
@@ -234,6 +251,11 @@ BankLocationStatusResponse = TypedDict('BankLocationStatusResponse', {
     'enabled': 'bool',
     'deleted': 'bool | None',
     'deletedAt': 'str | None',
+    'iconKid': 'str | None',
+}, total=False)
+
+BankLocationUnitStatus = TypedDict('BankLocationUnitStatus', {
+    'state': 'str | None',
     'iconKid': 'str | None',
 }, total=False)
 
@@ -729,6 +751,8 @@ LocationDirectoryItem = TypedDict('LocationDirectoryItem', {
     'soapEnd': 'str | None',
     'iconKid': 'str | None',
     'bankIconKid': 'str | None',
+    'unitIcons': 'list[LocationDirectoryUnitIcon] | None',
+    'bankStatus': 'BankLocationUnitStatus',
 }, total=False)
 
 LocationDirectoryResponse = TypedDict('LocationDirectoryResponse', {
@@ -736,6 +760,13 @@ LocationDirectoryResponse = TypedDict('LocationDirectoryResponse', {
     'nextCursor': 'str | None',
     'hasAllBanksAccess': 'bool',
     'fields': 'list[str] | None',
+}, total=False)
+
+LocationDirectoryUnitIcon = TypedDict('LocationDirectoryUnitIcon', {
+    'kid': 'str | None',
+    'name': 'str | None',
+    'iconKid': 'str | None',
+    'bankStatus': 'BankLocationUnitStatus',
 }, total=False)
 
 LocationIconResponse = TypedDict('LocationIconResponse', {
@@ -835,6 +866,7 @@ ManagerDirectoryItem = TypedDict('ManagerDirectoryItem', {
     'lastActiveAt': 'str | None',
     'operationPermissions': 'list[ManagerOperationPermissionResponse] | None',
     'retentionDays': 'int',
+    'activationCodePdfTemplate': 'str | None',
     'isCurrentManager': 'bool',
     'canEditPermissions': 'bool',
     'canEditTabs': 'bool',
@@ -955,6 +987,7 @@ ManagerProfileChangeResponse = TypedDict('ManagerProfileChangeResponse', {
     'deletedMs2000': 'int',
     'deletedAt': 'str | None',
     'retentionDays': 'int',
+    'activationCodePdfTemplate': 'str | None',
     'profileRevision': Required['str | None'],
     'canEditProfile': 'bool',
 }, total=False)
@@ -1849,6 +1882,13 @@ UserEvaskeriSession = TypedDict('UserEvaskeriSession', {
     'expiresAtUtc': 'str',
 }, total=False)
 
+UserLocationAccessLastChangeResponse = TypedDict('UserLocationAccessLastChangeResponse', {
+    'state': 'str | None',
+    'changedAtUtc': 'str | None',
+    'changedBy': 'str | None',
+    'changedByIconKid': 'str | None',
+}, total=False)
+
 UserLocationResponse = TypedDict('UserLocationResponse', {
     'kid': 'str | None',
     'state': 'str | None',
@@ -1906,6 +1946,14 @@ UserTagLastChangeResponse = TypedDict('UserTagLastChangeResponse', {
     'addedBy': 'str | None',
     'latestPurchase': 'UserTagPurchaseResponse',
     'state': 'str | None',
+    'changedByIconKid': 'str | None',
+    'previousOwners': 'list[UserTagPreviousOwnerResponse] | None',
+}, total=False)
+
+UserTagPreviousOwnerResponse = TypedDict('UserTagPreviousOwnerResponse', {
+    'number': 'str | None',
+    'name': 'str | None',
+    'iconKid': 'str | None',
 }, total=False)
 
 UserTagPurchaseResponse = TypedDict('UserTagPurchaseResponse', {
@@ -1913,6 +1961,11 @@ UserTagPurchaseResponse = TypedDict('UserTagPurchaseResponse', {
     'recordedAtUtc': 'str',
     'amountMinor': 'int',
     'currency': 'str | None',
+    'period': 'int | None',
+    'locationName': 'str | None',
+    'locationIconKid': 'str | None',
+    'unitName': 'str | None',
+    'unitIconKid': 'str | None',
 }, total=False)
 
 UserTagResponse = TypedDict('UserTagResponse', {

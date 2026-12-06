@@ -1,7 +1,7 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `29850314d08f04b5305090b478cf12d9342fee8377cc21f6c7759dd40684721a`).
-243 operations. Business permissions are enforced by the API.
+Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44e1dd770f728dbb46c643f08208dfe5d127e21dbec3082`).
+245 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
 | --- | --- | --- | --- | --- |
@@ -40,6 +40,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `29850314d08f04b5305
 | `getBankAccountLatestPurchase` | `GetBankAccountLatestPurchase` | GET | `/api/v1/banks/{bankKid}/account/latest-purchase` | Bearer |
 | `getBankAccountReversalStatus` | `GetBankAccountReversalStatus` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` | Bearer |
 | `getBankAccountRevision` | `GetBankAccountRevision` | GET | `/api/v1/banks/{bankKid}/account/revision` | Bearer |
+| `getBankAccountTagStates` | `GetBankAccountTagStates` | GET | `/api/v1/banks/{bankKid}/account/tag-states` | Bearer |
 | `getBankAccount` | `GetBankAccount` | GET | `/api/v1/banks/{bankKid}/account` | Bearer |
 | `getBankBookings` | `GetBankBookings` | GET | `/api/v1/banks/{bankKid}/bookings` | Bearer |
 | `getBankDocumentsCount` | `GetBankDocumentsCount` | GET | `/api/v1/banks/{bankKid}/documents/count` | Bearer |
@@ -157,6 +158,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `29850314d08f04b5305
 | `getPublicWallboard` | `GetPublicWallboard` | GET | `/api/v1/public/wallboard` | Anonymous |
 | `getPublicWidgetPresentation` | `GetPublicWidgetPresentation` | GET | `/api/v1/public/widgets` | Anonymous |
 | `getRecentCameraPhotoMetadata` | `GetRecentCameraPhotoMetadata` | GET | `/api/v1/camera/recent/{id}/metadata` | Bearer |
+| `getResidentLocationAccessLastChange` | `GetResidentLocationAccessLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` | Bearer |
 | `getResidentTagLastChange` | `GetResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` | Bearer |
 | `getSearchBank` | `GetSearchBank` | GET | `/api/v1/search/banks/{bankKid}` | Bearer |
 | `getServiceCount` | `GetServiceCount` | GET | `/api/v1/services/count` | Bearer |

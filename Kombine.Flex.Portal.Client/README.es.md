@@ -1,4 +1,4 @@
-La versión 0.38.3 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
+La versión 0.38.4 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
 
 La versión 0.38.1 agrega la vista previa autorizada de WashDoc e incluye los códigos de error de CycleInfo.
 

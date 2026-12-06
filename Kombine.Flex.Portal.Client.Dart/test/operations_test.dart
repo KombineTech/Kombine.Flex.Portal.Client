@@ -32,11 +32,12 @@ void main() {
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
       expect(request.url.queryParametersAll["userKid"], <Object?>["fixture"]);
-      return http.Response(encodeApiJson(<String, Object?>{"date": null, "timeZone": null}), 200);
+      expect(request.url.queryParametersAll["includeDetails"], <Object?>["false"]);
+      return http.Response(encodeApiJson(<String, Object?>{"date": null, "timeZone": null, "purchase": <String, Object?>{"recordedAtUtc": "2026-10-20T10:00:00Z", "locationName": null, "locationIconKid": null, "unitName": null, "unitIconKid": null, "entryKid": null, "period": null}}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
-    final result = await client.getBankAccountLatestPurchase(bankKid: "fixture /\u00e6?&", userKid: "fixture");
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"date": null, "timeZone": null}));
+    final result = await client.getBankAccountLatestPurchase(bankKid: "fixture /\u00e6?&", userKid: "fixture", includeDetails: false);
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"date": null, "timeZone": null, "purchase": <String, Object?>{"recordedAtUtc": "2026-10-20T10:00:00Z", "locationName": null, "locationIconKid": null, "unitName": null, "unitIconKid": null, "entryKid": null, "period": null}}));
     expect(sends, 1);
   });
 
@@ -108,6 +109,25 @@ void main() {
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getBankAccountEntryTag(bankKid: "fixture /\u00e6?&", entryKid: "fixture /\u00e6?&", period: 7);
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"userKid": null, "tagKid": null, "number": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetBankAccountTagStates", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/account/tag-states");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["entryKid"], <Object?>["fixture"]);
+      expect(request.url.queryParametersAll["period"], <Object?>["7"]);
+      return http.Response(encodeApiJson(<Object?>[<String, Object?>{"kid": null, "period": 7, "state": null}]), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getBankAccountTagStates(bankKid: "fixture /\u00e6?&", entryKid: <String>["fixture"], period: <int>[7]);
+    expect(encodeApiJson(result), encodeApiJson(<Object?>[<String, Object?>{"kid": null, "period": 7, "state": null}]));
     expect(sends, 1);
   });
 
@@ -560,6 +580,24 @@ void main() {
     expect(sends, 1);
   });
 
+  test("wire GetResidentLocationAccessLastChange", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/users/fixture%20%2F%C3%A6%3F%26/locations/fixture%20%2F%C3%A6%3F%26/last-change");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<String, Object?>{"state": null, "changedAtUtc": null, "changedBy": null, "changedByIconKid": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getResidentLocationAccessLastChange(bankKid: "fixture /\u00e6?&", userKid: "fixture /\u00e6?&", locationKid: "fixture /\u00e6?&");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"state": null, "changedAtUtc": null, "changedBy": null, "changedByIconKid": null}));
+    expect(sends, 1);
+  });
+
   test("wire GetResidentTagLastChange", () async {
     var sends = 0;
     final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
@@ -569,12 +607,12 @@ void main() {
       expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/users/fixture%20%2F%C3%A6%3F%26/tags/fixture%20%2F%C3%A6%3F%26/last-change");
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
-
-      return http.Response(encodeApiJson(<String, Object?>{"changedAtUtc": null, "changedBy": null, "addedAtUtc": null, "addedBy": null, "latestPurchase": <String, Object?>{"entryKid": null, "recordedAtUtc": "2026-10-20T10:00:00Z", "amountMinor": BigInt.parse('9007199254740993'), "currency": null}, "state": null}), 200);
+      expect(request.url.queryParametersAll["includePreviousOwners"], <Object?>["false"]);
+      return http.Response(encodeApiJson(<String, Object?>{"changedAtUtc": null, "changedBy": null, "addedAtUtc": null, "addedBy": null, "latestPurchase": <String, Object?>{"entryKid": null, "recordedAtUtc": "2026-10-20T10:00:00Z", "amountMinor": BigInt.parse('9007199254740993'), "currency": null, "period": null, "locationName": null, "locationIconKid": null, "unitName": null, "unitIconKid": null}, "state": null, "changedByIconKid": null, "previousOwners": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
-    final result = await client.getResidentTagLastChange(bankKid: "fixture /\u00e6?&", userKid: "fixture /\u00e6?&", tagKid: "fixture /\u00e6?&");
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"changedAtUtc": null, "changedBy": null, "addedAtUtc": null, "addedBy": null, "latestPurchase": <String, Object?>{"entryKid": null, "recordedAtUtc": "2026-10-20T10:00:00Z", "amountMinor": BigInt.parse('9007199254740993'), "currency": null}, "state": null}));
+    final result = await client.getResidentTagLastChange(bankKid: "fixture /\u00e6?&", userKid: "fixture /\u00e6?&", tagKid: "fixture /\u00e6?&", includePreviousOwners: false);
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"changedAtUtc": null, "changedBy": null, "addedAtUtc": null, "addedBy": null, "latestPurchase": <String, Object?>{"entryKid": null, "recordedAtUtc": "2026-10-20T10:00:00Z", "amountMinor": BigInt.parse('9007199254740993'), "currency": null, "period": null, "locationName": null, "locationIconKid": null, "unitName": null, "unitIconKid": null}, "state": null, "changedByIconKid": null, "previousOwners": null}));
     expect(sends, 1);
   });
 
@@ -1283,10 +1321,11 @@ void main() {
       expect(request.url.queryParametersAll["fields"], <Object?>["fixture"]);
       expect(request.url.queryParametersAll["includeCoordinates"], <Object?>["false"]);
       expect(request.url.queryParametersAll["bankKid"], <Object?>["fixture"]);
+      expect(request.url.queryParametersAll["includeBankStatus"], <Object?>["false"]);
       return http.Response(encodeApiJson(<String, Object?>{"items": null, "nextCursor": null, "hasAllBanksAccess": false, "fields": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
-    final result = await client.getLocations(pageSize: 7, cursor: "fixture", filter: "fixture", sort: "fixture", direction: "fixture", enabledOnly: false, fields: "fixture", includeCoordinates: false, bankKid: "fixture");
+    final result = await client.getLocations(pageSize: 7, cursor: "fixture", filter: "fixture", sort: "fixture", direction: "fixture", enabledOnly: false, fields: "fixture", includeCoordinates: false, bankKid: "fixture", includeBankStatus: false);
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null, "nextCursor": null, "hasAllBanksAccess": false, "fields": null}));
     expect(sends, 1);
   });
@@ -1774,11 +1813,11 @@ void main() {
       expect(request.headers['authorization'], "Bearer fixture-token");
       expect(request.body, encodeApiJson(<String, Object?>{"value": null, "expectedRevision": null}));
       expect(request.headers['content-type'], contains('application/json'));
-      return http.Response(encodeApiJson(<String, Object?>{"field": null, "name": null, "organisation": null, "email": null, "iconKid": null, "gravatarUrl": null, "availableIcons": null, "enabled": null, "deleted": false, "deletedMs2000": BigInt.parse('9007199254740993'), "deletedAt": null, "retentionDays": 7, "profileRevision": null, "canEditProfile": false}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"field": null, "name": null, "organisation": null, "email": null, "iconKid": null, "gravatarUrl": null, "availableIcons": null, "enabled": null, "deleted": false, "deletedMs2000": BigInt.parse('9007199254740993'), "deletedAt": null, "retentionDays": 7, "activationCodePdfTemplate": null, "profileRevision": null, "canEditProfile": false}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.setManagerProfileField(managerKid: "fixture /\u00e6?&", field: "fixture /\u00e6?&", body: <String, Object?>{"value": null, "expectedRevision": null});
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"field": null, "name": null, "organisation": null, "email": null, "iconKid": null, "gravatarUrl": null, "availableIcons": null, "enabled": null, "deleted": false, "deletedMs2000": BigInt.parse('9007199254740993'), "deletedAt": null, "retentionDays": 7, "profileRevision": null, "canEditProfile": false}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"field": null, "name": null, "organisation": null, "email": null, "iconKid": null, "gravatarUrl": null, "availableIcons": null, "enabled": null, "deleted": false, "deletedMs2000": BigInt.parse('9007199254740993'), "deletedAt": null, "retentionDays": 7, "activationCodePdfTemplate": null, "profileRevision": null, "canEditProfile": false}));
     expect(sends, 1);
   });
 
@@ -1812,11 +1851,11 @@ void main() {
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
 
-      return http.Response(encodeApiJson(<String, Object?>{"kid": null, "name": null, "email": null, "resourceGrants": null, "tabs": null, "iconKid": null, "gravatarUrl": null, "organisation": null, "enabled": null, "deleted": false, "deletedAt": null, "lastActiveAt": null, "operationPermissions": null, "retentionDays": 7, "isCurrentManager": false, "canEditPermissions": false, "canEditTabs": false, "canEditProfile": false, "profileRevision": null, "tabsRevision": null, "kidsRevision": null, "canEditKids": false, "availableTabs": null, "availableIcons": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"kid": null, "name": null, "email": null, "resourceGrants": null, "tabs": null, "iconKid": null, "gravatarUrl": null, "organisation": null, "enabled": null, "deleted": false, "deletedAt": null, "lastActiveAt": null, "operationPermissions": null, "retentionDays": 7, "activationCodePdfTemplate": null, "isCurrentManager": false, "canEditPermissions": false, "canEditTabs": false, "canEditProfile": false, "profileRevision": null, "tabsRevision": null, "kidsRevision": null, "canEditKids": false, "availableTabs": null, "availableIcons": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getManager(managerKid: "fixture /\u00e6?&");
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "name": null, "email": null, "resourceGrants": null, "tabs": null, "iconKid": null, "gravatarUrl": null, "organisation": null, "enabled": null, "deleted": false, "deletedAt": null, "lastActiveAt": null, "operationPermissions": null, "retentionDays": 7, "isCurrentManager": false, "canEditPermissions": false, "canEditTabs": false, "canEditProfile": false, "profileRevision": null, "tabsRevision": null, "kidsRevision": null, "canEditKids": false, "availableTabs": null, "availableIcons": null}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "name": null, "email": null, "resourceGrants": null, "tabs": null, "iconKid": null, "gravatarUrl": null, "organisation": null, "enabled": null, "deleted": false, "deletedAt": null, "lastActiveAt": null, "operationPermissions": null, "retentionDays": 7, "activationCodePdfTemplate": null, "isCurrentManager": false, "canEditPermissions": false, "canEditTabs": false, "canEditProfile": false, "profileRevision": null, "tabsRevision": null, "kidsRevision": null, "canEditKids": false, "availableTabs": null, "availableIcons": null}));
     expect(sends, 1);
   });
 

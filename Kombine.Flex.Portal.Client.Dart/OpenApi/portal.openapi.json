@@ -139,6 +139,7 @@
           "Accounts"
         ],
         "summary": "Returns the local date of the resident's newest authorized purchase, or null when there is none.",
+        "description": "Set includeDetails to return the purchase time, posting identity and authorized location and unit labels and icons.",
         "operationId": "GetBankAccountLatestPurchase",
         "parameters": [
           {
@@ -154,6 +155,14 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "includeDetails",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -807,6 +816,143 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/banks/{bankKid}/account/tag-states": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Returns the current resident-side state for tags on up to 20 authorized postings.",
+        "description": "Each entryKid has a period at the same index. Unavailable postings and tags are omitted.",
+        "operationId": "GetBankAccountTagStates",
+        "parameters": [
+          {
+            "name": "bankKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryKid",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountTagStateResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountTagStateResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountTagStateResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "text/plain": {
                 "schema": {
@@ -4631,6 +4777,151 @@
         ]
       }
     },
+    "/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change": {
+      "get": {
+        "tags": [
+          "BankUsers"
+        ],
+        "summary": "Read the current recorded access and its audit information for a visible resident and location.",
+        "operationId": "GetResidentLocationAccessLastChange",
+        "parameters": [
+          {
+            "name": "bankKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLocationAccessLastChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLocationAccessLastChangeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLocationAccessLastChangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change": {
       "get": {
         "tags": [
@@ -4662,6 +4953,14 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "includePreviousOwners",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -4958,7 +5257,7 @@
           "BankUsers"
         ],
         "summary": "Read one page of users for a bank.",
-        "description": "### Access and visibility\r\n            \r\n- Requires **Users2 (53)**, **User Read** and a matching tenant/bank/location grant.\r\n- An exact **userKid** lookup also accepts **UserFinder1 (77)** instead of Users2; bulk lists still require Users2.\r\n- Location-only grants include **Access** and **NoAccess** associations; other locations are removed from the response.\r\n- Ordinary users only, including `eUserId.UsersLast`. Deleted users follow **RetentionDays**.\r\n- `email` is the current Log7 `eSetting.Email` (2800), decoded from JSON or legacy plain text.\r\n- `sms` is the current Log7 `eSetting.SMS` number, decoded without changing its format. Missing email/SMS values are empty.\r\n            \r\n### Paging\r\n            \r\n- `pageSize`: **1–250**, default **25**. Copy `previousCursor` or `nextCursor` unchanged into `cursor`.\r\n- Cursors are shareable positions, not credentials.\r\n- Keep filters, sort and direction unchanged while using a cursor. Restart **without a cursor** when changing them.\r\n            \r\n### Ordering\r\n            \r\n- `sort`: `identity` (legacy default, ascending only), `number`, `name`, `location` or `deleted`.\r\n- `direction`: `asc` or `desc`. User identity breaks ties.\r\n- Number orders numeric values before text. Text comparison is ordinal and case-insensitive.\r\n- Location uses the lowest permitted Access/NoAccess location. Missing values and not-deleted users sort first in ascending order.\r\n- Sorted mode uses a **four-setting index cached for one minute** and reads details only for the selected page.\r\n            \r\n### Text and identity filters\r\n            \r\n- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.\r\n- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.\r\n- Filtering precedes paging and uses the shared sorting index.\r\n- `userKid` selects exactly one ordinary bank user and cannot be combined with `filter` or `cursor`.\r\n- The same Tab, scope, operation and retention checks apply. Missing or inaccessible users return empty items.\r\n            \r\n### Location and deletion filters\r\n            \r\n- `locationKid` filters an authorized location in the same bank, including Access and NoAccess associations.\r\n- Repeat `locationKids` for up to 1000 authorized locations; residents matching any selected association are included.\r\n- `deleted`: `all` (default), `active`, `deleted` or `no-access`.\r\n- `no-access` means no recorded Access in any manager-visible location. Empty lists and NoAccess-only lists match; hidden locations do not affect the result.\r\n- Existing visibility and deletion retention still apply. `locationKid` remains an additional association filter.\r\n            \r\n### Cache and scan limits\r\n            \r\n- Every request rechecks access. Data may be cached for **60 seconds**. No total count is queried.\r\n- Legacy identity mode examines at most **1,000 candidates**. `scanLimitReached` may accompany an empty or short page; follow `nextCursor` to continue.\r\n- Concurrent changes are not a transactionally frozen snapshot.\r\n- `includeActivationCode=true` adds `canReadActivationCodes` and each active resident's `activationCode`\r\n  when the caller has Users2, bank-wide User Read and User Create. Treat codes as credentials.\r\n  Codes are omitted by default, without the required access, or if the resident is no longer active.",
+        "description": "### Access and visibility\r\n            \r\n- Requires **Users2 (53)**, **User Read** and a matching tenant/bank/location grant.\r\n- An exact **userKid** lookup also accepts **UserFinder1 (77)** instead of Users2; bulk lists still require Users2.\r\n- Location-only grants include **Access** and **NoAccess** associations; other locations are removed from the response.\r\n- Ordinary users only, including `eUserId.UsersLast`. Deleted users follow **RetentionDays**.\r\n- `email` is the current Log7 `eSetting.Email` (2800), decoded from JSON or legacy plain text.\r\n- `sms` is the current Log7 `eSetting.SMS` number, decoded without changing its format. Missing email/SMS values are empty.\r\n            \r\n### Paging\r\n            \r\n- `pageSize`: **1–250**, default **25**. Copy `previousCursor` or `nextCursor` unchanged into `cursor`.\r\n- Cursors are shareable positions, not credentials.\r\n- Keep filters, sort and direction unchanged while using a cursor. Restart **without a cursor** when changing them.\r\n            \r\n### Ordering\r\n            \r\n- `sort`: `identity` (legacy default, ascending only), `number`, `name`, `location` or `deleted`.\r\n- `direction`: `asc` or `desc`. User identity breaks ties.\r\n- Number orders numeric values before text. Text comparison is ordinal and case-insensitive.\r\n- Location uses the lowest permitted Access/NoAccess location. Missing values and not-deleted users sort first in ascending order.\r\n- Sorted mode uses a **four-setting index cached for one minute** and reads details only for the selected page.\r\n            \r\n### Text and identity filters\r\n            \r\n- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.\r\n- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.\r\n- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.\r\n- Filtering precedes paging and uses the shared sorting index.\r\n- `userKid` selects exactly one ordinary bank user and cannot be combined with `filter` or `cursor`.\r\n- The same Tab, scope, operation and retention checks apply. Missing or inaccessible users return empty items.\r\n            \r\n### Location and deletion filters\r\n            \r\n- `locationKid` filters an authorized location in the same bank, including Access and NoAccess associations.\r\n- Repeat `locationKids` for up to 1000 authorized locations; residents matching any selected association are included.\r\n- `deleted`: `all` (default), `active`, `deleted` or `no-access`.\r\n- `no-access` means no recorded Access in any manager-visible location. Empty lists and NoAccess-only lists match; hidden locations do not affect the result.\r\n- Existing visibility and deletion retention still apply. `locationKid` remains an additional association filter.\r\n            \r\n### Cache and scan limits\r\n            \r\n- Every request rechecks access. Data may be cached for **60 seconds**. No total count is queried.\r\n- Legacy identity mode examines at most **1,000 candidates**. `scanLimitReached` may accompany an empty or short page; follow `nextCursor` to continue.\r\n- Concurrent changes are not a transactionally frozen snapshot.\r\n- `includeActivationCode=true` adds `canReadActivationCodes` and each active resident's `activationCode`\r\n  when the caller has Users2, bank-wide User Read and User Create. Treat codes as credentials.\r\n  Codes are omitted by default, without the required access, or if the resident is no longer active.",
         "operationId": "GetBankUsers",
         "parameters": [
           {
@@ -10043,7 +10342,7 @@
                       "enabled": true,
                       "deleted": false,
                       "deletedAt": null,
-                      "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
+                      "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
                     }
                   ],
                   "nextCursor": null
@@ -10206,7 +10505,7 @@
                     "enabled": true,
                     "deleted": false,
                     "deletedAt": null,
-                    "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
+                    "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
                   },
                   "canEditIcon": true,
                   "iconRevision": "5CE7200DE215F47D73E8C782F447813306BD7DD66F0C468AD961D92D0C950FDE",
@@ -10778,7 +11077,7 @@
           "Locations"
         ],
         "summary": "List accessible locations with parent banks, Visma customer numbers and authorized activation codes.",
-        "description": "### Authorization and data\r\nRequires an active manager, Locations1 (65), Bank Read, Location Read and site/bank/location grants.\r\nEvery page rechecks the current bounded manager snapshot. Location-only grants never reveal sibling locations.\r\nReads only the site's Log24; BankId must be at least 1000. Discovery requires Name, Icon, VismaCustNo, Enabled or Deleted.\r\nAn explicit site-wide grant lists all states, including disabled locations and deletions outside RetentionDays.\r\nLimited grants require the location's Enabled value to be exactly 1 (missing/other values are hidden).\r\nFor limited grants, both bank and location deletion follow RetentionDays: zero or an inclusive window ending now;\r\nmissing Deleted means zero, malformed/future values are hidden. All filtering precedes paging.\r\nEnabled is true only for stored 1. Deleted is null when malformed, otherwise indicates a positive MS2000 value.\r\nDeletedAt is the corresponding UTC timestamp, or null for zero, invalid or unrepresentable values.\r\nBankKid and Kid are canonical identifiers. Missing names/VismaCustNo are empty, invalid icons use bank_building/house.\r\nHasAllBanksAccess indicates an explicit site-wide grant. Both activation codes require this grant;\r\nBankActivationCode additionally requires Bank Create and LocationActivationCode requires Location Create.\r\nOtherwise the code is null. A displayed code never grants API permission.\r\n            \r\n### Optional columns\r\nfields: comma-separated vismaCustNo, bankActivationCode, locationActivationCode, address, zip, longitude, latitude,\r\nteltonikaSms, alternativeBankName, mask, timeZone, online, lastContactAt.\r\nText filtering also searches all selected stored columns before pagination; unselected extra columns do not match.\r\nDecimal coordinates and gift amounts accept dot/comma; date searches accept ISO or dd.MM.yyyy/dd-MM-yyyy, UTC for contacts.\r\nbankName is an optional selection marker for showing the bank name and bank icon together after the location in the portal. Core bank identity properties remain populated.\r\nBilling fields (also accepted as sort keys): vismaCrAcNo, vismaInvoiceVersion, vismaOrdre, vismaPNTurnover, vismaPNSettlement, vismaSettlement, vismaVAT, vismaServiceKey, vismaStart, vismaNote, hiddenNote, vismaGuaranteeMonth, vismaGuaranteeUnder, vismaGuarantee, vismaGuaranteeCustomer, vismaGuaranteeOver, gift, giftBegin, giftEnd, giftSplit, giftPN, soapEnd.\r\nSoapEnd reads location-owned eSetting.SoapEnd (3025) as legacy date text, like vismaStart; it is not MS2000 and sorts as stored text.\r\nGiftPN uses legacy location setting 1620 (the shared enum calls this identity DurationIsETA for units).\r\nBilling fields return location-owned stored text; omitted fields are null, selected missing fields are empty.\r\nTeltonikaSms, alternativeBankName, mask and timeZone are location-owned TeltonikaSMS, Bank, Access and TimeZone settings, returned as stored text without inheritance.\r\nMissing selected text is empty; unselected text is null. Preserve mask syntax, phone prefixes and legacy time-zone codes (100 means UTC+1).\r\nOmitted/empty means core identifiers, status, names and icons only; unselected properties are null.\r\nAddress and Zip are location-owned settings without bank fallback. Coordinates are decimal degrees (stored microdegrees / 1,000,000), null when missing/invalid.\r\nOnly selected settings are joined, plus the sort setting and VismaCustNo when required for search. Codes retain all scope/Create checks.\r\nincludeCoordinates=true additionally returns latitude/longitude for map presentation without adding them to text search.\r\nDefaults to false; keep it unchanged across cursor requests. Authorization and coordinate null/degree rules are unchanged.\r\nThe response fields array names the requested columns. Keep fields unchanged across cursor requests; order and duplicates do not matter.\r\n            \r\nOnline and LastContactAt read the tenant-bound Alive table only when selected or sorted, for Log24-discovered visible main units (Alive.UnitId = Alive.MainId).\r\nOnline is false if any is offline, true only for a nonempty entirely known-online set, otherwise null.\r\nLastContactAt is the latest MS2000 in (0,now], returned as UTC ISO 8601; absent/invalid contacts are null.\r\nIt means last contact, not last machine run. Deleted units follow RetentionDays; orphan Alive rows do not contribute.\r\n            \r\n### Search, sorting and paging\r\nbankKid: optional canonical bank KID in this tenant; intersects current grants before filtering/paging.\r\nNever broadens access or changes all-bank privileges. Repeat it unchanged with cursors; invalid/wrong-tenant KIDs return 400 invalid-bank.\r\npageSize: 1–250, default 50. filter: at most 128 characters, literal case/accent-insensitive substring of bank name,\r\nlocation name or VismaCustNo. Exact canonical/readable/site-relative bank and location KIDs are supported.\r\nComplete bank/location activation codes match only when the caller could view that code; bank codes include tenant,\r\nlocation codes use the trusted site tenant. No cross-tenant reads. Empty filter lists all accessible locations.\r\nsort: name (default), bankName, vismaCustNo, address, zip, longitude, latitude, teltonikaSms,\r\nalternativeBankName, mask, timeZone, online, lastContactAt, bankActivationCode or locationActivationCode;\r\ndirection: asc (default) or desc. MySQL utf8mb4_general_ci\r\ntext ordering precedes LIMIT. Coordinates (validated microdegrees) and legacy timeZone sort numerically;\r\nOnline sorts unknown/offline/online; lastContactAt sorts chronologically; missing/invalid numeric values sort first ascending and last descending. Gift, giftBegin and giftEnd also sort numerically; other settings sort as text.\r\nCodes sort numerically using FlexActivation: stream authorized matching rows and retain at most pageSize+1 candidates.\r\nCode sorts may take longer on large result sets; narrow filter when needed. No full catalogue is retained in memory.\r\nSorting codes requires permission to see that code (otherwise 403 missing-code-access).\r\nNumeric bank/location identities break ties in the same direction for every sort.\r\nFollow nextCursor until null; cursors are protected, expire after 15 minutes and are bound to tenant, manager,\r\nresource grants, retention, filter, enabledOnly, sort, direction (page size may change). Restart without a cursor when these change.\r\nenabledOnly: false by default. When true, exclude locations whose Enabled is not exactly 1 before paging.\r\nThis narrows the authorized view only; deletion/retention rules and activation-code permissions remain unchanged.\r\nConcurrent edits are not a frozen snapshot; renamed rows may move. No count or full catalogue is returned.\r\n            \r\n### Errors\r\n400: invalid-bank, invalid-page, invalid-filter, invalid-sort, invalid-fields, invalid-cursor. 401: invalid/revoked session.\r\n403: missing-banks-tab, missing-bank-read, missing-location-read, missing-resource-access, missing-code-access.\r\n503 locations-unavailable: storage unavailable or the 12-second deadline elapsed. Retry manually. No-store.",
+        "description": "### Authorization and data\r\nRequires an active manager, Locations1 (65), Bank Read, Location Read and site/bank/location grants.\r\nEvery page rechecks the current bounded manager snapshot. Location-only grants never reveal sibling locations.\r\nReads only the site's Log24; BankId must be at least 1000. Discovery requires Name, Icon, VismaCustNo, Enabled or Deleted.\r\nAn explicit site-wide grant lists all states, including disabled locations and deletions outside RetentionDays.\r\nLimited grants require the location's Enabled value to be exactly 1 (missing/other values are hidden).\r\nFor limited grants, both bank and location deletion follow RetentionDays: zero or an inclusive window ending now;\r\nmissing Deleted means zero, malformed/future values are hidden. All filtering precedes paging.\r\nEnabled is true only for stored 1. Deleted is null when malformed, otherwise indicates a positive MS2000 value.\r\nDeletedAt is the corresponding UTC timestamp, or null for zero, invalid or unrepresentable values.\r\nBankKid and Kid are canonical identifiers. Missing names/VismaCustNo are empty, invalid icons use bank_building/house.\r\nHasAllBanksAccess indicates an explicit site-wide grant. Both activation codes require this grant;\r\nBankActivationCode additionally requires Bank Create and LocationActivationCode requires Location Create.\r\nOtherwise the code is null. A displayed code never grants API permission.\r\n            \r\n### Optional columns\r\nfields: comma-separated vismaCustNo, bankActivationCode, locationActivationCode, address, zip, longitude, latitude,\r\nteltonikaSms, alternativeBankName, mask, timeZone, online, lastContactAt.\r\nText filtering also searches all selected stored columns before pagination; unselected extra columns do not match.\r\nDecimal coordinates and gift amounts accept dot/comma; date searches accept ISO or dd.MM.yyyy/dd-MM-yyyy, UTC for contacts.\r\nbankName is an optional selection marker for showing the bank name and bank icon together after the location in the portal. Core bank identity properties remain populated.\r\nBilling fields (also accepted as sort keys): vismaCrAcNo, vismaInvoiceVersion, vismaOrdre, vismaPNTurnover, vismaPNSettlement, vismaSettlement, vismaVAT, vismaServiceKey, vismaStart, vismaNote, hiddenNote, vismaGuaranteeMonth, vismaGuaranteeUnder, vismaGuarantee, vismaGuaranteeCustomer, vismaGuaranteeOver, gift, giftBegin, giftEnd, giftSplit, giftPN, soapEnd.\r\nSoapEnd reads location-owned eSetting.SoapEnd (3025) as legacy date text, like vismaStart; it is not MS2000 and sorts as stored text.\r\nGiftPN uses legacy location setting 1620 (the shared enum calls this identity DurationIsETA for units).\r\nBilling fields return location-owned stored text; omitted fields are null, selected missing fields are empty.\r\nTeltonikaSms, alternativeBankName, mask and timeZone are location-owned TeltonikaSMS, Bank, Access and TimeZone settings, returned as stored text without inheritance.\r\nMissing selected text is empty; unselected text is null. Preserve mask syntax, phone prefixes and legacy time-zone codes (100 means UTC+1).\r\nOmitted/empty means core identifiers, status, names and icons only; unselected properties are null.\r\nAddress and Zip are location-owned settings without bank fallback. Coordinates are decimal degrees (stored microdegrees / 1,000,000), null when missing/invalid.\r\nOnly selected settings are joined, plus the sort setting and VismaCustNo when required for search. Codes retain all scope/Create checks.\r\nincludeCoordinates=true additionally returns latitude/longitude for map presentation without adding them to text search.\r\nIt defaults to false. Authorization and coordinate null/degree rules are unchanged.\r\nThe optional unitIcons field returns canonical KID, name and icon for every retention-visible unit in a visible location.\r\nFor an exact bank, each unit includes its Alive status and a colored icon. The synchronized state uses the unit's Log24\r\nInSync timestamp after the scheduled settlement, and is only available to managers who may read the bank's settlement.\r\nIt requires Unit Read, uses the current page's authorized locations only, and is not a search or sort field.\r\nincludeBankStatus=true additionally returns each visible location's aggregate icon status for an exact bank with Unit Read.\r\nOffline units take precedence over online units. Locations with neither receive the green icon.\r\nincludeBankStatus defaults to false. Keep both options unchanged when using a cursor.\r\nThe response fields array names the requested columns. Keep fields unchanged across cursor requests; order and duplicates do not matter.\r\n            \r\nOnline and LastContactAt read the tenant-bound Alive table only when selected or sorted, for Log24-discovered visible main units (Alive.UnitId = Alive.MainId).\r\nOnline is false if any is offline, true only for a nonempty entirely known-online set, otherwise null.\r\nLastContactAt is the latest MS2000 in (0,now], returned as UTC ISO 8601; absent/invalid contacts are null.\r\nIt means last contact, not last machine run. Deleted units follow RetentionDays; orphan Alive rows do not contribute.\r\n            \r\n### Search, sorting and paging\r\nbankKid: optional canonical bank KID in this tenant; intersects current grants before filtering/paging.\r\nNever broadens access or changes all-bank privileges. Repeat it unchanged with cursors; invalid/wrong-tenant KIDs return 400 invalid-bank.\r\npageSize: 1–250, default 50. filter: at most 128 characters, literal case/accent-insensitive substring of bank name,\r\nlocation name or VismaCustNo. Exact canonical/readable/site-relative bank and location KIDs are supported.\r\nComplete bank/location activation codes match only when the caller could view that code; bank codes include tenant,\r\nlocation codes use the trusted site tenant. No cross-tenant reads. Empty filter lists all accessible locations.\r\nsort: name (default), bankName, vismaCustNo, address, zip, longitude, latitude, teltonikaSms,\r\nalternativeBankName, mask, timeZone, online, lastContactAt, bankActivationCode or locationActivationCode;\r\ndirection: asc (default) or desc. MySQL utf8mb4_general_ci\r\ntext ordering precedes LIMIT. Coordinates (validated microdegrees) and legacy timeZone sort numerically;\r\nOnline sorts unknown/offline/online; lastContactAt sorts chronologically; missing/invalid numeric values sort first ascending and last descending. Gift, giftBegin and giftEnd also sort numerically; other settings sort as text.\r\nCodes sort numerically using FlexActivation: stream authorized matching rows and retain at most pageSize+1 candidates.\r\nCode sorts may take longer on large result sets; narrow filter when needed. No full catalogue is retained in memory.\r\nSorting codes requires permission to see that code (otherwise 403 missing-code-access).\r\nNumeric bank/location identities break ties in the same direction for every sort.\r\nFollow nextCursor until null; cursors are protected, expire after 15 minutes and are bound to tenant, manager,\r\nresource grants, retention, filter, enabledOnly, sort, direction (page size may change). Restart without a cursor when these change.\r\nenabledOnly: false by default. When true, exclude locations whose Enabled is not exactly 1 before paging.\r\nThis narrows the authorized view only; deletion/retention rules and activation-code permissions remain unchanged.\r\nConcurrent edits are not a frozen snapshot; renamed rows may move. No count or full catalogue is returned.\r\n            \r\n### Errors\r\n400: invalid-bank, invalid-page, invalid-filter, invalid-sort, invalid-fields, invalid-cursor. 401: invalid/revoked session.\r\n403: missing-banks-tab, missing-bank-read, missing-location-read, missing-resource-access, missing-code-access.\r\n503 locations-unavailable: storage unavailable or the 12-second deadline elapsed. Retry manually. No-store.",
         "operationId": "GetLocations",
         "parameters": [
           {
@@ -10848,6 +11147,14 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "includeBankStatus",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -13681,13 +13988,13 @@
                       "enabled": true,
                       "deleted": false,
                       "deletedAt": null,
-                      "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
+                      "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
                       "retentionDays": 30,
                       "canEditPermissions": true,
                       "canEditTabs": true,
                       "isCurrentManager": false,
                       "canEditProfile": true,
-                      "profileRevision": "61461452DAE1676B1E2EA99320D987DF7FB1AB26219A5A0CD3C748F944013A51",
+                      "profileRevision": "B013FF4AA3D195050098417DB9CE583C3E3B24B8B840785BAF9050FF29EF23AE",
                       "tabsRevision": "B8FB8869A5281D0DAD8A15E82DB9A7E6F1C6C89611DB79A276E557F7A6BDEA3E",
                       "operationPermissions": [
                         {
@@ -15063,8 +15370,8 @@
         "tags": [
           "ManagerProfiles"
         ],
-        "summary": "Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon or Email on an administrator.",
-        "description": "### Access\r\n            \r\n- Requires an active account, Managers1 (28), independent Managers Read and Write and whole-tenant access. Own edits require the sole active tenant-wide manager exception. No extra Delete/Rename flag is required for these seven fields.\r\n- Every write rechecks the locked current actor account, credential stamp, tab and permissions, plus target existence and caller deletion retention. No cached edit hint grants access.\r\n            \r\n### Values and saving\r\n            \r\n- Read GetManager and send its profileRevision as expectedRevision. Field names are case-sensitive: Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email. Only the selected field changes.\r\n- Name/Organisation accept a string up to 200 characters with no control characters; empty clears the field. Whitespace and Unicode are preserved. RetentionDays accepts a nonnegative 32-bit integer. Enabled and Deleted accept true/false, not numbers or strings.\r\n- Email accepts one plain ASCII internet address, up to 254 characters. The local part has at most 64 characters without leading/trailing/consecutive dots. The domain requires at least two DNS labels, each 1–63 letters/digits/hyphens without a leading/trailing hyphen; international domains use punycode. Whitespace, controls, quoted local parts, address literals and display-name syntax return 400 invalid-profile-change before storage. This checks format, not mailbox existence. Case is preserved. This changes the login address without changing the password or revoking existing sessions; no verification or invitation message is sent. Existing duplicate-email login behavior is unchanged (email plus password must identify one account). The response includes the confirmed email.\r\n- Icon accepts an exact, case-sensitive eIcon name whose metadata is eIconSubject.Person. Read availableIcons from GetManager; an existing non-Person icon appears first for display only. Numeric values, URLs and new non-Person assignments return 400. Responses include saved icon and updated availableIcons. No-op clicks on the selected legacy icon should not send a write.\r\n- Enabled is stored as 1/0. Deleted=true stores the database server's current MS2000 (milliseconds since 2000-01-01 UTC); Deleted=false stores 0. Repeated true preserves the original deletion time. Clients cannot choose the timestamp; 1 is never written as a new deletion marker.\r\n- Write-time deletion retention and the confirmed canEditProfile hint use that same database clock, so clock differences cannot lock a freshly deleted target that remains within caller retention.\r\n- Uses the shared serializable bank-zero Log7 history writer with actor attribution and verified current-value trigger. Unchanged values add no history. Other settings and the password remain unchanged.\r\n- Update the UI only after a complete valid 200 response. Use its profileRevision for the next edit. canEditProfile=false locks all profile, permission, role and tab controls after own deactivation/deletion or loss of target visibility. Deleting a target with caller RetentionDays=0 hides it on the next read; restoration requires a caller whose existing retention includes it.\r\n            \r\n### Errors and freshness\r\n            \r\n- 400 invalid-manager-kid or invalid-profile-change: foreign/invalid identity, unknown field, invalid type/range, missing revision. 401 requires login. 403 uses the same codes as SetManagerPermission, including own-manager-permissions. 404 manager-not-found includes retention-hidden targets.\r\n- 409 profile-conflict: reread and review before retrying. The revision covers all seven profile fields, including their raw stored forms.\r\n- 503 manager-profile-unavailable or timeout: keep the prior UI and reread before a manual retry. A lost response may follow commit; never retry automatically.\r\n- Actor/target sessions and local directory indexes are invalidated even on uncertain outcomes. Other API instances may retain snapshots for up to 60 seconds. Existing sessions of a disabled/deleted target are denied on their next fresh authorization check. Every write rechecks immediately. The 12-second deadline and sole-manager scan bound apply.",
+        "summary": "Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email or ActivationCodePdfTemplate on an administrator.",
+        "description": "### Access\r\n            \r\n- Requires an active account, Managers1 (28), independent Managers Read and Write and whole-tenant access. Own edits require the sole active tenant-wide manager exception. No extra Delete/Rename flag is required for profile fields.\r\n- Every write rechecks the locked current actor account, credential stamp, tab and permissions, plus target existence and caller deletion retention. No cached edit hint grants access.\r\n            \r\n### Values and saving\r\n            \r\n- Read GetManager and send its profileRevision as expectedRevision. Field names are case-sensitive. Only the selected field changes.\r\n- Name/Organisation accept a string up to 200 characters with no control characters; empty clears the field. Whitespace and Unicode are preserved. RetentionDays accepts a nonnegative 32-bit integer. Enabled and Deleted accept true/false, not numbers or strings.\r\n- Email accepts one plain ASCII internet address, up to 254 characters. The local part has at most 64 characters without leading/trailing/consecutive dots. The domain requires at least two DNS labels, each 1–63 letters/digits/hyphens without a leading/trailing hyphen; international domains use punycode. Whitespace, controls, quoted local parts, address literals and display-name syntax return 400 invalid-profile-change before storage. This checks format, not mailbox existence. Case is preserved. This changes the login address without changing the password or revoking existing sessions; no verification or invitation message is sent. Existing duplicate-email login behavior is unchanged (email plus password must identify one account). The response includes the confirmed email.\r\n- Icon accepts an exact, case-sensitive eIcon name whose metadata is eIconSubject.Person. Read availableIcons from GetManager; an existing non-Person icon appears first for display only. Numeric values, URLs and new non-Person assignments return 400. Responses include saved icon and updated availableIcons. No-op clicks on the selected legacy icon should not send a write.\r\n- ActivationCodePdfTemplate accepts a confirmed activation-letter template ID for the current tenant and environment. Empty clears the selection. This field additionally requires PDF catalog access. Unknown or differently typed template IDs return 400.\r\n- Enabled is stored as 1/0. Deleted=true stores the database server's current MS2000 (milliseconds since 2000-01-01 UTC); Deleted=false stores 0. Repeated true preserves the original deletion time. Clients cannot choose the timestamp; 1 is never written as a new deletion marker.\r\n- Write-time deletion retention and the confirmed canEditProfile hint use that same database clock, so clock differences cannot lock a freshly deleted target that remains within caller retention.\r\n- Uses the shared serializable bank-zero Log7 history writer with actor attribution and verified current-value trigger. Unchanged values add no history. Other settings and the password remain unchanged.\r\n- Update the UI only after a complete valid 200 response. Use its profileRevision for the next edit. canEditProfile=false locks all profile, permission, role and tab controls after own deactivation/deletion or loss of target visibility. Deleting a target with caller RetentionDays=0 hides it on the next read; restoration requires a caller whose existing retention includes it.\r\n            \r\n### Errors and freshness\r\n            \r\n- 400 invalid-manager-kid or invalid-profile-change: foreign/invalid identity, unknown field, invalid type/range, missing revision. 401 requires login. 403 uses the same codes as SetManagerPermission, including own-manager-permissions. 404 manager-not-found includes retention-hidden targets.\r\n- 409 profile-conflict: reread and review before retrying. The revision covers all profile fields, including their raw stored forms.\r\n- 503 manager-profile-unavailable or timeout: keep the prior UI and reread before a manual retry. A lost response may follow commit; never retry automatically.\r\n- Actor/target sessions and local directory indexes are invalidated even on uncertain outcomes. Other API instances may retain snapshots for up to 60 seconds. Existing sessions of a disabled/deleted target are denied on their next fresh authorization check. Every write rechecks immediately. The 12-second deadline and sole-manager scan bound apply.",
         "operationId": "SetManagerProfileField",
         "parameters": [
           {
@@ -15092,7 +15399,7 @@
               },
               "example": {
                 "value": "New display name",
-                "expectedRevision": "BEF2DEB3350739954D4436BA548DE187DF9EC672687ED41C35D4C92C7274C0CD"
+                "expectedRevision": "A6AA40B3B1DCC722BE3E8630DABAC33E98F4B4282095F355D72DB9114E2685BA"
               }
             },
             "text/json": {
@@ -15343,7 +15650,7 @@
                     "user_time",
                     "user_view"
                   ],
-                  "profileRevision": "BE70C7CEB4C321706DA4CAE5322405FFFE96E8AECB40662448DB47B67DED8FFD",
+                  "profileRevision": "BC962F3D5E2C3306949307DE12EF6F0CF5FF50169F3A1E8AE5A8B4A8629197B9",
                   "canEditProfile": true
                 }
               },
@@ -15635,7 +15942,7 @@
           "Managers"
         ],
         "summary": "Read one administrator by canonical manager KID for a workspace shortcut.",
-        "description": "### Access and identity\r\n            \r\n- Uses the same active-session, **Managers1**, **Managers Read** and **whole-tenant grant** requirements as `GetManagers`.\r\n- Reads only this site's `Log7`, bank zero. A bookmark is not permission.\r\n            \r\n### Visibility and result\r\n            \r\n- Disabled administrators remain visible; deletion retention still applies.\r\n- **HTTP 404:** the exact manager is absent or outside retention.\r\n- No passwords or activation credentials are returned.\r\n- `canEditPermissions` is a display hint, never authorization. Your own record is unlocked only for the sole active manager with whole-tenant access and Managers Write; writes recheck this inside the transaction.\r\n- `availableTabs` lists every known eTab except None/Length, with numeric aliases deduplicated and metadata ordering. Includes legacy/unimplemented pages; it does not grant access. Only GetManager includes this catalog.\r\n- `availableIcons` is included only in GetManager: all eIcon names with eIconSubject.Person metadata, ordered by numeric identity. The current display icon is prepended when outside this catalog. It is display-only in that case; new assignments must be Person icons. Missing/unsafe stored filenames display as the user icon without rewriting storage.\r\n- `tabs` remains the selected set. `tabsRevision` covers the complete stored setting, including unknown numbers. Use SetManagerTab with this revision to toggle one tab. `canEditTabs` follows the same fresh-write policy as permission editing.\r\n- `canEditProfile` follows the same policy. `profileRevision` covers Name, Organisation, Enabled, Deleted, RetentionDays, Icon and Email. Use SetManagerProfileField to change one field; deletion time is set by the server in MS2000.\r\n- `operationPermissions` also includes **Service**, from `PermissionService2` (3017). Its flags are independent and do not grant login or permissions in other categories.\r\n- `operationPermissions` includes **Installer** from `PermissionInstaller2`, using the same independent flags and defaults as the other six categories. GetInstallers requires Installer Read, Installers1 and tenant-wide access; GetInstaller uses the same read access and SetInstallerIcon additionally requires Installer Write.",
+        "description": "### Access and identity\r\n            \r\n- Uses the same active-session, **Managers1**, **Managers Read** and **whole-tenant grant** requirements as `GetManagers`.\r\n- Reads only this site's `Log7`, bank zero. A bookmark is not permission.\r\n            \r\n### Visibility and result\r\n            \r\n- Disabled administrators remain visible; deletion retention still applies.\r\n- **HTTP 404:** the exact manager is absent or outside retention.\r\n- No passwords or activation credentials are returned.\r\n- `canEditPermissions` is a display hint, never authorization. Your own record is unlocked only for the sole active manager with whole-tenant access and Managers Write; writes recheck this inside the transaction.\r\n- `availableTabs` lists every known eTab except None/Length, with numeric aliases deduplicated and metadata ordering. Includes legacy/unimplemented pages; it does not grant access. Only GetManager includes this catalog.\r\n- `availableIcons` is included only in GetManager: all eIcon names with eIconSubject.Person metadata, ordered by numeric identity. The current display icon is prepended when outside this catalog. It is display-only in that case; new assignments must be Person icons. Missing/unsafe stored filenames display as the user icon without rewriting storage.\r\n- `tabs` remains the selected set. `tabsRevision` covers the complete stored setting, including unknown numbers. Use SetManagerTab with this revision to toggle one tab. `canEditTabs` follows the same fresh-write policy as permission editing.\r\n- `canEditProfile` follows the same policy. `profileRevision` covers Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email and ActivationCodePdfTemplate. Use SetManagerProfileField to change one field; deletion time is set by the server in MS2000.\r\n- `operationPermissions` also includes **Service**, from `PermissionService2` (3017). Its flags are independent and do not grant login or permissions in other categories.\r\n- `operationPermissions` includes **Installer** from `PermissionInstaller2`, using the same independent flags and defaults as the other six categories. GetInstallers requires Installer Read, Installers1 and tenant-wide access; GetInstaller uses the same read access and SetInstallerIcon additionally requires Installer Write.",
         "operationId": "GetManager",
         "parameters": [
           {
@@ -15670,13 +15977,13 @@
                   "enabled": true,
                   "deleted": false,
                   "deletedAt": null,
-                  "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
+                  "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
                   "retentionDays": 30,
                   "canEditPermissions": true,
                   "canEditTabs": true,
                   "isCurrentManager": false,
                   "canEditProfile": true,
-                  "profileRevision": "61461452DAE1676B1E2EA99320D987DF7FB1AB26219A5A0CD3C748F944013A51",
+                  "profileRevision": "B013FF4AA3D195050098417DB9CE583C3E3B24B8B840785BAF9050FF29EF23AE",
                   "tabsRevision": "B8FB8869A5281D0DAD8A15E82DB9A7E6F1C6C89611DB79A276E557F7A6BDEA3E",
                   "operationPermissions": [
                     {
@@ -16191,6 +16498,16 @@
                     {
                       "id": 88,
                       "name": "PdfUpload1",
+                      "iconKid": ""
+                    },
+                    {
+                      "id": 89,
+                      "name": "AppSimulator1",
+                      "iconKid": ""
+                    },
+                    {
+                      "id": 90,
+                      "name": "PageColors1",
                       "iconKid": ""
                     },
                     {
@@ -26109,7 +26426,7 @@
           "UserChanges"
         ],
         "summary": "Execute a resident command using a workspace revision, or conditionally change the state of one assigned tag or location.",
-        "description": "### Access and revision\r\n            \r\n- Every command requires **Users2**, **User Read** and a **bank-wide grant**.\r\n- Send the `revision` returned by `GetBankUserWorkspace` for standard edits.\r\n- For an existing tag or location, send `expectedState` (the displayed state) and `state` (the requested opposite state), with the matching KID and no revision.\r\n- The comparison runs in the write transaction. An already-applied state returns 200. A changed or unavailable marker returns 409 with code `marker-conflict` and nullable `currentState`.\r\n            \r\n### Required User permissions\r\n            \r\n- **Profile:** Rename / RenameExtrenatId for the changed fields.\r\n- **Icon / attributes:** Write.\r\n- **Icon:** send `action: \"icon\"`, `icon` (an exact eIcon name with eIconSubject.Person metadata) and `revision`.\r\n  Read `availableIcons` from GetBankUserWorkspace; an existing non-Person icon is display-only.\r\n  The confirmed response includes `icon`, `availableIcons`, `canEditIcon` and the new `revision`.\r\n  Numeric values, URLs and non-Person assignments return 400; deleted residents cannot be edited.\r\n- **Delete / restore:** Delete.\r\n- **Replace:** Delete and Create.\r\n- **Create / tag / location:** Create.\r\n            \r\n### Conflicts and synchronization\r\n            \r\n- **HTTP 409:** reload and review the current data before retrying.\r\n- Locking or unlocking a tag and changing location access append controller updates to Log0 in the same transaction as Log7.\r\n  Location access is sent to controllers at the changed location.\r\n- Successful changes schedule existing backend synchronization, not instant hardware confirmation.\r\n- Resident data and synchronization use **Log tables exclusively**. No notification or billing operation is executed.\r\n- Disabled, unconfigured or nontransactional storage returns **HTTP 503**.",
+        "description": "### Access and revision\r\n            \r\n- Every command requires **Users2**, **User Read** and a **bank-wide grant**.\r\n- Send the `revision` returned by `GetBankUserWorkspace` for standard edits.\r\n- For an existing tag or location, send `expectedState` (the displayed state) and `state` (the requested opposite state), with the matching KID and no revision.\r\n- The comparison runs in the write transaction. An already-applied state returns 200. A changed or unavailable marker returns 409 with code `marker-conflict` and nullable `currentState`.\r\n            \r\n### Required User permissions\r\n            \r\n- **Profile:** Rename / RenameExtrenatId for the changed fields.\r\n- **Rename:** Rename. Send `action: \"rename\"`, `name` and `revision` to update only the name.\r\n- **Renumber:** RenameExtrenatId. Send `action: \"renumber\"`, `number` and `revision` to update only the number.\r\n- **Icon / attributes:** Write.\r\n- **Icon:** send `action: \"icon\"`, `icon` (an exact eIcon name with eIconSubject.Person metadata) and `revision`.\r\n  Read `availableIcons` from GetBankUserWorkspace; an existing non-Person icon is display-only.\r\n  The confirmed response includes `icon`, `availableIcons`, `canEditIcon` and the new `revision`.\r\n  Numeric values, URLs and non-Person assignments return 400; deleted residents cannot be edited.\r\n- **Delete / restore:** Delete.\r\n- **Replace:** Delete and Create.\r\n- **Create / tag / location:** Create.\r\n            \r\n### Conflicts and synchronization\r\n            \r\n- **HTTP 409:** reload and review the current data before retrying.\r\n- Locking or unlocking a tag and changing location access append controller updates to Log0 in the same transaction as Log7.\r\n  Location access is sent to controllers at the changed location.\r\n- Successful changes schedule existing backend synchronization, not instant hardware confirmation.\r\n- Resident data and synchronization use **Log tables exclusively**. No notification or billing operation is executed.\r\n- Disabled, unconfigured or nontransactional storage returns **HTTP 503**.",
         "operationId": "ExecuteBankUserCommand",
         "parameters": [
           {
@@ -33072,8 +33389,8 @@
                     }
                   ],
                   "lookbackHours": 1,
-                  "sinceUtc": "2026-09-23T09:00:00+00:00",
-                  "measuredAtUtc": "2026-09-23T10:00:00+00:00"
+                  "sinceUtc": "2026-09-23T11:00:00+02:00",
+                  "measuredAtUtc": "2026-09-23T12:00:00+02:00"
                 }
               },
               "text/json": {
@@ -33131,8 +33448,8 @@
                   "tenantKid": "3E7QAo",
                   "count": 12450,
                   "lookbackDays": 100,
-                  "sinceUtc": "2026-06-15T10:00:00+00:00",
-                  "measuredAtUtc": "2026-09-23T10:00:00+00:00"
+                  "sinceUtc": "2026-06-15T12:00:00+02:00",
+                  "measuredAtUtc": "2026-09-23T12:00:00+02:00"
                 }
               },
               "text/json": {
@@ -33576,6 +33893,44 @@
         "additionalProperties": false,
         "description": "Most frequent authorized currency and the ready-to-render Forbrug icon."
       },
+      "AccountLatestPurchaseDetails": {
+        "type": "object",
+        "properties": {
+          "recordedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationIconKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitName": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitIconKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "entryKid": {
+            "type": "string",
+            "description": "The KID of the posting in the bank account list.",
+            "nullable": true
+          },
+          "period": {
+            "type": "integer",
+            "description": "The posting's period, where zero denotes the open period.",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Presentation details for the resident's latest authorized purchase."
+      },
       "AccountLatestPurchaseResponse": {
         "type": "object",
         "properties": {
@@ -33587,6 +33942,9 @@
           "timeZone": {
             "type": "string",
             "nullable": true
+          },
+          "purchase": {
+            "$ref": "#/components/schemas/AccountLatestPurchaseDetails"
           }
         },
         "additionalProperties": false,
@@ -33719,6 +34077,25 @@
         },
         "additionalProperties": false,
         "description": "Opaque revision of the filtered posting set; not an insertion time, cursor or access grant."
+      },
+      "AccountTagStateResponse": {
+        "type": "object",
+        "properties": {
+          "kid": {
+            "type": "string",
+            "nullable": true
+          },
+          "period": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Current state of the resident tag on a posting identified by its KID and period."
       },
       "AccountTotal": {
         "type": "object",
@@ -34282,6 +34659,21 @@
         },
         "additionalProperties": false,
         "description": "Bank overview location metadata with the same status fields as GetLocations."
+      },
+      "BankLocationUnitStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "iconKid": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Online, synchronized after settlement, or offline. A location with no visible units uses the green variant."
       },
       "BankNavigationResponse": {
         "type": "object",
@@ -36094,6 +36486,17 @@
             "type": "string",
             "description": "API-computed icon identity; use unchanged in the icon image URL.",
             "nullable": true
+          },
+          "unitIcons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationDirectoryUnitIcon"
+            },
+            "description": "Visible units, included only when requested and the manager has Unit Read.",
+            "nullable": true
+          },
+          "bankStatus": {
+            "$ref": "#/components/schemas/BankLocationUnitStatus"
           }
         },
         "additionalProperties": false,
@@ -36126,6 +36529,29 @@
         },
         "additionalProperties": false,
         "description": "One authorized location page. Continue with NextCursor until null."
+      },
+      "LocationDirectoryUnitIcon": {
+        "type": "object",
+        "properties": {
+          "kid": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "iconKid": {
+            "type": "string",
+            "description": "API-computed icon identity; use unchanged in the icon image URL.",
+            "nullable": true
+          },
+          "bankStatus": {
+            "$ref": "#/components/schemas/BankLocationUnitStatus"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Canonical unit identity and its display metadata."
       },
       "LocationIconResponse": {
         "type": "object",
@@ -36507,6 +36933,11 @@
             "description": "The listed manager's RetentionDays: days of visibility after deletion for otherwise authorized records. Missing values default to 10; invalid or negative values become zero. Explicit zero is preserved. Does not alter the caller's retention or schedule deletion.",
             "format": "int32"
           },
+          "activationCodePdfTemplate": {
+            "type": "string",
+            "description": "GetManager with PDF catalog access only: selected activation-letter template ID, or empty when unset.",
+            "nullable": true
+          },
           "isCurrentManager": {
             "type": "boolean",
             "description": "Whether this record belongs to the caller. Own permission edits require the sole active tenant-wide manager exception."
@@ -36521,11 +36952,11 @@
           },
           "canEditProfile": {
             "type": "boolean",
-            "description": "Whether the caller may change Name, Organisation, Enabled, Deleted, RetentionDays, Icon and Email. Same fresh authorization and own-card exception as permission editing."
+            "description": "Whether the caller may edit profile fields. Template selection additionally requires access to the PDF catalog."
           },
           "profileRevision": {
             "type": "string",
-            "description": "Opaque revision of all seven profile settings; send unchanged to SetManagerProfileField.",
+            "description": "Opaque revision of all profile settings; send unchanged to SetManagerProfileField.",
             "nullable": true
           },
           "tabsRevision": {
@@ -36945,7 +37376,7 @@
         "type": "object",
         "properties": {
           "value": {
-            "description": "Name/Organisation: string, maximum 200 characters, no controls. Enabled/Deleted: boolean. RetentionDays: integer 0 through 2147483647. Icon: exact eIcon name with eIconSubject.Person metadata. Email: one nonempty address, maximum 254 characters, no whitespace or controls."
+            "description": "Name/Organisation: string, maximum 200 characters, no controls. Enabled/Deleted: boolean. RetentionDays: integer 0 through 2147483647. Icon: exact eIcon name with eIconSubject.Person metadata. Email: one nonempty address, maximum 254 characters, no whitespace or controls. ActivationCodePdfTemplate: a published activation-letter template ID, or empty to clear."
           },
           "expectedRevision": {
             "type": "string",
@@ -37029,6 +37460,11 @@
             "type": "integer",
             "description": "Saved visibility window for deleted records.",
             "format": "int32"
+          },
+          "activationCodePdfTemplate": {
+            "type": "string",
+            "description": "Confirmed activation-letter template ID when that field was edited, or empty when cleared.",
+            "nullable": true
           },
           "profileRevision": {
             "type": "string",
@@ -40361,6 +40797,34 @@
         "additionalProperties": false,
         "description": "A sensitive resident login URL. Never log, persist, prefetch or share it. ExpiresAtUtc is the legacy admission deadline, not the duration of the resulting eVaskeri session."
       },
+      "UserLocationAccessLastChangeResponse": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "description": "The current Access or NoAccess state.",
+            "nullable": true
+          },
+          "changedAtUtc": {
+            "type": "string",
+            "description": "The last recorded change in UTC, if available.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "changedBy": {
+            "type": "string",
+            "description": "The recorded manager's display name, if available.",
+            "nullable": true
+          },
+          "changedByIconKid": {
+            "type": "string",
+            "description": "The manager's icon, if available.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The resident's recorded location access and available audit details."
+      },
       "UserLocationResponse": {
         "type": "object",
         "properties": {
@@ -40568,10 +41032,45 @@
           "state": {
             "type": "string",
             "nullable": true
+          },
+          "changedByIconKid": {
+            "type": "string",
+            "description": "The latest manager's public icon identity when a display name and configured icon are available.",
+            "nullable": true
+          },
+          "previousOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserTagPreviousOwnerResponse"
+            },
+            "description": "Visible previous residents with this tag recorded in History, when requested.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
         "description": "Latest change and, when retained history confirms it, when and by whom the tag was assigned to the resident."
+      },
+      "UserTagPreviousOwnerResponse": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "Resident number.",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Resident name.",
+            "nullable": true
+          },
+          "iconKid": {
+            "type": "string",
+            "description": "Resident icon.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Display details for a visible former owner of the tag."
       },
       "UserTagPurchaseResponse": {
         "type": "object",
@@ -40590,6 +41089,32 @@
           },
           "currency": {
             "type": "string",
+            "nullable": true
+          },
+          "period": {
+            "type": "integer",
+            "description": "The accounting period that identifies the posting together with its entry KID.",
+            "format": "int32",
+            "nullable": true
+          },
+          "locationName": {
+            "type": "string",
+            "description": "The location's display name, or its number if the label is unavailable.",
+            "nullable": true
+          },
+          "locationIconKid": {
+            "type": "string",
+            "description": "The icon identity for the authorized posting's location.",
+            "nullable": true
+          },
+          "unitName": {
+            "type": "string",
+            "description": "The unit's display name, or its number if the label is unavailable.",
+            "nullable": true
+          },
+          "unitIconKid": {
+            "type": "string",
+            "description": "The icon identity for the authorized posting's unit.",
             "nullable": true
           }
         },

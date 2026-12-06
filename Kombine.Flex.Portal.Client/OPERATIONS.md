@@ -40,6 +40,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetBankAccountLatestPurchaseAsync` | GET | `/api/v1/banks/{bankKid}/account/latest-purchase` |
 | `GetBankAccountReversalStatusAsync` | GET | `/api/v1/banks/{bankKid}/account/reversal-status` |
 | `GetBankAccountRevisionAsync` | GET | `/api/v1/banks/{bankKid}/account/revision` |
+| `GetBankAccountTagStatesAsync` | GET | `/api/v1/banks/{bankKid}/account/tag-states` |
 | `GetBankBookingsAsync` | GET | `/api/v1/banks/{bankKid}/bookings` |
 | `GetBankDocumentsAsync` | GET | `/api/v1/banks/{bankKid}/documents` |
 | `GetBankDocumentsCountAsync` | GET | `/api/v1/banks/{bankKid}/documents/count` |
@@ -156,6 +157,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetPublicWallboardEditorAsync` | GET | `/api/v1/session/me/wallboards/public` |
 | `GetPublicWidgetPresentationAsync` | GET | `/api/v1/public/widgets` |
 | `GetRecentCameraPhotoMetadataAsync` | GET | `/api/v1/camera/recent/{id}/metadata` |
+| `GetResidentLocationAccessLastChangeAsync` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` |
 | `GetResidentTagLastChangeAsync` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
 | `GetSearchBankAsync` | GET | `/api/v1/search/banks/{bankKid}` |
 | `GetServiceAsync` | GET | `/api/v1/services/{serviceKid}` |

@@ -10,7 +10,7 @@ export class PortalClient extends BaseClient {
 
   /** Returns the local date of the resident's newest authorized purchase, or null when there is none. */
   getBankAccountLatestPurchase(bankKid: string, options: Models.GetBankAccountLatestPurchaseOptions = {}, request: RequestOptions = {}): Promise<Models.AccountLatestPurchaseResponse> {
-    return this.send("GetBankAccountLatestPurchase", {"bankKid": bankKid, "userKid": options.userKid}, undefined, request) as Promise<Models.AccountLatestPurchaseResponse>;
+    return this.send("GetBankAccountLatestPurchase", {"bankKid": bankKid, "userKid": options.userKid, "includeDetails": options.includeDetails}, undefined, request) as Promise<Models.AccountLatestPurchaseResponse>;
   }
 
   /** Lists Account2 postings with full-selection totals per currency. */
@@ -26,6 +26,11 @@ export class PortalClient extends BaseClient {
   /** Resolves the tag recorded against one authorized, non-anonymized resident posting. */
   getBankAccountEntryTag(bankKid: string, entryKid: string, options: Models.GetBankAccountEntryTagOptions = {}, request: RequestOptions = {}): Promise<Models.AccountEntryTagResponse> {
     return this.send("GetBankAccountEntryTag", {"bankKid": bankKid, "entryKid": entryKid, "period": options.period}, undefined, request) as Promise<Models.AccountEntryTagResponse>;
+  }
+
+  /** Returns the current resident-side state for tags on up to 20 authorized postings. */
+  getBankAccountTagStates(bankKid: string, options: Models.GetBankAccountTagStatesOptions = {}, request: RequestOptions = {}): Promise<Models.AccountTagStateResponse[]> {
+    return this.send("GetBankAccountTagStates", {"bankKid": bankKid, "entryKid": options.entryKid, "period": options.period}, undefined, request) as Promise<Models.AccountTagStateResponse[]>;
   }
 
   /** Checks current reversal status for at most 50 exact postings visible to the active manager. */
@@ -133,9 +138,14 @@ export class PortalClient extends BaseClient {
     return this.send("GetSearchBank", {"bankKid": bankKid}, undefined, request) as Promise<Models.SearchResults>;
   }
 
+  /** Read the current recorded access and its audit information for a visible resident and location. */
+  getResidentLocationAccessLastChange(bankKid: string, userKid: string, locationKid: string, request: RequestOptions = {}): Promise<Models.UserLocationAccessLastChangeResponse> {
+    return this.send("GetResidentLocationAccessLastChange", {"bankKid": bankKid, "userKid": userKid, "locationKid": locationKid}, undefined, request) as Promise<Models.UserLocationAccessLastChangeResponse>;
+  }
+
   /** Read the most recent change and the confirmed assignment for a tag on a visible resident. */
-  getResidentTagLastChange(bankKid: string, userKid: string, tagKid: string, request: RequestOptions = {}): Promise<Models.UserTagLastChangeResponse> {
-    return this.send("GetResidentTagLastChange", {"bankKid": bankKid, "userKid": userKid, "tagKid": tagKid}, undefined, request) as Promise<Models.UserTagLastChangeResponse>;
+  getResidentTagLastChange(bankKid: string, userKid: string, tagKid: string, options: Models.GetResidentTagLastChangeOptions = {}, request: RequestOptions = {}): Promise<Models.UserTagLastChangeResponse> {
+    return this.send("GetResidentTagLastChange", {"bankKid": bankKid, "userKid": userKid, "tagKid": tagKid, "includePreviousOwners": options.includePreviousOwners}, undefined, request) as Promise<Models.UserTagLastChangeResponse>;
   }
 
   /** Count the complete filtered export selection using the same directory authorization and visibility. */
@@ -310,7 +320,7 @@ export class PortalClient extends BaseClient {
 
   /** List accessible locations with parent banks, Visma customer numbers and authorized activation codes. */
   getLocations(options: Models.GetLocationsOptions = {}, request: RequestOptions = {}): Promise<Models.LocationDirectoryResponse> {
-    return this.send("GetLocations", {"pageSize": options.pageSize, "cursor": options.cursor, "filter": options.filter, "sort": options.sort, "direction": options.direction, "enabledOnly": options.enabledOnly, "fields": options.fields, "includeCoordinates": options.includeCoordinates, "bankKid": options.bankKid}, undefined, request) as Promise<Models.LocationDirectoryResponse>;
+    return this.send("GetLocations", {"pageSize": options.pageSize, "cursor": options.cursor, "filter": options.filter, "sort": options.sort, "direction": options.direction, "enabledOnly": options.enabledOnly, "fields": options.fields, "includeCoordinates": options.includeCoordinates, "bankKid": options.bankKid, "includeBankStatus": options.includeBankStatus}, undefined, request) as Promise<Models.LocationDirectoryResponse>;
   }
 
   /** Count every location matching the same filters, selected search columns and permissions as GetLocations. */
@@ -438,7 +448,7 @@ export class PortalClient extends BaseClient {
     return this.send("SetManagerPermission", {"managerKid": managerKid, "resource": resource}, body, request) as Promise<Models.ManagerOperationPermissionResponse>;
   }
 
-  /** Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon or Email on an administrator. */
+  /** Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email or ActivationCodePdfTemplate on an administrator. */
   setManagerProfileField(managerKid: string, field: string, body: Models.ManagerProfileChangeRequest, request: RequestOptions = {}): Promise<Models.ManagerProfileChangeResponse> {
     return this.send("SetManagerProfileField", {"managerKid": managerKid, "field": field}, body, request) as Promise<Models.ManagerProfileChangeResponse>;
   }

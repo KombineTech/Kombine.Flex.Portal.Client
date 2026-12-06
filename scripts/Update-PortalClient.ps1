@@ -27,6 +27,16 @@ if ($ApiBaseUrl) {
             }
         }
     }
+    # SDK methods are identified by stable operation IDs. NSwag otherwise invents
+    # names for anonymous actions that the other client generators omit.
+    $verbs = @('get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace')
+    foreach ($path in @($merged.paths.Keys)) {
+        $operations = $merged.paths[$path]
+        foreach ($method in @($operations.Keys | Where-Object { $_ -in $verbs })) {
+            if (!$operations[$method].operationId) { $operations.Remove($method) | Out-Null }
+        }
+        if (!($operations.Keys | Where-Object { $_ -in $verbs })) { $merged.paths.Remove($path) | Out-Null }
+    }
     $merged.Remove('servers') | Out-Null
     $merged.info.title = 'Kombine Flex Portal public and manager integrations'
     $merged['x-source-documents'] = $sources

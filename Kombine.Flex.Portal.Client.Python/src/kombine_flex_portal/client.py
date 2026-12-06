@@ -11,9 +11,9 @@ class PortalClient(BaseClient):
         'Resolve the Forbrug icon text from the most frequent authorized Log1 currency.'
         return self._request('GetBankAccountIcon', {'bankKid': bank_kid}, None)
 
-    def get_bank_account_latest_purchase(self, bank_kid: str, *, user_kid: str | None = None) -> AccountLatestPurchaseResponse:
+    def get_bank_account_latest_purchase(self, bank_kid: str, *, user_kid: str | None = None, include_details: bool | None = None) -> AccountLatestPurchaseResponse:
         "Returns the local date of the resident's newest authorized purchase, or null when there is none."
-        return self._request('GetBankAccountLatestPurchase', {'bankKid': bank_kid, 'userKid': user_kid}, None)
+        return self._request('GetBankAccountLatestPurchase', {'bankKid': bank_kid, 'userKid': user_kid, 'includeDetails': include_details}, None)
 
     def get_bank_account(self, bank_kid: str, *, from_: str | None = None, through: str | None = None, time_zone: str | None = None, period: int | None = None, location_kid: str | None = None, location_kids: list[str] | None = None, unit_kid: str | None = None, unit_kids: list[str] | None = None, user_kid: str | None = None, kind: str | None = None, include_zero: bool | None = None, include_bookings: bool | None = None, include_monthly: bool | None = None, offset: int | None = None, limit: int | None = None, defer_reversals: bool | None = None, find_latest_day_when_empty: bool | None = None, defer_selection_metadata: bool | None = None) -> AccountResponse:
         'Lists Account2 postings with full-selection totals per currency.'
@@ -26,6 +26,10 @@ class PortalClient(BaseClient):
     def get_bank_account_entry_tag(self, bank_kid: str, entry_kid: str, *, period: int | None = None) -> AccountEntryTagResponse:
         'Resolves the tag recorded against one authorized, non-anonymized resident posting.'
         return self._request('GetBankAccountEntryTag', {'bankKid': bank_kid, 'entryKid': entry_kid, 'period': period}, None)
+
+    def get_bank_account_tag_states(self, bank_kid: str, *, entry_kid: list[str] | None = None, period: list[int] | None = None) -> list[AccountTagStateResponse]:
+        'Returns the current resident-side state for tags on up to 20 authorized postings.'
+        return self._request('GetBankAccountTagStates', {'bankKid': bank_kid, 'entryKid': entry_kid, 'period': period}, None)
 
     def get_bank_account_reversal_status(self, bank_kid: str, *, entry_kid: list[str] | None = None) -> list[AccountReversalStatusResponse]:
         'Checks current reversal status for at most 50 exact postings visible to the active manager.'
@@ -111,9 +115,13 @@ class PortalClient(BaseClient):
         'Resolve a search result before opening its bank overview, including tenant-wide managers.'
         return self._request('GetSearchBank', {'bankKid': bank_kid}, None)
 
-    def get_resident_tag_last_change(self, bank_kid: str, user_kid: str, tag_kid: str) -> UserTagLastChangeResponse:
+    def get_resident_location_access_last_change(self, bank_kid: str, user_kid: str, location_kid: str) -> UserLocationAccessLastChangeResponse:
+        'Read the current recorded access and its audit information for a visible resident and location.'
+        return self._request('GetResidentLocationAccessLastChange', {'bankKid': bank_kid, 'userKid': user_kid, 'locationKid': location_kid}, None)
+
+    def get_resident_tag_last_change(self, bank_kid: str, user_kid: str, tag_kid: str, *, include_previous_owners: bool | None = None) -> UserTagLastChangeResponse:
         'Read the most recent change and the confirmed assignment for a tag on a visible resident.'
-        return self._request('GetResidentTagLastChange', {'bankKid': bank_kid, 'userKid': user_kid, 'tagKid': tag_kid}, None)
+        return self._request('GetResidentTagLastChange', {'bankKid': bank_kid, 'userKid': user_kid, 'tagKid': tag_kid, 'includePreviousOwners': include_previous_owners}, None)
 
     def get_bank_user_export_count(self, bank_kid: str, *, filter: str | None = None, sort: str | None = None, direction: str | None = None, location_kid: str | None = None, deleted: str | None = None, location_kids: list[str] | None = None) -> DirectoryExportCountResponse:
         'Count the complete filtered export selection using the same directory authorization and visibility.'
@@ -251,9 +259,9 @@ class PortalClient(BaseClient):
         'Count accessible active locations for the Locations1 navigation icon.'
         return self._request('GetActiveLocationCount', {'bankKid': bank_kid}, None)
 
-    def get_locations(self, *, page_size: int | None = None, cursor: str | None = None, filter: str | None = None, sort: str | None = None, direction: str | None = None, enabled_only: bool | None = None, fields: str | None = None, include_coordinates: bool | None = None, bank_kid: str | None = None) -> LocationDirectoryResponse:
+    def get_locations(self, *, page_size: int | None = None, cursor: str | None = None, filter: str | None = None, sort: str | None = None, direction: str | None = None, enabled_only: bool | None = None, fields: str | None = None, include_coordinates: bool | None = None, bank_kid: str | None = None, include_bank_status: bool | None = None) -> LocationDirectoryResponse:
         'List accessible locations with parent banks, Visma customer numbers and authorized activation codes.'
-        return self._request('GetLocations', {'pageSize': page_size, 'cursor': cursor, 'filter': filter, 'sort': sort, 'direction': direction, 'enabledOnly': enabled_only, 'fields': fields, 'includeCoordinates': include_coordinates, 'bankKid': bank_kid}, None)
+        return self._request('GetLocations', {'pageSize': page_size, 'cursor': cursor, 'filter': filter, 'sort': sort, 'direction': direction, 'enabledOnly': enabled_only, 'fields': fields, 'includeCoordinates': include_coordinates, 'bankKid': bank_kid, 'includeBankStatus': include_bank_status}, None)
 
     def get_location_count(self, *, filter: str | None = None, sort: str | None = None, direction: str | None = None, enabled_only: bool | None = None, fields: str | None = None, bank_kid: str | None = None) -> LocationCountResponse:
         'Count every location matching the same filters, selected search columns and permissions as GetLocations.'
@@ -356,7 +364,7 @@ class PortalClient(BaseClient):
         return self._request('SetManagerPermission', {'managerKid': manager_kid, 'resource': resource}, body)
 
     def set_manager_profile_field(self, manager_kid: str, field: str, body: ManagerProfileChangeRequest) -> ManagerProfileChangeResponse:
-        'Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon or Email on an administrator.'
+        'Change Name, Organisation, Enabled, Deleted, RetentionDays, Icon, Email or ActivationCodePdfTemplate on an administrator.'
         return self._request('SetManagerProfileField', {'managerKid': manager_kid, 'field': field}, body)
 
     def get_manager_export_count(self, *, filter: str | None = None, sort: str | None = None, direction: str | None = None) -> DirectoryExportCountResponse:

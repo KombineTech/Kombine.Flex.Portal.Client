@@ -178,6 +178,41 @@
       },
       "additionalProperties": false
     },
+    "AccountLatestPurchaseDetails": {
+      "type": "object",
+      "properties": {
+        "recordedAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "locationName": {
+          "type": "string",
+          "nullable": true
+        },
+        "locationIconKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "unitName": {
+          "type": "string",
+          "nullable": true
+        },
+        "unitIconKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "entryKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "period": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "AccountLatestPurchaseResponse": {
       "type": "object",
       "properties": {
@@ -189,6 +224,9 @@
         "timeZone": {
           "type": "string",
           "nullable": true
+        },
+        "purchase": {
+          "$ref": "#/components/schemas/AccountLatestPurchaseDetails"
         }
       },
       "additionalProperties": false
@@ -306,6 +344,24 @@
       "type": "object",
       "properties": {
         "revision": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "AccountTagStateResponse": {
+      "type": "object",
+      "properties": {
+        "kid": {
+          "type": "string",
+          "nullable": true
+        },
+        "period": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "state": {
           "type": "string",
           "nullable": true
         }
@@ -809,6 +865,20 @@
         "deletedAt": {
           "type": "string",
           "format": "date-time",
+          "nullable": true
+        },
+        "iconKid": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BankLocationUnitStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
           "nullable": true
         },
         "iconKid": {
@@ -2517,6 +2587,16 @@
         "bankIconKid": {
           "type": "string",
           "nullable": true
+        },
+        "unitIcons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/LocationDirectoryUnitIcon"
+          },
+          "nullable": true
+        },
+        "bankStatus": {
+          "$ref": "#/components/schemas/BankLocationUnitStatus"
         }
       },
       "additionalProperties": false
@@ -2544,6 +2624,27 @@
             "type": "string"
           },
           "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "LocationDirectoryUnitIcon": {
+      "type": "object",
+      "properties": {
+        "kid": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "iconKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "bankStatus": {
+          "$ref": "#/components/schemas/BankLocationUnitStatus"
         }
       },
       "additionalProperties": false
@@ -2897,6 +2998,10 @@
         "retentionDays": {
           "type": "integer",
           "format": "int32"
+        },
+        "activationCodePdfTemplate": {
+          "type": "string",
+          "nullable": true
         },
         "isCurrentManager": {
           "type": "boolean"
@@ -3324,6 +3429,10 @@
         "retentionDays": {
           "type": "integer",
           "format": "int32"
+        },
+        "activationCodePdfTemplate": {
+          "type": "string",
+          "nullable": true
         },
         "profileRevision": {
           "type": "string",
@@ -6391,6 +6500,29 @@
       },
       "additionalProperties": false
     },
+    "UserLocationAccessLastChangeResponse": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "nullable": true
+        },
+        "changedAtUtc": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "changedBy": {
+          "type": "string",
+          "nullable": true
+        },
+        "changedByIconKid": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "UserLocationResponse": {
       "type": "object",
       "properties": {
@@ -6591,6 +6723,35 @@
         "state": {
           "type": "string",
           "nullable": true
+        },
+        "changedByIconKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "previousOwners": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/UserTagPreviousOwnerResponse"
+          },
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "UserTagPreviousOwnerResponse": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "iconKid": {
+          "type": "string",
+          "nullable": true
         }
       },
       "additionalProperties": false
@@ -6611,6 +6772,27 @@
           "format": "int64"
         },
         "currency": {
+          "type": "string",
+          "nullable": true
+        },
+        "period": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "locationName": {
+          "type": "string",
+          "nullable": true
+        },
+        "locationIconKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "unitName": {
+          "type": "string",
+          "nullable": true
+        },
+        "unitIconKid": {
           "type": "string",
           "nullable": true
         }
@@ -8103,6 +8285,14 @@
           "schema": {
             "type": "string"
           }
+        },
+        {
+          "name": "includeDetails",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
         }
       ],
       "body": null,
@@ -8370,6 +8560,56 @@
       "multipart": null,
       "response": {
         "$ref": "#/components/schemas/AccountEntryTagResponse"
+      },
+      "binary": false
+    },
+    "GetBankAccountTagStates": {
+      "method": "GET",
+      "path": "api/v1/banks/{bankKid}/account/tag-states",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "bankKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "entryKid",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "period",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountTagStateResponse"
+        }
       },
       "binary": false
     },
@@ -9503,6 +9743,46 @@
       },
       "binary": false
     },
+    "GetResidentLocationAccessLastChange": {
+      "method": "GET",
+      "path": "api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "bankKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "userKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "locationKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/UserLocationAccessLastChangeResponse"
+      },
+      "binary": false
+    },
     "GetResidentTagLastChange": {
       "method": "GET",
       "path": "api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change",
@@ -9533,6 +9813,14 @@
           "required": true,
           "schema": {
             "type": "string"
+          }
+        },
+        {
+          "name": "includePreviousOwners",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
           }
         }
       ],
@@ -11138,6 +11426,14 @@
           "required": false,
           "schema": {
             "type": "string"
+          }
+        },
+        {
+          "name": "includeBankStatus",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
           }
         }
       ],
