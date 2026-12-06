@@ -1,4 +1,4 @@
-La versión 0.43.4 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
+La versión 0.43.5 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
 
 La versión 0.43.1 agrega la vista previa autorizada de WashDoc e incluye los códigos de error de CycleInfo.
 
@@ -91,12 +91,12 @@ Use el mismo tenant y entorno que su cliente: añada /docs#changelog a la URL ba
 
 # Kombine Flex Portal — cliente Python
 
-`kombine-flex-portal-client` admite **Python 3.11+** y las **243 operaciones públicas**. No necesita dependencias de ejecución, .NET, NuGet ni otras bibliotecas Kombine. Solo usa la biblioteca estándar de Python. Los permisos y las reglas de negocio siguen en la API.
+`kombine-flex-portal-client` admite **Python 3.11+** y las **245 operaciones públicas**. No necesita dependencias de ejecución, .NET, NuGet ni otras bibliotecas Kombine. Solo usa la biblioteca estándar de Python. Los permisos y las reglas de negocio siguen en la API.
 
 El paquete **todavía no está publicado en PyPI**. Instale la distribución local:
 
 ```sh
-python -m pip install ./kombine_flex_portal_client-0.43.4-py3-none-any.whl
+python -m pip install ./kombine_flex_portal_client-0.43.5-py3-none-any.whl
 ```
 
 La versión 0.13.0 correspondía al candidato beta anterior (182 operaciones). Cambie los campos de respuesta `icon`, `bankIcon` y `unitIcon` por `iconKid`, `bankIconKid` y `unitIconKid`. Use las rutas de iconos con un conjunto explícito descritas en el [registro de cambios de la API](/docs#changelog). La operación generada `RenewManagerSession` renueva una sesión de administrador que aún no ha caducado; asigne el token devuelto al mismo cliente antes de continuar. No existe un token de renovación separado ni renovación automática. Las descargas de Windows devuelven streams; estos clientes solicitan archivos completos, sin cabeceras de rango ni condicionales.
