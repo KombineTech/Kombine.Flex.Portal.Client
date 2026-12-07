@@ -59,6 +59,13 @@ $generatedText = $generatedText.Replace('client_.SendAsync(request_, System.Net.
 # containing schema omits it from required. Keep the API's optional motion part
 # absent for ordinary photos/videos; do not weaken the required original/token.
 $contract = Get-Content $snapshot -Raw | ConvertFrom-Json -AsHashtable
+# Keep CancellationToken in the existing position when adding the optional mask query.
+$bankLocations = $contract.paths.Values | ForEach-Object { $_.get } | Where-Object operationId -eq 'GetBankLocations'
+if ($bankLocations.parameters.name -contains 'includeAccessMasks') {
+    $generatedSignature = 'GetBankLocationsAsync(string bankKid, bool? includeAccessMasks = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))'
+    if ([regex]::Matches($generatedText, [regex]::Escape($generatedSignature)).Count -ne 2) { throw 'The generated bank locations signature changed.' }
+    $generatedText = $generatedText.Replace($generatedSignature, 'GetBankLocationsAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), bool? includeAccessMasks = null)')
+}
 $cameraForm = $contract.paths['/api/v1/camera'].post.requestBody.content['multipart/form-data'].schema
 if ($cameraForm.properties.Contains('motion') -and $cameraForm.required -notcontains 'motion') {
     $guard = '(?m)^(?<indent> +)if \(motion == null\)\r?\n +throw new System.ArgumentNullException\("motion"\);\r?\n +else'

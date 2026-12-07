@@ -579,7 +579,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, bool? includeAccessMasks = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), bool? includeAccessMasks = null);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -8588,7 +8588,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, bool? includeAccessMasks = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), bool? includeAccessMasks = null)
         {
             if (bankKid == null)
                 throw new System.ArgumentNullException("bankKid");

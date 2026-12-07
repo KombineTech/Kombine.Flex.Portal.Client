@@ -179,10 +179,12 @@ public sealed class ClientTests
         using var contract = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "portal.openapi.json")));
         var operations = contract.RootElement.GetProperty("paths").EnumerateObject()
             .SelectMany(path => path.Value.EnumerateObject().Where(op => op.Value.TryGetProperty("operationId", out _)).Select(op => (path.Name, Verb: op.Name, Operation: op.Value))).ToArray();
-        Assert.Equal(operations.Length, typeof(IPortalApiClient).GetMethods().Length);
+        var clientMethods = typeof(IPortalApiClient).GetMethods().ToLookup(method => method.Name, StringComparer.Ordinal);
+        Assert.Equal(operations.Length, clientMethods.Count);
         foreach (var (path, verb, operation) in operations)
         {
-            var method = typeof(IPortalApiClient).GetMethod(operation.GetProperty("operationId").GetString() + "Async");
+            var method = clientMethods[operation.GetProperty("operationId").GetString() + "Async"]
+                .OrderByDescending(candidate => candidate.GetParameters().Length).FirstOrDefault();
             Assert.NotNull(method);
             var success = operation.GetProperty("responses").EnumerateObject().First(r => r.Name.StartsWith("2", StringComparison.Ordinal));
             var resultType = method.ReturnType.GenericTypeArguments.FirstOrDefault();
@@ -211,6 +213,23 @@ public sealed class ClientTests
             Assert.Equal(expectedPath, Uri.UnescapeDataString(sent.RequestUri!.AbsolutePath));
             Assert.Equal("tenant.example", sent.RequestUri.Host);
         }
+    }
+
+    [Fact]
+    public async Task BankLocationsKeepsPositionalCancellationAndMakesNumberMasksOptional()
+    {
+        var queries = new List<string>();
+        using var http = Transport(new Handler((request, _) =>
+        {
+            queries.Add(request.RequestUri!.Query);
+            return Task.FromResult(Json("[]"));
+        }));
+        using var client = new PortalApiClient(http);
+        IPortalApiClient contract = client;
+        await client.GetBankLocationsAsync("opaque-KID", default);
+        await contract.GetBankLocationsAsync("opaque-KID", default);
+        await contract.GetBankLocationsAsync("opaque-KID", includeAccessMasks: true);
+        Assert.Equal(new[] { "", "", "?includeAccessMasks=true" }, queries);
     }
 
     [Theory]

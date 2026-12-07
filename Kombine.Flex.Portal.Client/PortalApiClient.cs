@@ -2,6 +2,12 @@ using System.Net.Http.Headers;
 
 namespace Kombine.Flex.Portal.Client;
 
+public partial interface IPortalApiClient
+{
+    /// <summary>Lists bank locations without requesting resident number masks.</summary>
+    Task<ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, CancellationToken cancellationToken);
+}
+
 /// <summary>Typed, tenant-endpoint-bound HTTP client. All business rules remain in the API.</summary>
 public partial class PortalApiClient : IDisposable
 {
@@ -26,6 +32,10 @@ public partial class PortalApiClient : IDisposable
 
     /// <summary>The fixed endpoint to which this instance sends requests.</summary>
     public Uri Endpoint => _endpoint;
+
+    /// <inheritdoc/>
+    public virtual Task<ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, CancellationToken cancellationToken)
+        => GetBankLocationsAsync(bankKid, cancellationToken, includeAccessMasks: null);
 
     /// <summary>Optional client address forwarded by a trusted portal server for login diagnostics. Never used for authorization.</summary>
     public string? LoginClientAddress { get; set; }
