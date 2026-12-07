@@ -1,3 +1,5 @@
+Version 0.36.5 adds optional resident-number masks to the bank location listing and documents mask searches in the resident list.
+
 Version 0.36.4 adds individual posting and tag lookups, the latest purchase and personal Wallboard view, and positioned SVG gradients.
 
 Version 0.36.1 adds the authorized WashDoc preview operation and includes CycleInfo error codes.

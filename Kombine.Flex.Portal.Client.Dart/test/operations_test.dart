@@ -517,12 +517,12 @@ void main() {
       expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/locations");
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
-
-      return http.Response(encodeApiJson(<Object?>[<String, Object?>{"kid": null, "name": null, "enabled": false, "deleted": null, "deletedAt": null, "iconKid": null}]), 200);
+      expect(request.url.queryParametersAll["includeAccessMasks"], <Object?>["false"]);
+      return http.Response(encodeApiJson(<Object?>[<String, Object?>{"kid": null, "name": null, "enabled": false, "deleted": null, "deletedAt": null, "accessMask": null, "iconKid": null}]), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
-    final result = await client.getBankLocations(bankKid: "fixture /\u00e6?&");
-    expect(encodeApiJson(result), encodeApiJson(<Object?>[<String, Object?>{"kid": null, "name": null, "enabled": false, "deleted": null, "deletedAt": null, "iconKid": null}]));
+    final result = await client.getBankLocations(bankKid: "fixture /\u00e6?&", includeAccessMasks: false);
+    expect(encodeApiJson(result), encodeApiJson(<Object?>[<String, Object?>{"kid": null, "name": null, "enabled": false, "deleted": null, "deletedAt": null, "accessMask": null, "iconKid": null}]));
     expect(sends, 1);
   });
 

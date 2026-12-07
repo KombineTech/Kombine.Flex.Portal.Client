@@ -927,6 +927,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         public string DeletedAt { get { return _DeletedAt; } set { _DeletedAt = value; } }
         private string _DeletedAt;
 
+        /// <summary>Legacy resident number mask, returned when explicitly requested.</summary>
+        [JsonField("accessMask")]
+        public string AccessMask { get { return _AccessMask; } set { _AccessMask = value; } }
+        private string _AccessMask;
+
         /// <summary>API-computed icon identity; use unchanged in the icon image URL.</summary>
         [JsonField("iconKid")]
         public string IconKid { get { return _IconKid; } set { _IconKid = value; } }
@@ -9331,6 +9336,15 @@ namespace Kombine.Flex.Portal.Client.Net20
         /// <summary>kid</summary>
         public string[] Kid { get { return _Kid; } set { _Kid = value; } }
         private string[] _Kid;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetBankLocations. Null values use API defaults.</summary>
+    public sealed class GetBankLocationsOptions
+    {
+        /// <summary>includeAccessMasks</summary>
+        public bool? IncludeAccessMasks { get { return _IncludeAccessMasks; } set { _IncludeAccessMasks = value; } }
+        private bool? _IncludeAccessMasks;
 
     }
 

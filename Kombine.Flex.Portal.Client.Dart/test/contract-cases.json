@@ -1517,6 +1517,14 @@
         "schema": {
           "type": "string"
         }
+      },
+      {
+        "name": "includeAccessMasks",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
       }
     ],
     "body": null,

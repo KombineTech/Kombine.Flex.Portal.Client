@@ -119,8 +119,8 @@ export class PortalClient extends BaseClient {
   }
 
   /** List location names, icons, status and canonical KIDs in bank overview order (location number). */
-  getBankLocations(bankKid: string, request: RequestOptions = {}): Promise<Models.BankLocationStatusResponse[]> {
-    return this.send("GetBankLocations", {"bankKid": bankKid}, undefined, request) as Promise<Models.BankLocationStatusResponse[]>;
+  getBankLocations(bankKid: string, options: Models.GetBankLocationsOptions = {}, request: RequestOptions = {}): Promise<Models.BankLocationStatusResponse[]> {
+    return this.send("GetBankLocations", {"bankKid": bankKid, "includeAccessMasks": options.includeAccessMasks}, undefined, request) as Promise<Models.BankLocationStatusResponse[]>;
   }
 
   /** Search current bank names and settlement emails; literal case-insensitive substring matching. */

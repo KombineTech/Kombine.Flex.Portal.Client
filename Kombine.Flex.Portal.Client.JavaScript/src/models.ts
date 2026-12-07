@@ -433,6 +433,8 @@ export interface BankLocationStatusResponse {
   "deleted"?: boolean | null;
   /** UTC deletion timestamp, or null for zero or an unrepresentable value. */
   "deletedAt"?: string | null;
+  /** Legacy resident number mask, returned when explicitly requested. */
+  "accessMask"?: string | null;
   /** API-computed icon identity; use unchanged in the icon image URL. */
   "iconKid"?: string | null;
 }
@@ -4288,6 +4290,10 @@ export interface GetLocationDocumentsCountOptions {
 
 export interface GetBankIconsOptions {
   kid?: (string)[];
+}
+
+export interface GetBankLocationsOptions {
+  includeAccessMasks?: boolean;
 }
 
 export interface SearchBanksOptions {

@@ -569,6 +569,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Results and cache
         /// <br/>
         /// <br/>- Returns names, icons, enabled, deleted, deletedAt and canonical KIDs in **location-number order**.
+        /// <br/>- Set includeAccessMasks to include the legacy resident number mask for each authorized location.
         /// <br/>- Enabled is true only for stored Enabled exactly 1; missing or invalid values mean false.
         /// <br/>- Deleted indicates a positive Deleted MS2000 value; deletedAt is its UTC timestamp (null for zero or an unrepresentable value).
         /// <br/>- For status display, disabled takes precedence over deleted, then active. Status never grants access.
@@ -578,7 +579,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, bool? includeAccessMasks = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -705,6 +706,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Text and identity filters
         /// <br/>
         /// <br/>- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.
+        /// <br/>  Numeric masks such as `02-03-0040&gt;0055-???` and filters prefixed with `mask:` match the whole **Number** using the location-mask rules.
         /// <br/>- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.
         /// <br/>- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.
         /// <br/>- Filtering precedes paging and uses the shared sorting index.
@@ -8576,6 +8578,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Results and cache
         /// <br/>
         /// <br/>- Returns names, icons, enabled, deleted, deletedAt and canonical KIDs in **location-number order**.
+        /// <br/>- Set includeAccessMasks to include the legacy resident number mask for each authorized location.
         /// <br/>- Enabled is true only for stored Enabled exactly 1; missing or invalid values mean false.
         /// <br/>- Deleted indicates a positive Deleted MS2000 value; deletedAt is its UTC timestamp (null for zero or an unrepresentable value).
         /// <br/>- For status display, disabled takes precedence over deleted, then active. Status never grants access.
@@ -8585,7 +8588,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, bool? includeAccessMasks = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             if (bankKid == null)
                 throw new System.ArgumentNullException("bankKid");
@@ -8605,6 +8608,12 @@ namespace Kombine.Flex.Portal.Client
                     urlBuilder_.Append("api/v1/banks/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/locations");
+                    urlBuilder_.Append('?');
+                    if (includeAccessMasks != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("includeAccessMasks")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeAccessMasks, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -9564,6 +9573,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Text and identity filters
         /// <br/>
         /// <br/>- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.
+        /// <br/>  Numeric masks such as `02-03-0040&gt;0055-???` and filters prefixed with `mask:` match the whole **Number** using the location-mask rules.
         /// <br/>- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.
         /// <br/>- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.
         /// <br/>- Filtering precedes paging and uses the shared sorting index.
@@ -38989,6 +38999,12 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("deletedAt")]
         public System.DateTimeOffset? DeletedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Legacy resident number mask, returned when explicitly requested.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("accessMask")]
+        public string? AccessMask { get; set; } = default!;
 
         /// <summary>
         /// API-computed icon identity; use unchanged in the icon image URL.

@@ -440,9 +440,19 @@ namespace Kombine.Flex.Portal.Client.Net20
         /// <summary>List location names, icons, status and canonical KIDs in bank overview order (location number).</summary>
         public BankLocationStatusResponse[] GetBankLocations(string @bankKid)
         {
+            return GetBankLocations(@bankKid, null);
+        }
+
+        /// <summary>List location names, icons, status and canonical KIDs in bank overview order (location number).</summary>
+        public BankLocationStatusResponse[] GetBankLocations(string @bankKid, GetBankLocationsOptions options)
+        {
             string path = "api/v1/banks/{bankKid}/locations";
             path = path.Replace("{bankKid}", PathValue(@bankKid));
             Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "includeAccessMasks", options.IncludeAccessMasks);
+            }
             return (BankLocationStatusResponse[])SendJson("GET", path, null, headers, 200, typeof(BankLocationStatusResponse[]));
         }
 

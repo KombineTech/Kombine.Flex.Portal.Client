@@ -251,6 +251,7 @@ BankLocationStatusResponse = TypedDict('BankLocationStatusResponse', {
     'enabled': 'bool',
     'deleted': 'bool | None',
     'deletedAt': 'str | None',
+    'accessMask': 'str | None',
     'iconKid': 'str | None',
 }, total=False)
 

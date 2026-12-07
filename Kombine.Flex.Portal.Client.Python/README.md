@@ -1,3 +1,5 @@
+Version 0.43.6 adds optional resident-number masks to the bank location listing and documents mask searches in the resident list.
+
 Version 0.43.5 adds individual posting and tag lookups, the latest purchase and personal Wallboard view, and positioned SVG gradients.
 
 Version 0.43.1 adds the authorized WashDoc preview operation and includes CycleInfo error codes.
@@ -96,7 +98,7 @@ Use the same tenant and environment as your client: append /docs#changelog to it
 The package is **not yet published to PyPI**. Install the supplied local distribution:
 
 ```sh
-python -m pip install ./kombine_flex_portal_client-0.43.5-py3-none-any.whl
+python -m pip install ./kombine_flex_portal_client-0.43.6-py3-none-any.whl
 ```
 
 Version 0.13.0 previously targeted the beta candidate with 182 operations. Migrate response fields `icon`, `bankIcon` and `unitIcon` to `iconKid`, `bankIconKid` and `unitIconKid`. Use the explicit-set icon routes described in the [API changelog](/docs#changelog). The generated `RenewManagerSession` operation renews an unexpired manager session; assign its returned access token to the same client before further calls. There is no separate refresh token or automatic renewal. Windows application downloads return streams; these clients request complete files, without range or conditional headers.

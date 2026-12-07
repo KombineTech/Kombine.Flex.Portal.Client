@@ -99,9 +99,9 @@ class PortalClient(BaseClient):
         "Resolve up to eight bank icons with their authorized units' combined status."
         return self._request('GetBankIcons', {'kid': kid}, None)
 
-    def get_bank_locations(self, bank_kid: str) -> list[BankLocationStatusResponse]:
+    def get_bank_locations(self, bank_kid: str, *, include_access_masks: bool | None = None) -> list[BankLocationStatusResponse]:
         'List location names, icons, status and canonical KIDs in bank overview order (location number).'
-        return self._request('GetBankLocations', {'bankKid': bank_kid}, None)
+        return self._request('GetBankLocations', {'bankKid': bank_kid, 'includeAccessMasks': include_access_masks}, None)
 
     def search_banks(self, *, q: str | None = None) -> SearchResults:
         'Search current bank names and settlement emails; literal case-insensitive substring matching.'
