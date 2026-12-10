@@ -1,4 +1,4 @@
-Version 0.38.5 tilføjer valgfrie beboernummermasker til bankens lokationsliste og beskriver maskesøgning i beboerlisten.
+Version 0.38.6 opdaterer .NET Standard-afhængigheden til den sikkerhedsrettede System.Text.Json 10.0.16.
 
 Version 0.38.4 tilføjer opslag af enkeltposteringer og brikker, seneste køb, personlig Wallboard-visning og SVG-gradienter med placerbart centrum.
 
@@ -150,7 +150,7 @@ dotnet nuget add source ./packages --name flex-local
 dotnet add package Kombine.Flex.Portal.Client --version 0.13.0
 ```
 
-.NET Framework 4.7.2/4.8/4.8.1 bruger netstandard2.0 med Microsoft System.Text.Json 10.0.12 og dets afhængigheder. .NET 8/9 bruger net8.0; .NET 10 bruger net10.0 uden ekstra pakker. Behold nuget.org eller en godkendt mirror til Microsoft-afhængigheder. Framework-programmer kan have brug for automatiske binding redirects og System.Net.Http-reference ved egen HttpClient. Framework-tests er bygget mod 4.7.2/4.8 og kørt på installeret 4.8.1; en oprindelig 4.7.2-installation er ikke afprøvet.
+.NET Framework 4.7.2/4.8/4.8.1 bruger netstandard2.0 med Microsoft System.Text.Json 10.0.16 og dets afhængigheder. .NET 8/9 bruger net8.0; .NET 10 bruger net10.0 uden ekstra pakker. Behold nuget.org eller en godkendt mirror til Microsoft-afhængigheder. Framework-programmer kan have brug for automatiske binding redirects og System.Net.Http-reference ved egen HttpClient. Framework-tests er bygget mod 4.7.2/4.8 og kørt på installeret 4.8.1; en oprindelig 4.7.2-installation er ikke afprøvet.
 
 ## Forbindelse og login
 

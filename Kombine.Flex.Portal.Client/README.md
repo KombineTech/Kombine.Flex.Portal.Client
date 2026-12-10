@@ -1,4 +1,4 @@
-Version 0.38.5 adds optional resident-number masks to the bank location listing and documents mask searches in the resident list.
+Version 0.38.6 updates the .NET Standard dependency to security-patched System.Text.Json 10.0.16.
 
 Version 0.38.4 adds individual posting and tag lookups, the latest purchase and personal Wallboard view, and positioned SVG gradients.
 
@@ -147,7 +147,7 @@ One NuGet package contains all three targets; NuGet selects the appropriate DLL.
 
 | Consumer | Selected client asset | Dependencies |
 | --- | --- | --- |
-| .NET Framework 4.7.2 / 4.8 / 4.8.1 | `netstandard2.0` | Microsoft `System.Text.Json` 10.0.12 and its Microsoft dependencies |
+| .NET Framework 4.7.2 / 4.8 / 4.8.1 | `netstandard2.0` | Microsoft `System.Text.Json` 10.0.16 and its Microsoft dependencies |
 | .NET 8 / 9 | `net8.0` | No package dependencies |
 | .NET 10 | `net10.0` | No package dependencies |
 
