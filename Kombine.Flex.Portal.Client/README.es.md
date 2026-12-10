@@ -1,4 +1,4 @@
-La versión 0.38.5 añade máscaras opcionales de números de residente a la lista de ubicaciones del banco y documenta la búsqueda por máscara.
+La versión 0.38.6 actualiza la dependencia de .NET Standard a System.Text.Json 10.0.16 con la corrección de seguridad.
 
 La versión 0.38.4 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
 
@@ -144,7 +144,7 @@ dotnet nuget add source ./packages --name flex-local
 dotnet add package Kombine.Flex.Portal.Client --version 0.13.0
 ```
 
-.NET Framework 4.7.2/4.8/4.8.1 usa netstandard2.0 con Microsoft System.Text.Json 10.0.12 y sus dependencias. .NET 8/9 usa net8.0; .NET 10 usa net10.0 sin paquetes adicionales. Mantenga nuget.org o un mirror aprobado para dependencias Microsoft. Framework puede necesitar binding redirects automáticos y System.Net.Http al inyectar HttpClient. Las pruebas Framework compilan contra 4.7.2/4.8 y se ejecutan en 4.8.1 instalado; no se ha probado una instalación original de 4.7.2.
+.NET Framework 4.7.2/4.8/4.8.1 usa netstandard2.0 con Microsoft System.Text.Json 10.0.16 y sus dependencias. .NET 8/9 usa net8.0; .NET 10 usa net10.0 sin paquetes adicionales. Mantenga nuget.org o un mirror aprobado para dependencias Microsoft. Framework puede necesitar binding redirects automáticos y System.Net.Http al inyectar HttpClient. Las pruebas Framework compilan contra 4.7.2/4.8 y se ejecutan en 4.8.1 instalado; no se ha probado una instalación original de 4.7.2.
 
 ## Conexión e inicio de sesión
 
