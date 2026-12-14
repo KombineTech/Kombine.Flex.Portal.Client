@@ -1685,6 +1685,68 @@
     "example": []
   },
   {
+    "operation": "GetBankResidentNumberFormats",
+    "python": "get_bank_resident_number_formats",
+    "javascript": "getBankResidentNumberFormats",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/resident-number-formats",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/BankNumberFormatsResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "SetBankResidentNumberFormats",
+    "python": "set_bank_resident_number_formats",
+    "javascript": "setBankResidentNumberFormats",
+    "method": "PUT",
+    "path": "api/v1/banks/{bankKid}/resident-number-formats",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/BankNumberFormatsRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/BankNumberFormatsResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "SearchBanks",
     "python": "search_banks",
     "javascript": "searchBanks",
@@ -2077,6 +2139,15 @@
         "where": "query",
         "py": "include_activation_code",
         "js": "includeActivationCode",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "enabledLocationsOnly",
+        "where": "query",
+        "py": "enabled_locations_only",
+        "js": "enabledLocationsOnly",
         "schema": {
           "type": "boolean"
         }
@@ -3698,6 +3769,38 @@
     }
   },
   {
+    "operation": "ChangeInstallerMarker",
+    "python": "change_installer_marker",
+    "javascript": "changeInstallerMarker",
+    "method": "POST",
+    "path": "api/v1/installers/{installerKid}/markers",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "installerKid",
+        "where": "path",
+        "py": "installer_kid",
+        "js": "installerKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/InstallerMarkerRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/InstallerMarkerResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "GetInstallerExportCount",
     "python": "get_installer_export_count",
     "javascript": "getInstallerExportCount",
@@ -3850,11 +3953,44 @@
           "enabled": true,
           "deleted": false,
           "deletedAt": null,
-          "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
+          "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
         }
       ],
       "nextCursor": null
     }
+  },
+  {
+    "operation": "GetInstallerActivity",
+    "python": "get_installer_activity",
+    "javascript": "getInstallerActivity",
+    "method": "GET",
+    "path": "api/v1/installers/{installerKid}/activity",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "installerKid",
+        "where": "path",
+        "py": "installer_kid",
+        "js": "installerKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/InstallerActivity"
+      }
+    },
+    "binary": false,
+    "example": []
   },
   {
     "operation": "GetInstaller",
@@ -3905,7 +4041,7 @@
         "enabled": true,
         "deleted": false,
         "deletedAt": null,
-        "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
+        "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
       },
       "canEditIcon": true,
       "iconRevision": "5CE7200DE215F47D73E8C782F447813306BD7DD66F0C468AD961D92D0C950FDE",
@@ -4144,6 +4280,202 @@
     "example": {}
   },
   {
+    "operation": "CreateBankLocation",
+    "python": "create_bank_location",
+    "javascript": "createBankLocation",
+    "method": "POST",
+    "path": "api/v1/banks/{bankKid}/location-creation",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/LocationCreationRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationCreationResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetBankLocationCreation",
+    "python": "get_bank_location_creation",
+    "javascript": "getBankLocationCreation",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/location-creation",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "requestId",
+        "where": "query",
+        "py": "request_id",
+        "js": "requestId",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationCreationResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetLocationResidentNumberMask",
+    "python": "get_location_resident_number_mask",
+    "javascript": "getLocationResidentNumberMask",
+    "method": "GET",
+    "path": "api/v1/locations/{locationKid}/resident-number-mask",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "locationKid",
+        "where": "path",
+        "py": "location_kid",
+        "js": "locationKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationNumberMaskResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "SetLocationResidentNumberMask",
+    "python": "set_location_resident_number_mask",
+    "javascript": "setLocationResidentNumberMask",
+    "method": "PUT",
+    "path": "api/v1/locations/{locationKid}/resident-number-mask",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "locationKid",
+        "where": "path",
+        "py": "location_kid",
+        "js": "locationKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/LocationNumberMaskRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationNumberMaskResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetLocationName",
+    "python": "get_location_name",
+    "javascript": "getLocationName",
+    "method": "GET",
+    "path": "api/v1/locations/{locationKid}/name",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "locationKid",
+        "where": "path",
+        "py": "location_kid",
+        "js": "locationKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationNameValue"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "SetLocationName",
+    "python": "set_location_name",
+    "javascript": "setLocationName",
+    "method": "PUT",
+    "path": "api/v1/locations/{locationKid}/name",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "locationKid",
+        "where": "path",
+        "py": "location_kid",
+        "js": "locationKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/LocationNameRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationNameValue"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "GetActiveLocationCount",
     "python": "get_active_location_count",
     "javascript": "getActiveLocationCount",
@@ -4272,6 +4604,15 @@
         "where": "query",
         "py": "include_bank_status",
         "js": "includeBankStatus",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "includeInstallerLetter",
+        "where": "query",
+        "py": "include_installer_letter",
+        "js": "includeInstallerLetter",
         "schema": {
           "type": "boolean"
         }
@@ -5166,7 +5507,7 @@
           "enabled": true,
           "deleted": false,
           "deletedAt": null,
-          "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
+          "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
           "retentionDays": 30,
           "canEditPermissions": true,
           "canEditTabs": true,
@@ -5967,7 +6308,7 @@
       "enabled": true,
       "deleted": false,
       "deletedAt": null,
-      "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
+      "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
       "retentionDays": 30,
       "canEditPermissions": true,
       "canEditTabs": true,
@@ -6193,11 +6534,6 @@
         {
           "id": 22,
           "name": "Import1",
-          "iconKid": ""
-        },
-        {
-          "id": 23,
-          "name": "Importuser1",
           "iconKid": ""
         },
         {
@@ -6501,6 +6837,11 @@
           "iconKid": ""
         },
         {
+          "id": 91,
+          "name": "UserNumberFormat1",
+          "iconKid": ""
+        },
+        {
           "id": 5,
           "name": "Banks2",
           "iconKid": ""
@@ -6538,6 +6879,11 @@
         {
           "id": 77,
           "name": "UserFinder1",
+          "iconKid": ""
+        },
+        {
+          "id": 23,
+          "name": "Importuser1",
           "iconKid": ""
         }
       ]
@@ -7005,6 +7351,36 @@
     "example": {}
   },
   {
+    "operation": "GetMyActivationLetterTemplateOptions",
+    "python": "get_my_activation_letter_template_options",
+    "javascript": "getMyActivationLetterTemplateOptions",
+    "method": "GET",
+    "path": "api/v1/session/me/activation-letter-templates",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "after",
+        "where": "query",
+        "py": "after",
+        "js": "after",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ActivationLetterTemplateOptions"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "AddMyManagerWallboard",
     "python": "add_my_manager_wallboard",
     "javascript": "addMyManagerWallboard",
@@ -7439,6 +7815,183 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/WallboardDisplayResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetSettingNavigation",
+    "python": "get_setting_navigation",
+    "javascript": "getSettingNavigation",
+    "method": "GET",
+    "path": "api/v1/settings/navigation",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/SettingNavigationResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetResourceSettings",
+    "python": "get_resource_settings",
+    "javascript": "getResourceSettings",
+    "method": "GET",
+    "path": "api/v1/settings/{resourceKid}/{group}",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "resourceKid",
+        "where": "path",
+        "py": "resource_kid",
+        "js": "resourceKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "py": "group",
+        "js": "group",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResourceSettingsResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetResourceSettingHistory",
+    "python": "get_resource_setting_history",
+    "javascript": "getResourceSettingHistory",
+    "method": "GET",
+    "path": "api/v1/settings/{resourceKid}/{group}/{setting}/history",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "resourceKid",
+        "where": "path",
+        "py": "resource_kid",
+        "js": "resourceKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "py": "group",
+        "js": "group",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "setting",
+        "where": "path",
+        "py": "setting",
+        "js": "setting",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "beforeMs2000",
+        "where": "query",
+        "py": "before_ms2000",
+        "js": "beforeMs2000",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      {
+        "name": "limit",
+        "where": "query",
+        "py": "limit",
+        "js": "limit",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/UnitSettingHistoryResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "SetBankSetting",
+    "python": "set_bank_setting",
+    "javascript": "setBankSetting",
+    "method": "POST",
+    "path": "api/v1/settings/{resourceKid}/{group}/{setting}",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "resourceKid",
+        "where": "path",
+        "py": "resource_kid",
+        "js": "resourceKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "py": "group",
+        "js": "group",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "setting",
+        "where": "path",
+        "py": "setting",
+        "js": "setting",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/UnitSettingRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/BankSettingResponse"
     },
     "binary": false,
     "example": {}
@@ -9621,6 +10174,178 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/UserWorkspaceResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "PreviewBankResidentImport",
+    "python": "preview_bank_resident_import",
+    "javascript": "previewBankResidentImport",
+    "method": "POST",
+    "path": "api/v1/banks/{bankKid}/users/import/preview",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/ResidentImportRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportResult"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "CommitBankResidentImport",
+    "python": "commit_bank_resident_import",
+    "javascript": "commitBankResidentImport",
+    "method": "POST",
+    "path": "api/v1/banks/{bankKid}/users/import/commit",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/ResidentImportRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportResult"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "ReadBankResidentImportDraft",
+    "python": "read_bank_resident_import_draft",
+    "javascript": "readBankResidentImportDraft",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/import/draft",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportArchiveDraft"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "ListBankResidentImports",
+    "python": "list_bank_resident_imports",
+    "javascript": "listBankResidentImports",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/import/history",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "before",
+        "where": "query",
+        "py": "before",
+        "js": "before",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportHistoryPage"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "ReadBankResidentImportSource",
+    "python": "read_bank_resident_import_source",
+    "javascript": "readBankResidentImportSource",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/import/history/{id}",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "id",
+        "where": "path",
+        "py": "id",
+        "js": "id",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportHistorySource"
     },
     "binary": false,
     "example": {}
@@ -12534,8 +13259,8 @@
         }
       ],
       "lookbackHours": 1,
-      "sinceUtc": "2026-09-23T11:00:00+02:00",
-      "measuredAtUtc": "2026-09-23T12:00:00+02:00"
+      "sinceUtc": "2026-09-23T09:00:00+00:00",
+      "measuredAtUtc": "2026-09-23T10:00:00+00:00"
     }
   },
   {
@@ -12560,8 +13285,8 @@
       "tenantKid": "3E7QAo",
       "count": 12450,
       "lookbackDays": 100,
-      "sinceUtc": "2026-06-15T12:00:00+02:00",
-      "measuredAtUtc": "2026-09-23T12:00:00+02:00"
+      "sinceUtc": "2026-06-15T10:00:00+00:00",
+      "measuredAtUtc": "2026-09-23T10:00:00+00:00"
     }
   },
   {

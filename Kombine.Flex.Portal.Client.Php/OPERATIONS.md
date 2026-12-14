@@ -1,7 +1,7 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44e1dd770f728dbb46c643f08208dfe5d127e21dbec3082`).
-245 operations. Business permissions are enforced by the API.
+Generated from the bundled public OpenAPI snapshot (SHA-256 `fc1f9ad5caed94024caad9ffc409d1c413a3b5caa54da207073b4b3f87a7cce3`).
+265 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
 | --- | --- | --- | --- | --- |
@@ -10,11 +10,14 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44
 | `approveWallboardPairing` | `ApproveWallboardPairing` | POST | `/api/v1/wallboard/pairings/{pairingId}/approve` | Bearer |
 | `askPortalAssistant` | `AskPortalAssistant` | POST | `/api/v1/assistant/query` | Bearer |
 | `challengeWallboardDevice` | `ChallengeWallboardDevice` | POST | `/api/v1/wallboard/devices/{deviceId}/challenge` | Anonymous |
+| `changeInstallerMarker` | `ChangeInstallerMarker` | POST | `/api/v1/installers/{installerKid}/markers` | Bearer |
 | `changeMyManagerPassword` | `ChangeMyManagerPassword` | POST | `/api/v1/session/me/password` | Bearer |
+| `commitBankResidentImport` | `CommitBankResidentImport` | POST | `/api/v1/banks/{bankKid}/users/import/commit` | Bearer |
 | `confirmCameraCapture` | `ConfirmCameraCapture` | POST | `/api/v1/camera/confirmation` | Bearer |
 | `confirmManagerSignUp` | `ConfirmManagerSignUp` | POST | `/api/v1/session/signup-confirmation` | Anonymous |
 | `confirmMyManagerEmail` | `ConfirmMyManagerEmail` | POST | `/api/v1/session/me/email-confirmation` | Anonymous |
 | `convertToolTime` | `ConvertToolTime` | POST | `/api/v1/tenant/tools/time` | Bearer |
+| `createBankLocation` | `CreateBankLocation` | POST | `/api/v1/banks/{bankKid}/location-creation` | Bearer |
 | `createBankUser` | `CreateBankUser` | POST | `/api/v1/banks/{bankKid}/users` | Bearer |
 | `createManager` | `CreateManager` | POST | `/api/v1/managers` | Bearer |
 | `createUserEvaskeriSession` | `CreateUserEvaskeriSession` | POST | `/api/v1/users/{userKid}/evaskeri-session` | Bearer |
@@ -48,8 +51,10 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44
 | `getBankErrors` | `GetBankErrors` | GET | `/api/v1/banks/{bankKid}/errors` | Bearer |
 | `getBankExportCount` | `GetBankExportCount` | GET | `/api/v1/banks/export-count` | Bearer |
 | `getBankIcons` | `GetBankIcons` | GET | `/api/v1/banks/icons` | Bearer |
+| `getBankLocationCreation` | `GetBankLocationCreation` | GET | `/api/v1/banks/{bankKid}/location-creation` | Bearer |
 | `getBankLocations` | `GetBankLocations` | GET | `/api/v1/banks/{bankKid}/locations` | Bearer |
 | `getBankNextUserNumber` | `GetBankNextUserNumber` | GET | `/api/v1/banks/{bankKid}/users/next-number-after` | Bearer |
+| `getBankResidentNumberFormats` | `GetBankResidentNumberFormats` | GET | `/api/v1/banks/{bankKid}/resident-number-formats` | Bearer |
 | `getBankSettlementPeriod` | `GetBankSettlementPeriod` | GET | `/api/v1/banks/{bankKid}/settlements/{period}` | Bearer |
 | `getBankSettlements` | `GetBankSettlements` | GET | `/api/v1/banks/{bankKid}/settlements` | Bearer |
 | `getBankUserActivation` | `GetBankUserActivation` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/activation` | Bearer |
@@ -85,6 +90,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44
 | `getIconImageFromSet` | `GetIconImageFromSet` | GET | `/api/v1/icon/{iconSet}/{kid}/{size}.{format}` | Anonymous |
 | `getIconImageWithBackgroundFromSet` | `GetIconImageWithBackgroundFromSet` | GET | `/api/v1/icon/{iconSet}/{kid}/{backColor}/{size}.{format}` | Anonymous |
 | `getIconPresentation` | `GetIconPresentation` | GET | `/api/v1/icon/presentation` | Anonymous |
+| `getInstallerActivity` | `GetInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` | Bearer |
 | `getInstallerCount` | `GetInstallerCount` | GET | `/api/v1/installers/count` | Bearer |
 | `getInstallerExportCount` | `GetInstallerExportCount` | GET | `/api/v1/installers/export-count` | Bearer |
 | `getInstaller` | `GetInstaller` | GET | `/api/v1/installers/{installerKid}` | Bearer |
@@ -110,9 +116,11 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44
 | `getLocationDocumentsCount` | `GetLocationDocumentsCount` | GET | `/api/v1/locations/{locationKid}/documents/count` | Bearer |
 | `getLocationDocuments` | `GetLocationDocuments` | GET | `/api/v1/locations/{locationKid}/documents` | Bearer |
 | `getLocationIcons` | `GetLocationIcons` | GET | `/api/v1/locations/icons` | Bearer |
+| `getLocationName` | `GetLocationName` | GET | `/api/v1/locations/{locationKid}/name` | Bearer |
 | `getLocationOpeningHours` | `GetLocationOpeningHours` | GET | `/api/v1/locations/{locationKid}/opening-hours` | Bearer |
 | `getLocationReservationHistory` | `GetLocationReservationHistory` | GET | `/api/v1/locations/{locationKid}/reservation-history` | Bearer |
 | `getLocationReservations` | `GetLocationReservations` | GET | `/api/v1/locations/{locationKid}/reservations` | Bearer |
+| `getLocationResidentNumberMask` | `GetLocationResidentNumberMask` | GET | `/api/v1/locations/{locationKid}/resident-number-mask` | Bearer |
 | `getLocationUnits` | `GetLocationUnits` | GET | `/api/v1/locations/{locationKid}/units` | Bearer |
 | `getLocationWeather` | `GetLocationWeather` | GET | `/api/v1/locations/{locationKid}/weather` | Bearer |
 | `getLocations` | `GetLocations` | GET | `/api/v1/locations` | Bearer |
@@ -121,6 +129,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44
 | `getManager` | `GetManager` | GET | `/api/v1/managers/{managerKid}` | Bearer |
 | `getManagersWithSameEmail` | `GetManagersWithSameEmail` | GET | `/api/v1/managers/{managerKid}/same-email` | Bearer |
 | `getManagers` | `GetManagers` | GET | `/api/v1/managers` | Bearer |
+| `getMyActivationLetterTemplateOptions` | `GetMyActivationLetterTemplateOptions` | GET | `/api/v1/session/me/activation-letter-templates` | Bearer |
 | `getMyManagerApiKey` | `GetMyManagerApiKey` | GET | `/api/v1/session/me/api-key` | Bearer |
 | `getMyManagerProfile` | `GetMyManagerProfile` | GET | `/api/v1/session/me/profile` | Bearer |
 | `getMyManagerTabs` | `GetMyManagerTabs` | GET | `/api/v1/session/me/tabs` | Bearer |
@@ -160,11 +169,14 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44
 | `getRecentCameraPhotoMetadata` | `GetRecentCameraPhotoMetadata` | GET | `/api/v1/camera/recent/{id}/metadata` | Bearer |
 | `getResidentLocationAccessLastChange` | `GetResidentLocationAccessLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` | Bearer |
 | `getResidentTagLastChange` | `GetResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` | Bearer |
+| `getResourceSettingHistory` | `GetResourceSettingHistory` | GET | `/api/v1/settings/{resourceKid}/{group}/{setting}/history` | Bearer |
+| `getResourceSettings` | `GetResourceSettings` | GET | `/api/v1/settings/{resourceKid}/{group}` | Bearer |
 | `getSearchBank` | `GetSearchBank` | GET | `/api/v1/search/banks/{bankKid}` | Bearer |
 | `getServiceCount` | `GetServiceCount` | GET | `/api/v1/services/count` | Bearer |
 | `getServiceExportCount` | `GetServiceExportCount` | GET | `/api/v1/services/export-count` | Bearer |
 | `getService` | `GetService` | GET | `/api/v1/services/{serviceKid}` | Bearer |
 | `getServices` | `GetServices` | GET | `/api/v1/services` | Bearer |
+| `getSettingNavigation` | `GetSettingNavigation` | GET | `/api/v1/settings/navigation` | Bearer |
 | `getTenantStatusPage` | `GetTenantStatusPage` | GET | `/api/v1/tenant/status/page` | Bearer |
 | `getTenantStatus` | `GetTenantStatus` | GET | `/api/v1/tenant/status` | Bearer |
 | `getTerminalExportCount` | `GetTerminalExportCount` | GET | `/api/v1/terminals/export-count` | Bearer |
@@ -205,11 +217,15 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44
 | `getWallboardPairing` | `GetWallboardPairing` | GET | `/api/v1/wallboard/pairings/{pairingId}` | Bearer |
 | `inspectToolKid` | `InspectToolKid` | POST | `/api/v1/tenant/tools/kid` | Bearer |
 | `inviteManager` | `InviteManager` | POST | `/api/v1/managers/{managerKid}/invitation` | Bearer |
+| `listBankResidentImports` | `ListBankResidentImports` | GET | `/api/v1/banks/{bankKid}/users/import/history` | Bearer |
 | `loginManager` | `LoginManager` | POST | `/api/v1/session/login` | Anonymous |
 | `lookupObjectCoordinates` | `LookupObjectCoordinates` | POST | `/api/v1/addresses/{kid}/lookup` | Bearer |
 | `movePublicWallboardPage` | `MovePublicWallboardPage` | POST | `/api/v1/session/me/wallboards/public/move-page` | Bearer |
 | `prepareCameraCapture` | `PrepareCameraCapture` | POST | `/api/v1/camera/prepare` | Bearer |
+| `previewBankResidentImport` | `PreviewBankResidentImport` | POST | `/api/v1/banks/{bankKid}/users/import/preview` | Bearer |
 | `queueMyTestMail` | `QueueMyTestMail` | POST | `/api/v1/tenant/tools/test-mail` | Bearer |
+| `readBankResidentImportDraft` | `ReadBankResidentImportDraft` | GET | `/api/v1/banks/{bankKid}/users/import/draft` | Bearer |
+| `readBankResidentImportSource` | `ReadBankResidentImportSource` | GET | `/api/v1/banks/{bankKid}/users/import/history/{id}` | Bearer |
 | `readMyWallboardPlexStream` | `ReadMyWallboardPlexStream` | GET | `/api/v1/session/me/wallboards/plex/stream/{ticket}` | Bearer |
 | `redeemWallboardPairing` | `RedeemWallboardPairing` | POST | `/api/v1/wallboard/pairings/{pairingId}/token` | Anonymous |
 | `renewManagerSession` | `RenewManagerSession` | POST | `/api/v1/session/renew` | Bearer |
@@ -233,8 +249,12 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `a0b080e6a6810349a44
 | `searchUserActivation` | `SearchUserActivation` | GET | `/api/v1/search/user-activation` | Bearer |
 | `searchUserSms` | `SearchUserSms` | GET | `/api/v1/search/user-sms` | Bearer |
 | `searchUsers` | `SearchUsers` | GET | `/api/v1/search/users` | Bearer |
+| `setBankResidentNumberFormats` | `SetBankResidentNumberFormats` | PUT | `/api/v1/banks/{bankKid}/resident-number-formats` | Bearer |
+| `setBankSetting` | `SetBankSetting` | POST | `/api/v1/settings/{resourceKid}/{group}/{setting}` | Bearer |
 | `setCurrentManagerTheme` | `SetCurrentManagerTheme` | POST | `/api/v1/session/me/theme` | Bearer |
 | `setInstallerIcon` | `SetInstallerIcon` | POST | `/api/v1/installers/{installerKid}/icon` | Bearer |
+| `setLocationName` | `SetLocationName` | PUT | `/api/v1/locations/{locationKid}/name` | Bearer |
+| `setLocationResidentNumberMask` | `SetLocationResidentNumberMask` | PUT | `/api/v1/locations/{locationKid}/resident-number-mask` | Bearer |
 | `setManagerKid` | `SetManagerKid` | POST | `/api/v1/managers/{managerKid}/kids` | Bearer |
 | `setManagerPermissionRole` | `SetManagerPermissionRole` | POST | `/api/v1/managers/{managerKid}/permission-role` | Bearer |
 | `setManagerPermission` | `SetManagerPermission` | POST | `/api/v1/managers/{managerKid}/permissions/{resource}` | Bearer |

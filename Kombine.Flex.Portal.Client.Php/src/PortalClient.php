@@ -19,6 +19,8 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type AccountTotal array{'currency'?: string|null, 'entries'?: int, 'amountMinor'?: int}
  * @phpstan-type AccountUnitResponse array{'locationKid'?: string|null, 'unitKid'?: string|null, 'locationName'?: string|null, 'name'?: string|null}
  * @phpstan-type AcknowledgeErrorRequest array{'expectedRevision': string|null}
+ * @phpstan-type ActivationLetterTemplateOption array{'id'?: string|null, 'fileName'?: string|null}
+ * @phpstan-type ActivationLetterTemplateOptions array{'items'?: list<ActivationLetterTemplateOption>|null, 'nextCursor'?: string|null}
  * @phpstan-type ActiveBankCountResponse array{'count'?: int, 'iconKid'?: string|null}
  * @phpstan-type ActiveLocationCountResponse array{'count'?: int, 'iconKid'?: string|null}
  * @phpstan-type ActiveManagerStatisticsResponse array{'count'?: int, 'measuredAtUtc'?: string, 'refreshAfterSeconds'?: int, 'activeWithinMinutes'?: int}
@@ -26,6 +28,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type ApplicationLoadHistoryResponse array{'fromUtc'?: string, 'toUtc'?: string, 'fetchedAtUtc'?: string, 'refreshAfterSeconds'?: int, 'cpuSeries'?: list<ApplicationLoadHistorySeries>|null, 'memorySeries'?: list<ApplicationLoadHistorySeries>|null, 'scope'?: string|null, 'unavailableRegions'?: list<string>|null}
  * @phpstan-type ApplicationLoadHistorySeries array{'points'?: list<HostingPoint>|null, 'region'?: string|null}
  * @phpstan-type ApproveWallboardPairing array{'location'?: WallboardScanLocation}
+ * @phpstan-type ArchiveEntry array{'id'?: string|null, 'committedAt'?: string, 'createCount'?: int, 'updateCount'?: int, 'unchangedCount'?: int}
  * @phpstan-type AssistantLink array{'kid'?: string|null, 'path'?: string|null, 'name'?: string|null, 'bankKid'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type AssistantMessage array{'role'?: string|null, 'content'?: string|null}
  * @phpstan-type AssistantRequest array{'question': string, 'history'?: list<AssistantMessage>|null}
@@ -37,9 +40,12 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type BankIconResponse array{'kid'?: string|null, 'iconKid'?: string|null, 'offline'?: bool|null, 'status'?: int}
  * @phpstan-type BankIconsResponse array{'items'?: list<BankIconResponse>|null}
  * @phpstan-type BankLocationResponse array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
- * @phpstan-type BankLocationStatusResponse array{'kid'?: string|null, 'name'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'iconKid'?: string|null}
+ * @phpstan-type BankLocationStatusResponse array{'kid'?: string|null, 'name'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'accessMask'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type BankLocationUnitStatus array{'state'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type BankNavigationResponse array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
+ * @phpstan-type BankNumberFormatsRequest array{'formats': list<list<ResidentNumberFormatPart>>|null, 'expectedRevision': string|null}
+ * @phpstan-type BankNumberFormatsResponse array{'bankKid'?: string|null, 'formats'?: list<list<ResidentNumberFormatPart>>|null, 'revision'?: string|null, 'canWrite'?: bool}
+ * @phpstan-type BankSettingResponse array{'kid'?: string|null, 'group'?: string|null, 'setting'?: string|null, 'value'?: string|null, 'ms2000'?: int, 'revision'?: string|null, 'sync'?: int|null, 'changedBy'?: UnitSettingEditorResponse}
  * @phpstan-type BankUserResponse array{'kid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deletedAt'?: string|null, 'locations'?: list<UserLocationResponse>|null, 'tags'?: list<UserTagResponse>|null, 'attributes'?: list<UserAttributeResponse>|null, 'email'?: string|null, 'sms'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type BankUsersResponse array{'items'?: list<BankUserResponse>|null, 'previousCursor'?: string|null, 'nextCursor'?: string|null, 'scanLimitReached'?: bool, 'canReadActivationCodes'?: bool}
  * @phpstan-type BookingCommand array{'action'?: string|null}
@@ -79,12 +85,15 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type HostingMetricsResponse array{'environment'?: string|null, 'application'?: string|null, 'fromUtc'?: string, 'toUtc'?: string, 'fetchedAtUtc'?: string, 'refreshAfterSeconds'?: int, 'metrics'?: list<HostingMetric>|null, 'bandwidth'?: HostingBandwidth}
  * @phpstan-type HostingPoint array{'timestampUtc'?: string, 'value'?: int|float|null}
  * @phpstan-type HostingSeries array{'component'?: string|null, 'instance'?: string|null, 'points'?: list<HostingPoint>|null}
+ * @phpstan-type InstallerActivity array{'placeKid'?: string|null, 'activeAtUtc'?: string}
  * @phpstan-type InstallerDetailsResponse array{'installer'?: InstallerDirectoryItem, 'canEditIcon'?: bool, 'iconRevision'?: string|null, 'availableIcons'?: list<string>|null}
- * @phpstan-type InstallerDirectoryItem array{'kid'?: string|null, 'name'?: string|null, 'email'?: string|null, 'locations'?: list<InstallerLocationResponse>|null, 'tags'?: list<InstallerTagResponse>|null, 'deleted'?: bool, 'deletedAt'?: string|null, 'enabled'?: bool|null, 'lastActiveAt'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
+ * @phpstan-type InstallerDirectoryItem array{'kid'?: string|null, 'name'?: string|null, 'email'?: string|null, 'locations'?: list<InstallerLocationResponse>|null, 'tags'?: list<InstallerTagResponse>|null, 'deleted'?: bool, 'deletedAt'?: string|null, 'enabled'?: bool|null, 'lastActiveAt'?: string|null, 'lastActivePlaceKid'?: string|null, 'markerRevision'?: string|null, 'canEditMarkers'?: bool, 'canAddTag'?: bool, 'canRename'?: bool, 'nameRevision'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type InstallerDirectoryResponse array{'items'?: list<InstallerDirectoryItem>|null, 'nextCursor'?: string|null}
  * @phpstan-type InstallerIconRequest array{'icon': string|null, 'expectedRevision': string|null}
  * @phpstan-type InstallerIconResponse array{'kid'?: string|null, 'iconRevision'?: string|null, 'availableIcons'?: list<string>|null, 'iconKid'?: string|null}
  * @phpstan-type InstallerLocationResponse array{'kid'?: string|null, 'state'?: string|null}
+ * @phpstan-type InstallerMarkerRequest array{'action': string|null, 'expectedRevision': string|null, 'tagId'?: string|null, 'name'?: string|null}
+ * @phpstan-type InstallerMarkerResponse array{'installerKid'?: string|null, 'markerRevision'?: string|null, 'nameRevision'?: string|null}
  * @phpstan-type InstallerTagResponse array{'kid'?: string|null, 'state'?: string|null}
  * @phpstan-type LiveLogCard array{'server'?: string|null, 'errorCode'?: string|null, 'events'?: list<LiveLogEvent>|null}
  * @phpstan-type LiveLogEvent array{'timestamp'?: string, 'level'?: string|null, 'message'?: string|null, 'category'?: string|null, 'statusCode'?: int|null, 'elapsedMilliseconds'?: int|null, 'bankId'?: int|null, 'userIds'?: list<int>|null, 'traceId'?: string|null, 'question'?: string|null, 'fields'?: array<string,mixed>|null}
@@ -99,11 +108,17 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type LocationBookingRulePart array{'text'?: string|null, 'isValue'?: bool}
  * @phpstan-type LocationBookingRulesResponse array{'locationKid'?: string|null, 'calculatedAt'?: string, 'groups'?: list<LocationBookingRuleGroup>|null}
  * @phpstan-type LocationCountResponse array{'count'?: int}
+ * @phpstan-type LocationCreationRequest array{'requestId': string}
+ * @phpstan-type LocationCreationResponse array{'requestId'?: string, 'state'?: string|null, 'locationKid'?: string|null, 'name'?: string|null}
  * @phpstan-type LocationDirectoryItem array{'kid'?: string|null, 'bankKid'?: string|null, 'bankName'?: string|null, 'name'?: string|null, 'vismaCustNo'?: string|null, 'bankActivationCode'?: string|null, 'locationActivationCode'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'address'?: string|null, 'zip'?: string|null, 'longitude'?: int|float|null, 'latitude'?: int|float|null, 'teltonikaSms'?: string|null, 'alternativeBankName'?: string|null, 'mask'?: string|null, 'timeZone'?: string|null, 'online'?: bool|null, 'lastContactAt'?: string|null, 'vismaCrAcNo'?: string|null, 'vismaInvoiceVersion'?: string|null, 'vismaOrdre'?: string|null, 'vismaPNTurnover'?: string|null, 'vismaPNSettlement'?: string|null, 'vismaSettlement'?: string|null, 'vismaVAT'?: string|null, 'vismaServiceKey'?: string|null, 'vismaStart'?: string|null, 'vismaNote'?: string|null, 'hiddenNote'?: string|null, 'vismaGuaranteeMonth'?: string|null, 'vismaGuaranteeUnder'?: string|null, 'vismaGuarantee'?: string|null, 'vismaGuaranteeCustomer'?: string|null, 'vismaGuaranteeOver'?: string|null, 'gift'?: string|null, 'giftBegin'?: string|null, 'giftEnd'?: string|null, 'giftSplit'?: string|null, 'giftPN'?: string|null, 'soapEnd'?: string|null, 'iconKid'?: string|null, 'bankIconKid'?: string|null, 'unitIcons'?: list<LocationDirectoryUnitIcon>|null, 'bankStatus'?: BankLocationUnitStatus}
  * @phpstan-type LocationDirectoryResponse array{'items'?: list<LocationDirectoryItem>|null, 'nextCursor'?: string|null, 'hasAllBanksAccess'?: bool, 'fields'?: list<string>|null}
  * @phpstan-type LocationDirectoryUnitIcon array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null, 'bankStatus'?: BankLocationUnitStatus}
  * @phpstan-type LocationIconResponse array{'kid'?: string|null, 'iconKid'?: string|null, 'offline'?: bool|null, 'status'?: int}
  * @phpstan-type LocationIconsResponse array{'items'?: list<LocationIconResponse>|null}
+ * @phpstan-type LocationNameRequest array{'name': string|null, 'expectedRevision': string|null}
+ * @phpstan-type LocationNameValue array{'name'?: string|null, 'revision'?: string|null}
+ * @phpstan-type LocationNumberMaskRequest array{'mask': string|null, 'expectedRevision': string|null}
+ * @phpstan-type LocationNumberMaskResponse array{'locationKid'?: string|null, 'mask'?: string|null, 'revision'?: string|null, 'canWrite'?: bool}
  * @phpstan-type LocationOpeningHoursResponse array{'locationKid'?: string|null, 'timeZone'?: string|null, 'calculatedAt'?: string, 'groups'?: list<OpeningHoursGroup>|null}
  * @phpstan-type LocationReservationHistoryItem array{'unitKid'?: string|null, 'startMinute'?: int, 'durationMinutes'?: int, 'revision'?: int, 'cancelled'?: bool, 'userNumber'?: string|null, 'userName'?: string|null, 'userKid'?: string|null}
  * @phpstan-type LocationReservationHistoryResponse array{'locationKid'?: string|null, 'from'?: string, 'days'?: int, 'items'?: list<LocationReservationHistoryItem>|null}
@@ -160,7 +175,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type PersonalEmailConfirmation array{'token': string|null}
  * @phpstan-type PersonalEmailRequest array{'email': string|null, 'currentPassword': string|null, 'language'?: string|null}
  * @phpstan-type PersonalManagerApiKey array{'hasApiKey'?: bool, 'revision'?: string|null}
- * @phpstan-type PersonalManagerProfile array{'kid'?: string|null, 'name'?: string|null, 'organisation'?: string|null, 'iconKid'?: string|null, 'email'?: string|null, 'emailVerified'?: bool, 'themeMode'?: eThemeMode, 'revision'?: string|null, 'availableIcons'?: list<string>|null, 'retentionDays'?: int, 'iconSet'?: string|null, 'language'?: int|null, 'dateFormat'?: string|null, 'numberFormat'?: string|null, 'lineSpacing'?: int|float, 'portalMaxOpenBanks'?: int|null}
+ * @phpstan-type PersonalManagerProfile array{'kid'?: string|null, 'name'?: string|null, 'organisation'?: string|null, 'iconKid'?: string|null, 'email'?: string|null, 'emailVerified'?: bool, 'themeMode'?: eThemeMode, 'revision'?: string|null, 'availableIcons'?: list<string>|null, 'retentionDays'?: int, 'iconSet'?: string|null, 'language'?: int|null, 'dateFormat'?: string|null, 'numberFormat'?: string|null, 'lineSpacing'?: int|float, 'portalMaxOpenBanks'?: int|null, 'activationCodePdfTemplate'?: string|null}
  * @phpstan-type PersonalManagerTab array{'id'?: int, 'name'?: string|null}
  * @phpstan-type PersonalManagerTabs array{'kid'?: string|null, 'tabs'?: list<PersonalManagerTab>|null, 'availableTabs'?: list<PersonalManagerTab>|null, 'revision'?: string|null, 'canEdit'?: bool}
  * @phpstan-type PersonalPasswordRequest array{'currentPassword': string|null, 'password': string|null, 'confirmPassword': string|null, 'language'?: string|null}
@@ -176,6 +191,18 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type ProblemDetails array{'type'?: string|null, 'title'?: string|null, 'status'?: int|null, 'detail'?: string|null, 'instance'?: string|null}
  * @phpstan-type PublicWallboardEditorResponse array{'wallboard'?: Wallboard, 'revision'?: string|null, 'storageUsedCharacters'?: int, 'storageLimitCharacters'?: int}
  * @phpstan-type RedeemWallboardPairing array{'deviceCode'?: string|null}
+ * @phpstan-type ResidentImportArchiveDraft array{'savedAt'?: string, 'source'?: ResidentImportArchiveSource}
+ * @phpstan-type ResidentImportArchiveSource array{'text'?: string|null, 'mapping'?: list<string>|null, 'hasHeader'?: bool|null}
+ * @phpstan-type ResidentImportChange array{'field'?: string|null, 'before'?: string|null, 'after'?: string|null}
+ * @phpstan-type ResidentImportHistoryPage array{'items'?: list<ArchiveEntry>|null, 'nextBefore'?: string|null}
+ * @phpstan-type ResidentImportHistorySource array{'id'?: string|null, 'committedAt'?: string, 'createCount'?: int, 'updateCount'?: int, 'unchangedCount'?: int, 'source'?: ResidentImportArchiveSource}
+ * @phpstan-type ResidentImportLocationIcon array{'name'?: string|null, 'iconKid'?: string|null, 'darkIconKid'?: string|null, 'state'?: string|null}
+ * @phpstan-type ResidentImportPreviewRow array{'line'?: int, 'number'?: string|null, 'action'?: string|null, 'code'?: string|null, 'changes'?: list<ResidentImportChange>|null, 'locationIcons'?: list<ResidentImportLocationIcon>|null, 'removedLocationIcons'?: list<ResidentImportLocationIcon>|null}
+ * @phpstan-type ResidentImportRequest array{'rows'?: list<ResidentImportRow>|null, 'previewToken'?: string|null, 'source'?: ResidentImportArchiveSource}
+ * @phpstan-type ResidentImportResult array{'rows'?: list<ResidentImportPreviewRow>|null, 'createCount'?: int, 'updateCount'?: int, 'unchangedCount'?: int, 'errorCount'?: int, 'previewToken'?: string|null, 'archiveStatus'?: string|null}
+ * @phpstan-type ResidentImportRow array{'line'?: int, 'number'?: string|null, 'fields'?: array<string,mixed>|null}
+ * @phpstan-type ResidentNumberFormatPart array{'length'?: int, 'minimum'?: string|null, 'maximum'?: string|null, 'step'?: int}
+ * @phpstan-type ResourceSettingsResponse array{'kid'?: string|null, 'location'?: BankLocationResponse, 'groups'?: list<string>|null, 'group'?: string|null, 'items'?: list<UnitGroupFieldResponse>|null}
  * @phpstan-type ResumeWallboardSession array{'challenge'?: string|null, 'signature'?: string|null}
  * @phpstan-type SavePersonalWallboardsRequest array{'revision'?: string|null, 'wallboards': mixed, 'portalWallboard'?: mixed}
  * @phpstan-type SavePublicWallboardRequest array{'revision'?: string|null, 'wallboard': mixed}
@@ -189,6 +216,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type ServiceProfileRequest array{'value': string|null, 'expectedRevision': string|null}
  * @phpstan-type SetObjectCoordinateProvenanceRequest array{'value': int, 'expectedRevision': string|null}
  * @phpstan-type SetObjectCoordinatesRequest array{'latitude': int, 'longitude': int, 'expectedRevision': string|null}
+ * @phpstan-type SettingNavigationResponse array{'bank'?: list<string>|null, 'location'?: list<string>|null, 'units'?: array<string,mixed>|null}
  * @phpstan-type SettlementDetailResponse array{'kid'?: string|null, 'period'?: int, 'sourceEntries'?: int, 'includedEntries'?: int, 'groups'?: list<SettlementGroupResponse>|null, 'formats'?: list<string>|null}
  * @phpstan-type SettlementGroupResponse array{'group'?: string|null, 'currency'?: string|null, 'entries'?: int, 'amountMinor'?: int}
  * @phpstan-type SettlementHistoryResponse array{'kid'?: string|null, 'nextSettlement'?: string|null, 'periods'?: list<SettlementPeriodResponse>|null, 'nextBeforePeriod'?: int|null}
@@ -210,7 +238,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type UnitCycleInfoEntry array{'ms2000'?: int, 'unitType'?: mixed|null, 'machineType'?: mixed|null, 'machineProgramSet'?: mixed|null, 'version'?: mixed|null, 'values'?: array<string,mixed>|null, 'errors'?: array<string,mixed>|null}
  * @phpstan-type UnitCycleInfoResponse array{'cycleKid'?: string|null, 'unitKid'?: string|null, 'entries'?: list<UnitCycleInfoEntry>|null}
  * @phpstan-type UnitDetailsResponse array{'location'?: BankLocationResponse, 'unit'?: UnitOverviewResponse, 'descriptorAvailable'?: bool, 'settingGroups'?: list<string>|null, 'stateGroups'?: list<string>|null}
- * @phpstan-type UnitDirectoryItem array{'kid'?: string|null, 'bankKid'?: string|null, 'locationKid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null, 'bankName'?: string|null, 'bankIconKid'?: string|null, 'locationName'?: string|null, 'locationIconKid'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'unitType'?: string|null, 'washDocId'?: string|null, 'outOfOrder'?: string|null, 'latitude'?: int|float|null, 'longitude'?: int|float|null, 'machineType'?: string|null, 'machineProgramSet'?: string|null, 'currentVersion'?: string|null, 'errorUnit'?: string|null, 'autoOutOfOrder'?: string|null, 'versionMinor'?: string|null, 'bootReason'?: string|null, 'booted'?: string|null, 'firmware'?: string|null, 'storageCardSerialNumber'?: string|null, 'page'?: string|null, 'backLight'?: string|null, 'terminal'?: UnitTerminalResponse, 'progress'?: UnitProgressResponse}
+ * @phpstan-type UnitDirectoryItem array{'kid'?: string|null, 'bankKid'?: string|null, 'locationKid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null, 'bankName'?: string|null, 'bankIconKid'?: string|null, 'locationName'?: string|null, 'locationIconKid'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'unitType'?: string|null, 'washDocId'?: string|null, 'outOfOrder'?: string|null, 'latitude'?: int|float|null, 'longitude'?: int|float|null, 'machineType'?: string|null, 'machineProgramSet'?: string|null, 'currentVersion'?: string|null, 'errorUnit'?: string|null, 'autoOutOfOrder'?: string|null, 'versionMinor'?: string|null, 'bootReason'?: string|null, 'booted'?: string|null, 'firmware'?: string|null, 'storageCardSerialNumber'?: string|null, 'page'?: string|null, 'backLight'?: string|null, 'lastContactAt'?: string|null, 'terminal'?: UnitTerminalResponse, 'progress'?: UnitProgressResponse}
  * @phpstan-type UnitDirectoryResponse array{'items'?: list<UnitDirectoryItem>|null, 'nextCursor'?: string|null, 'hasAllBanksAccess'?: bool, 'fields'?: list<string>|null}
  * @phpstan-type UnitDocumentCount array{'count'?: int, 'from'?: string, 'through'?: string}
  * @phpstan-type UnitDocumentPage array{'items'?: list<BankDocumentItem>|null, 'from'?: string, 'through'?: string, 'sort'?: string|null, 'direction'?: string|null, 'offset'?: int, 'limit'?: int, 'hasMore'?: bool}
@@ -245,14 +273,14 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type UserDirectoryItem array{'kid'?: string|null, 'bankKid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'iconKid'?: string|null, 'deletedAt'?: string|null}
  * @phpstan-type UserDirectoryResponse array{'items'?: list<UserDirectoryItem>|null, 'nextCursor'?: string|null, 'scanLimitReached'?: bool}
  * @phpstan-type UserEvaskeriSession array{'kid'?: string|null, 'url'?: string|null, 'expiresAtUtc'?: string}
- * @phpstan-type UserLocationAccessLastChangeResponse array{'state'?: string|null, 'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'changedByIconKid'?: string|null}
+ * @phpstan-type UserLocationAccessLastChangeResponse array{'state'?: string|null, 'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'changedByIconKid'?: string|null, 'terminalDelivery'?: string|null}
  * @phpstan-type UserLocationResponse array{'kid'?: string|null, 'state'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type UserNumberSuggestionResponse array{'bankKid'?: string|null, 'number'?: string|null}
  * @phpstan-type UserReceipt array{'key'?: string|null, 'date'?: string, 'locationKid'?: string|null, 'locationName'?: string|null, 'period'?: int, 'provisional'?: bool, 'kind'?: string|null, 'currency'?: string|null, 'totalMinor'?: int, 'vatMinor'?: int|null, 'balanceAfterMinor'?: int, 'lines'?: list<UserReceiptLine>|null}
  * @phpstan-type UserReceiptLine array{'kid'?: string|null, 'occurredAt'?: string, 'unitKid'?: string|null, 'unitName'?: string|null, 'texts'?: list<string>|null, 'amountMinor'?: int, 'calculated'?: bool}
  * @phpstan-type UserReceiptsResponse array{'userKid'?: string|null, 'revision'?: string|null, 'items'?: list<UserReceipt>|null, 'nextOffset'?: int|null, 'periodCount'?: int}
  * @phpstan-type UserScopeState array{'kid'?: string|null, 'state'?: string|null}
- * @phpstan-type UserTagLastChangeResponse array{'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'addedAtUtc'?: string|null, 'addedBy'?: string|null, 'latestPurchase'?: UserTagPurchaseResponse, 'state'?: string|null, 'changedByIconKid'?: string|null, 'previousOwners'?: list<UserTagPreviousOwnerResponse>|null}
+ * @phpstan-type UserTagLastChangeResponse array{'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'addedAtUtc'?: string|null, 'addedBy'?: string|null, 'latestPurchase'?: UserTagPurchaseResponse, 'state'?: string|null, 'changedByIconKid'?: string|null, 'previousOwners'?: list<UserTagPreviousOwnerResponse>|null, 'terminalDelivery'?: string|null}
  * @phpstan-type UserTagPreviousOwnerResponse array{'number'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
  * @phpstan-type UserTagPurchaseResponse array{'entryKid'?: string|null, 'recordedAtUtc'?: string, 'amountMinor'?: int, 'currency'?: string|null, 'period'?: int|null, 'locationName'?: string|null, 'locationIconKid'?: string|null, 'unitName'?: string|null, 'unitIconKid'?: string|null}
  * @phpstan-type UserTagResponse array{'kid'?: string|null, 'state'?: string|null}
@@ -572,11 +600,33 @@ final class PortalClient extends BaseClient
     /**
      * List location names, icons, status and canonical KIDs in bank overview order (location number).
      * @param string $bankKid
+     * @param array{'includeAccessMasks'?: bool} $options
      * @return list<BankLocationStatusResponse>
      */
-    public function getBankLocations(mixed $bankKid): mixed
+    public function getBankLocations(mixed $bankKid, array $options = []): mixed
     {
-        return $this->request('GetBankLocations', ['bankKid' => $bankKid], null);
+        return $this->request('GetBankLocations', ['bankKid' => $bankKid] + $options, null);
+    }
+
+    /**
+     * Read the primary and secondary resident number formats and their revision.
+     * @param string $bankKid
+     * @return BankNumberFormatsResponse
+     */
+    public function getBankResidentNumberFormats(mixed $bankKid): mixed
+    {
+        return $this->request('GetBankResidentNumberFormats', ['bankKid' => $bankKid], null);
+    }
+
+    /**
+     * Save both resident number formats atomically using the revision from the read response.
+     * @param string $bankKid
+     * @param BankNumberFormatsRequest $body
+     * @return BankNumberFormatsResponse
+     */
+    public function setBankResidentNumberFormats(mixed $bankKid, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('SetBankResidentNumberFormats', ['bankKid' => $bankKid], $body);
     }
 
     /**
@@ -590,7 +640,7 @@ final class PortalClient extends BaseClient
     }
 
     /**
-     * Decode a bank activation code and resolve its name and icon from the cached Log24 bank catalogue.
+     * Decode an organisation code and resolve its name and icon from the cached Log24 bank catalogue.
      * @param array{'q'?: string} $options
      * @return SearchResults
      */
@@ -648,7 +698,7 @@ final class PortalClient extends BaseClient
     /**
      * Read one page of users for a bank.
      * @param string $bankKid
-     * @param array{'pageSize'?: int, 'cursor'?: string, 'sort'?: string, 'direction'?: string, 'filter'?: string, 'userKid'?: string, 'locationKid'?: string, 'deleted'?: string, 'locationKids'?: list<string>, 'includeActivationCode'?: bool} $options
+     * @param array{'pageSize'?: int, 'cursor'?: string, 'sort'?: string, 'direction'?: string, 'filter'?: string, 'userKid'?: string, 'locationKid'?: string, 'deleted'?: string, 'locationKids'?: list<string>, 'includeActivationCode'?: bool, 'enabledLocationsOnly'?: bool} $options
      * @return BankUsersResponse
      */
     public function getBankUsers(mixed $bankKid, array $options = []): mixed
@@ -949,6 +999,17 @@ final class PortalClient extends BaseClient
     }
 
     /**
+     * Rename an installer or edit the first location access and tags.
+     * @param string $installerKid
+     * @param InstallerMarkerRequest $body
+     * @return InstallerMarkerResponse
+     */
+    public function changeInstallerMarker(mixed $installerKid, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('ChangeInstallerMarker', ['installerKid' => $installerKid], $body);
+    }
+
+    /**
      * Count the complete filtered export selection using the same directory authorization and visibility.
      * @param array{'filter'?: string, 'sort'?: string, 'direction'?: string, 'includeActivationCode'?: bool} $options
      * @return DirectoryExportCountResponse
@@ -966,6 +1027,16 @@ final class PortalClient extends BaseClient
     public function getInstallers(array $options = []): mixed
     {
         return $this->request('GetInstallers', [] + $options, null);
+    }
+
+    /**
+     * Latest activity at up to ten distinct places for a visible installer, newest first.
+     * @param string $installerKid
+     * @return list<InstallerActivity>
+     */
+    public function getInstallerActivity(mixed $installerKid): mixed
+    {
+        return $this->request('GetInstallerActivity', ['installerKid' => $installerKid], null);
     }
 
     /**
@@ -988,6 +1059,70 @@ final class PortalClient extends BaseClient
     }
 
     /**
+     * Queue one house-icon location named for today's date, with Enabled=1.
+     * @param string $bankKid
+     * @param LocationCreationRequest $body
+     * @return LocationCreationResponse
+     */
+    public function createBankLocation(mixed $bankKid, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('CreateBankLocation', ['bankKid' => $bankKid], $body);
+    }
+
+    /**
+     * Read a previously queued creation without replaying it.
+     * @param string $bankKid
+     * @param array{'requestId'?: string} $options
+     * @return LocationCreationResponse
+     */
+    public function getBankLocationCreation(mixed $bankKid, array $options = []): mixed
+    {
+        return $this->request('GetBankLocationCreation', ['bankKid' => $bankKid] + $options, null);
+    }
+
+    /**
+     * Read the current location mask and opaque revision.
+     * @param string $locationKid
+     * @return LocationNumberMaskResponse
+     */
+    public function getLocationResidentNumberMask(mixed $locationKid): mixed
+    {
+        return $this->request('GetLocationResidentNumberMask', ['locationKid' => $locationKid], null);
+    }
+
+    /**
+     * Replace a location mask through Log2 with fresh locked authorization and revision checking.
+     * @param string $locationKid
+     * @param LocationNumberMaskRequest $body
+     * @return LocationNumberMaskResponse
+     */
+    public function setLocationResidentNumberMask(mixed $locationKid, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('SetLocationResidentNumberMask', ['locationKid' => $locationKid], $body);
+    }
+
+    /**
+     * Read the current location name and its revision for inline editing.
+     * @param string $locationKid
+     * @return LocationNameValue
+     */
+    public function getLocationName(mixed $locationKid): mixed
+    {
+        return $this->request('GetLocationName', ['locationKid' => $locationKid], null);
+    }
+
+    /**
+     * Rename a location through Log2 using its current name revision.
+     * @param string $locationKid
+     * @param LocationNameRequest $body
+     * @return LocationNameValue
+     */
+    public function setLocationName(mixed $locationKid, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('SetLocationName', ['locationKid' => $locationKid], $body);
+    }
+
+    /**
      * Count accessible active locations for the Locations1 navigation icon.
      * @param array{'bankKid'?: string} $options
      * @return ActiveLocationCountResponse
@@ -999,7 +1134,7 @@ final class PortalClient extends BaseClient
 
     /**
      * List accessible locations with parent banks, Visma customer numbers and authorized activation codes.
-     * @param array{'pageSize'?: int, 'cursor'?: string, 'filter'?: string, 'sort'?: string, 'direction'?: string, 'enabledOnly'?: bool, 'fields'?: string, 'includeCoordinates'?: bool, 'bankKid'?: string, 'includeBankStatus'?: bool} $options
+     * @param array{'pageSize'?: int, 'cursor'?: string, 'filter'?: string, 'sort'?: string, 'direction'?: string, 'enabledOnly'?: bool, 'fields'?: string, 'includeCoordinates'?: bool, 'bankKid'?: string, 'includeBankStatus'?: bool, 'includeInstallerLetter'?: bool} $options
      * @return LocationDirectoryResponse
      */
     public function getLocations(array $options = []): mixed
@@ -1430,6 +1565,16 @@ final class PortalClient extends BaseClient
     }
 
     /**
+     * Lists confirmed activation-letter templates from all uploaders in this tenant and environment.
+     * @param array{'after'?: string} $options
+     * @return ActivationLetterTemplateOptions
+     */
+    public function getMyActivationLetterTemplateOptions(array $options = []): mixed
+    {
+        return $this->request('GetMyActivationLetterTemplateOptions', [] + $options, null);
+    }
+
+    /**
      * Add a scanned display to your own WallBoards layout setting.
      * @param PersonalWallboardRequest $body
      * @return PersonalAccountResult
@@ -1597,6 +1742,52 @@ final class PortalClient extends BaseClient
     public function getPublicWallboard(array $options = []): mixed
     {
         return $this->request('GetPublicWallboard', [] + $options, null);
+    }
+
+    /**
+     * List catalog group names for workspace navigation. Contains no settings or resource identifiers.
+     * @return SettingNavigationResponse
+     */
+    public function getSettingNavigation(): mixed
+    {
+        return $this->request('GetSettingNavigation', [], null);
+    }
+
+    /**
+     * Return settings for a bank or location and the available catalog group names.
+     * @param string $resourceKid
+     * @param string $group
+     * @return ResourceSettingsResponse
+     */
+    public function getResourceSettings(mixed $resourceKid, mixed $group): mixed
+    {
+        return $this->request('GetResourceSettings', ['resourceKid' => $resourceKid, 'group' => $group], null);
+    }
+
+    /**
+     * Read earlier Log2 values for one visible organization or location setting.
+     * @param string $resourceKid
+     * @param string $group
+     * @param string $setting
+     * @param array{'beforeMs2000'?: int, 'limit'?: int} $options
+     * @return UnitSettingHistoryResponse
+     */
+    public function getResourceSettingHistory(mixed $resourceKid, mixed $group, mixed $setting, array $options = []): mixed
+    {
+        return $this->request('GetResourceSettingHistory', ['resourceKid' => $resourceKid, 'group' => $group, 'setting' => $setting] + $options, null);
+    }
+
+    /**
+     * Save one editable organization or location Core field using the revision from GetResourceSettings.
+     * @param string $resourceKid
+     * @param string $group
+     * @param string $setting
+     * @param UnitSettingRequest $body
+     * @return BankSettingResponse
+     */
+    public function setBankSetting(mixed $resourceKid, mixed $group, mixed $setting, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('SetBankSetting', ['resourceKid' => $resourceKid, 'group' => $group, 'setting' => $setting], $body);
     }
 
     /**
@@ -2005,7 +2196,7 @@ final class PortalClient extends BaseClient
     }
 
     /**
-     * Suggest the next resident number from the bank's first NumberFormats entry and stored NumberFormatUserIndex (default 1).
+     * Suggest the next resident number using the primary format and stored NumberFormatUserIndex (default 1). When NumberFormats is absent, use the bank's DatPro2 mask.
      * @param string $bankKid
      * @return UserNumberSuggestionResponse
      */
@@ -2015,7 +2206,7 @@ final class PortalClient extends BaseClient
     }
 
     /**
-     * Suggest the next resident number after userNumber using the bank's first NumberFormats entry.
+     * Suggest the next resident number after userNumber using the bank's primary NumberFormats entry or, when absent, its DatPro2 mask.
      * @param string $bankKid
      * @param array{'userNumber'?: string} $options
      * @return UserNumberSuggestionResponse
@@ -2057,6 +2248,60 @@ final class PortalClient extends BaseClient
     public function executeBankUserCommand(mixed $bankKid, mixed $userKid, #[\SensitiveParameter] array $body): mixed
     {
         return $this->request('ExecuteBankUserCommand', ['bankKid' => $bankKid, 'userKid' => $userKid], $body);
+    }
+
+    /**
+     * Preview resident changes and save the bank's most recent redacted draft.
+     * @param string $bankKid
+     * @param ResidentImportRequest $body
+     * @return ResidentImportResult
+     */
+    public function previewBankResidentImport(mixed $bankKid, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('PreviewBankResidentImport', ['bankKid' => $bankKid], $body);
+    }
+
+    /**
+     * Commit a reviewed resident import in one bank transaction. A stale preview returns 409.
+     * @param string $bankKid
+     * @param ResidentImportRequest $body
+     * @return ResidentImportResult
+     */
+    public function commitBankResidentImport(mixed $bankKid, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('CommitBankResidentImport', ['bankKid' => $bankKid], $body);
+    }
+
+    /**
+     * Reopen the selected bank's most recent redacted preview and column mapping.
+     * @param string $bankKid
+     * @return ResidentImportArchiveDraft
+     */
+    public function readBankResidentImportDraft(mixed $bankKid): mixed
+    {
+        return $this->request('ReadBankResidentImportDraft', ['bankKid' => $bankKid], null);
+    }
+
+    /**
+     * List the bank's completed imports, most recent first. Use nextBefore to read the next page.
+     * @param string $bankKid
+     * @param array{'before'?: string} $options
+     * @return ResidentImportHistoryPage
+     */
+    public function listBankResidentImports(mixed $bankKid, array $options = []): mixed
+    {
+        return $this->request('ListBankResidentImports', ['bankKid' => $bankKid] + $options, null);
+    }
+
+    /**
+     * Reopen the redacted source of a completed import in the selected bank.
+     * @param string $bankKid
+     * @param string $id
+     * @return ResidentImportHistorySource
+     */
+    public function readBankResidentImportSource(mixed $bankKid, mixed $id): mixed
+    {
+        return $this->request('ReadBankResidentImportSource', ['bankKid' => $bankKid, 'id' => $id], null);
     }
 
     /**

@@ -440,10 +440,38 @@ namespace Kombine.Flex.Portal.Client.Net45
         /// <summary>List location names, icons, status and canonical KIDs in bank overview order (location number).</summary>
         public BankLocationStatusResponse[] GetBankLocations(string @bankKid)
         {
+            return GetBankLocations(@bankKid, null);
+        }
+
+        /// <summary>List location names, icons, status and canonical KIDs in bank overview order (location number).</summary>
+        public BankLocationStatusResponse[] GetBankLocations(string @bankKid, GetBankLocationsOptions options)
+        {
             string path = "api/v1/banks/{bankKid}/locations";
             path = path.Replace("{bankKid}", PathValue(@bankKid));
             Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "includeAccessMasks", options.IncludeAccessMasks);
+            }
             return (BankLocationStatusResponse[])SendJson("GET", path, null, headers, 200, typeof(BankLocationStatusResponse[]));
+        }
+
+        /// <summary>Read the primary and secondary resident number formats and their revision.</summary>
+        public BankNumberFormatsResponse GetBankResidentNumberFormats(string @bankKid)
+        {
+            string path = "api/v1/banks/{bankKid}/resident-number-formats";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (BankNumberFormatsResponse)SendJson("GET", path, null, headers, 200, typeof(BankNumberFormatsResponse));
+        }
+
+        /// <summary>Save both resident number formats atomically using the revision from the read response.</summary>
+        public BankNumberFormatsResponse SetBankResidentNumberFormats(string @bankKid, BankNumberFormatsRequest body)
+        {
+            string path = "api/v1/banks/{bankKid}/resident-number-formats";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (BankNumberFormatsResponse)SendJson("PUT", path, body, headers, 200, typeof(BankNumberFormatsResponse));
         }
 
         /// <summary>Search current bank names and settlement emails; literal case-insensitive substring matching.</summary>
@@ -464,13 +492,13 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (SearchResults)SendJson("GET", path, null, headers, 200, typeof(SearchResults));
         }
 
-        /// <summary>Decode a bank activation code and resolve its name and icon from the cached Log24 bank catalogue.</summary>
+        /// <summary>Decode an organisation code and resolve its name and icon from the cached Log24 bank catalogue.</summary>
         public SearchResults SearchBankActivation()
         {
             return SearchBankActivation(null);
         }
 
-        /// <summary>Decode a bank activation code and resolve its name and icon from the cached Log24 bank catalogue.</summary>
+        /// <summary>Decode an organisation code and resolve its name and icon from the cached Log24 bank catalogue.</summary>
         public SearchResults SearchBankActivation(SearchBankActivationOptions options)
         {
             string path = "api/v1/search/bank-activation";
@@ -571,6 +599,7 @@ namespace Kombine.Flex.Portal.Client.Net45
                 path = AddQuery(path, "deleted", options.Deleted);
                 path = AddQuery(path, "locationKids", options.LocationKids);
                 path = AddQuery(path, "includeActivationCode", options.IncludeActivationCode);
+                path = AddQuery(path, "enabledLocationsOnly", options.EnabledLocationsOnly);
             }
             return (BankUsersResponse)SendJson("GET", path, null, headers, 200, typeof(BankUsersResponse));
         }
@@ -1026,6 +1055,15 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (InstallerIconResponse)SendJson("POST", path, body, headers, 200, typeof(InstallerIconResponse));
         }
 
+        /// <summary>Rename an installer or edit the first location access and tags.</summary>
+        public InstallerMarkerResponse ChangeInstallerMarker(string @installerKid, InstallerMarkerRequest body)
+        {
+            string path = "api/v1/installers/{installerKid}/markers";
+            path = path.Replace("{installerKid}", PathValue(@installerKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (InstallerMarkerResponse)SendJson("POST", path, body, headers, 200, typeof(InstallerMarkerResponse));
+        }
+
         /// <summary>Count the complete filtered export selection using the same directory authorization and visibility.</summary>
         public DirectoryExportCountResponse GetInstallerExportCount()
         {
@@ -1070,6 +1108,15 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (InstallerDirectoryResponse)SendJson("GET", path, null, headers, 200, typeof(InstallerDirectoryResponse));
         }
 
+        /// <summary>Latest activity at up to ten distinct places for a visible installer, newest first.</summary>
+        public InstallerActivity[] GetInstallerActivity(string @installerKid)
+        {
+            string path = "api/v1/installers/{installerKid}/activity";
+            path = path.Replace("{installerKid}", PathValue(@installerKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (InstallerActivity[])SendJson("GET", path, null, headers, 200, typeof(InstallerActivity[]));
+        }
+
         /// <summary>Read one installer and the same Person icon catalog used for administrators.</summary>
         public InstallerDetailsResponse GetInstaller(string @installerKid)
         {
@@ -1085,6 +1132,70 @@ namespace Kombine.Flex.Portal.Client.Net45
             string path = "api/v1/diagnostics/live-logs";
             Dictionary<string, string> headers = new Dictionary<string, string>();
             return (LiveLogsResponse)SendJson("GET", path, null, headers, 200, typeof(LiveLogsResponse));
+        }
+
+        /// <summary>Queue one house-icon location named for today's date, with Enabled=1.</summary>
+        public LocationCreationResponse CreateBankLocation(string @bankKid, LocationCreationRequest body)
+        {
+            string path = "api/v1/banks/{bankKid}/location-creation";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (LocationCreationResponse)SendJson("POST", path, body, headers, 200, typeof(LocationCreationResponse));
+        }
+
+        /// <summary>Read a previously queued creation without replaying it.</summary>
+        public LocationCreationResponse GetBankLocationCreation(string @bankKid)
+        {
+            return GetBankLocationCreation(@bankKid, null);
+        }
+
+        /// <summary>Read a previously queued creation without replaying it.</summary>
+        public LocationCreationResponse GetBankLocationCreation(string @bankKid, GetBankLocationCreationOptions options)
+        {
+            string path = "api/v1/banks/{bankKid}/location-creation";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "requestId", options.RequestId);
+            }
+            return (LocationCreationResponse)SendJson("GET", path, null, headers, 200, typeof(LocationCreationResponse));
+        }
+
+        /// <summary>Read the current location mask and opaque revision.</summary>
+        public LocationNumberMaskResponse GetLocationResidentNumberMask(string @locationKid)
+        {
+            string path = "api/v1/locations/{locationKid}/resident-number-mask";
+            path = path.Replace("{locationKid}", PathValue(@locationKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (LocationNumberMaskResponse)SendJson("GET", path, null, headers, 200, typeof(LocationNumberMaskResponse));
+        }
+
+        /// <summary>Replace a location mask through Log2 with fresh locked authorization and revision checking.</summary>
+        public LocationNumberMaskResponse SetLocationResidentNumberMask(string @locationKid, LocationNumberMaskRequest body)
+        {
+            string path = "api/v1/locations/{locationKid}/resident-number-mask";
+            path = path.Replace("{locationKid}", PathValue(@locationKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (LocationNumberMaskResponse)SendJson("PUT", path, body, headers, 200, typeof(LocationNumberMaskResponse));
+        }
+
+        /// <summary>Read the current location name and its revision for inline editing.</summary>
+        public LocationNameValue GetLocationName(string @locationKid)
+        {
+            string path = "api/v1/locations/{locationKid}/name";
+            path = path.Replace("{locationKid}", PathValue(@locationKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (LocationNameValue)SendJson("GET", path, null, headers, 200, typeof(LocationNameValue));
+        }
+
+        /// <summary>Rename a location through Log2 using its current name revision.</summary>
+        public LocationNameValue SetLocationName(string @locationKid, LocationNameRequest body)
+        {
+            string path = "api/v1/locations/{locationKid}/name";
+            path = path.Replace("{locationKid}", PathValue(@locationKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (LocationNameValue)SendJson("PUT", path, body, headers, 200, typeof(LocationNameValue));
         }
 
         /// <summary>Count accessible active locations for the Locations1 navigation icon.</summary>
@@ -1128,6 +1239,7 @@ namespace Kombine.Flex.Portal.Client.Net45
                 path = AddQuery(path, "includeCoordinates", options.IncludeCoordinates);
                 path = AddQuery(path, "bankKid", options.BankKid);
                 path = AddQuery(path, "includeBankStatus", options.IncludeBankStatus);
+                path = AddQuery(path, "includeInstallerLetter", options.IncludeInstallerLetter);
             }
             return (LocationDirectoryResponse)SendJson("GET", path, null, headers, 200, typeof(LocationDirectoryResponse));
         }
@@ -1710,6 +1822,24 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (PersonalManagerProfile)SendJson("GET", path, null, headers, 200, typeof(PersonalManagerProfile));
         }
 
+        /// <summary>Lists confirmed activation-letter templates from all uploaders in this tenant and environment.</summary>
+        public ActivationLetterTemplateOptions GetMyActivationLetterTemplateOptions()
+        {
+            return GetMyActivationLetterTemplateOptions(null);
+        }
+
+        /// <summary>Lists confirmed activation-letter templates from all uploaders in this tenant and environment.</summary>
+        public ActivationLetterTemplateOptions GetMyActivationLetterTemplateOptions(GetMyActivationLetterTemplateOptionsOptions options)
+        {
+            string path = "api/v1/session/me/activation-letter-templates";
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "after", options.After);
+            }
+            return (ActivationLetterTemplateOptions)SendJson("GET", path, null, headers, 200, typeof(ActivationLetterTemplateOptions));
+        }
+
         /// <summary>Add a scanned display to your own WallBoards layout setting.</summary>
         public PersonalAccountResult AddMyManagerWallboard(PersonalWallboardRequest body)
         {
@@ -1888,6 +2018,57 @@ namespace Kombine.Flex.Portal.Client.Net45
                 path = AddQuery(path, "after", options.After);
             }
             return (WallboardDisplayResponse)SendJson("GET", path, null, headers, 200, typeof(WallboardDisplayResponse));
+        }
+
+        /// <summary>List catalog group names for workspace navigation. Contains no settings or resource identifiers.</summary>
+        public SettingNavigationResponse GetSettingNavigation()
+        {
+            string path = "api/v1/settings/navigation";
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (SettingNavigationResponse)SendJson("GET", path, null, headers, 200, typeof(SettingNavigationResponse));
+        }
+
+        /// <summary>Return settings for a bank or location and the available catalog group names.</summary>
+        public ResourceSettingsResponse GetResourceSettings(string @resourceKid, string @group)
+        {
+            string path = "api/v1/settings/{resourceKid}/{group}";
+            path = path.Replace("{resourceKid}", PathValue(@resourceKid));
+            path = path.Replace("{group}", PathValue(@group));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (ResourceSettingsResponse)SendJson("GET", path, null, headers, 200, typeof(ResourceSettingsResponse));
+        }
+
+        /// <summary>Read earlier Log2 values for one visible organization or location setting.</summary>
+        public UnitSettingHistoryResponse GetResourceSettingHistory(string @resourceKid, string @group, string @setting)
+        {
+            return GetResourceSettingHistory(@resourceKid, @group, @setting, null);
+        }
+
+        /// <summary>Read earlier Log2 values for one visible organization or location setting.</summary>
+        public UnitSettingHistoryResponse GetResourceSettingHistory(string @resourceKid, string @group, string @setting, GetResourceSettingHistoryOptions options)
+        {
+            string path = "api/v1/settings/{resourceKid}/{group}/{setting}/history";
+            path = path.Replace("{resourceKid}", PathValue(@resourceKid));
+            path = path.Replace("{group}", PathValue(@group));
+            path = path.Replace("{setting}", PathValue(@setting));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "beforeMs2000", options.BeforeMs2000);
+                path = AddQuery(path, "limit", options.Limit);
+            }
+            return (UnitSettingHistoryResponse)SendJson("GET", path, null, headers, 200, typeof(UnitSettingHistoryResponse));
+        }
+
+        /// <summary>Save one editable organization or location Core field using the revision from GetResourceSettings.</summary>
+        public BankSettingResponse SetBankSetting(string @resourceKid, string @group, string @setting, UnitSettingRequest body)
+        {
+            string path = "api/v1/settings/{resourceKid}/{group}/{setting}";
+            path = path.Replace("{resourceKid}", PathValue(@resourceKid));
+            path = path.Replace("{group}", PathValue(@group));
+            path = path.Replace("{setting}", PathValue(@setting));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (BankSettingResponse)SendJson("POST", path, body, headers, 200, typeof(BankSettingResponse));
         }
 
         /// <summary>Count the complete filtered export selection using the same directory authorization and visibility.</summary>
@@ -2515,7 +2696,7 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (UserBalancesResponse)SendJson("POST", path, body, headers, 200, typeof(UserBalancesResponse));
         }
 
-        /// <summary>Suggest the next resident number from the bank's first NumberFormats entry and stored NumberFormatUserIndex (default 1).</summary>
+        /// <summary>Suggest the next resident number using the primary format and stored NumberFormatUserIndex (default 1). When NumberFormats is absent, use the bank's DatPro2 mask.</summary>
         public UserNumberSuggestionResponse GetBankUserNumberForNewUser(string @bankKid)
         {
             string path = "api/v1/banks/{bankKid}/users/next-number";
@@ -2524,13 +2705,13 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (UserNumberSuggestionResponse)SendJson("GET", path, null, headers, 200, typeof(UserNumberSuggestionResponse));
         }
 
-        /// <summary>Suggest the next resident number after userNumber using the bank's first NumberFormats entry.</summary>
+        /// <summary>Suggest the next resident number after userNumber using the bank's primary NumberFormats entry or, when absent, its DatPro2 mask.</summary>
         public UserNumberSuggestionResponse GetBankNextUserNumber(string @bankKid)
         {
             return GetBankNextUserNumber(@bankKid, null);
         }
 
-        /// <summary>Suggest the next resident number after userNumber using the bank's first NumberFormats entry.</summary>
+        /// <summary>Suggest the next resident number after userNumber using the bank's primary NumberFormats entry or, when absent, its DatPro2 mask.</summary>
         public UserNumberSuggestionResponse GetBankNextUserNumber(string @bankKid, GetBankNextUserNumberOptions options)
         {
             string path = "api/v1/banks/{bankKid}/users/next-number-after";
@@ -2571,6 +2752,62 @@ namespace Kombine.Flex.Portal.Client.Net45
             path = path.Replace("{userKid}", PathValue(@userKid));
             Dictionary<string, string> headers = new Dictionary<string, string>();
             return (UserWorkspaceResponse)SendJson("POST", path, body, headers, 200, typeof(UserWorkspaceResponse));
+        }
+
+        /// <summary>Preview resident changes and save the bank's most recent redacted draft.</summary>
+        public ResidentImportResult PreviewBankResidentImport(string @bankKid, ResidentImportRequest body)
+        {
+            string path = "api/v1/banks/{bankKid}/users/import/preview";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (ResidentImportResult)SendJson("POST", path, body, headers, 200, typeof(ResidentImportResult));
+        }
+
+        /// <summary>Commit a reviewed resident import in one bank transaction. A stale preview returns 409.</summary>
+        public ResidentImportResult CommitBankResidentImport(string @bankKid, ResidentImportRequest body)
+        {
+            string path = "api/v1/banks/{bankKid}/users/import/commit";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (ResidentImportResult)SendJson("POST", path, body, headers, 200, typeof(ResidentImportResult));
+        }
+
+        /// <summary>Reopen the selected bank's most recent redacted preview and column mapping.</summary>
+        public ResidentImportArchiveDraft ReadBankResidentImportDraft(string @bankKid)
+        {
+            string path = "api/v1/banks/{bankKid}/users/import/draft";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (ResidentImportArchiveDraft)SendJson("GET", path, null, headers, 200, typeof(ResidentImportArchiveDraft));
+        }
+
+        /// <summary>List the bank's completed imports, most recent first. Use nextBefore to read the next page.</summary>
+        public ResidentImportHistoryPage ListBankResidentImports(string @bankKid)
+        {
+            return ListBankResidentImports(@bankKid, null);
+        }
+
+        /// <summary>List the bank's completed imports, most recent first. Use nextBefore to read the next page.</summary>
+        public ResidentImportHistoryPage ListBankResidentImports(string @bankKid, ListBankResidentImportsOptions options)
+        {
+            string path = "api/v1/banks/{bankKid}/users/import/history";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "before", options.Before);
+            }
+            return (ResidentImportHistoryPage)SendJson("GET", path, null, headers, 200, typeof(ResidentImportHistoryPage));
+        }
+
+        /// <summary>Reopen the redacted source of a completed import in the selected bank.</summary>
+        public ResidentImportHistorySource ReadBankResidentImportSource(string @bankKid, string @id)
+        {
+            string path = "api/v1/banks/{bankKid}/users/import/history/{id}";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            path = path.Replace("{id}", PathValue(@id));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (ResidentImportHistorySource)SendJson("GET", path, null, headers, 200, typeof(ResidentImportHistorySource));
         }
 
         /// <summary>Count the complete filtered export selection using the same directory authorization and visibility.</summary>

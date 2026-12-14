@@ -526,6 +526,43 @@ void main() {
     expect(sends, 1);
   });
 
+  test("wire GetBankResidentNumberFormats", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/resident-number-formats");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<String, Object?>{"bankKid": null, "formats": null, "revision": null, "canWrite": false}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getBankResidentNumberFormats(bankKid: "fixture /\u00e6?&");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"bankKid": null, "formats": null, "revision": null, "canWrite": false}));
+    expect(sends, 1);
+  });
+
+  test("wire SetBankResidentNumberFormats", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "PUT");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/resident-number-formats");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"formats": null, "expectedRevision": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"bankKid": null, "formats": null, "revision": null, "canWrite": false}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.setBankResidentNumberFormats(bankKid: "fixture /\u00e6?&", body: <String, Object?>{"formats": null, "expectedRevision": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"bankKid": null, "formats": null, "revision": null, "canWrite": false}));
+    expect(sends, 1);
+  });
+
   test("wire SearchBanks", () async {
     var sends = 0;
     final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
@@ -590,11 +627,11 @@ void main() {
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
 
-      return http.Response(encodeApiJson(<String, Object?>{"state": null, "changedAtUtc": null, "changedBy": null, "changedByIconKid": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"state": null, "changedAtUtc": null, "changedBy": null, "changedByIconKid": null, "terminalDelivery": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getResidentLocationAccessLastChange(bankKid: "fixture /\u00e6?&", userKid: "fixture /\u00e6?&", locationKid: "fixture /\u00e6?&");
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"state": null, "changedAtUtc": null, "changedBy": null, "changedByIconKid": null}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"state": null, "changedAtUtc": null, "changedBy": null, "changedByIconKid": null, "terminalDelivery": null}));
     expect(sends, 1);
   });
 
@@ -608,11 +645,11 @@ void main() {
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
       expect(request.url.queryParametersAll["includePreviousOwners"], <Object?>["false"]);
-      return http.Response(encodeApiJson(<String, Object?>{"changedAtUtc": null, "changedBy": null, "addedAtUtc": null, "addedBy": null, "latestPurchase": <String, Object?>{"entryKid": null, "recordedAtUtc": "2026-10-20T10:00:00Z", "amountMinor": BigInt.parse('9007199254740993'), "currency": null, "period": null, "locationName": null, "locationIconKid": null, "unitName": null, "unitIconKid": null}, "state": null, "changedByIconKid": null, "previousOwners": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"changedAtUtc": null, "changedBy": null, "addedAtUtc": null, "addedBy": null, "latestPurchase": <String, Object?>{"entryKid": null, "recordedAtUtc": "2026-10-20T10:00:00Z", "amountMinor": BigInt.parse('9007199254740993'), "currency": null, "period": null, "locationName": null, "locationIconKid": null, "unitName": null, "unitIconKid": null}, "state": null, "changedByIconKid": null, "previousOwners": null, "terminalDelivery": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getResidentTagLastChange(bankKid: "fixture /\u00e6?&", userKid: "fixture /\u00e6?&", tagKid: "fixture /\u00e6?&", includePreviousOwners: false);
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"changedAtUtc": null, "changedBy": null, "addedAtUtc": null, "addedBy": null, "latestPurchase": <String, Object?>{"entryKid": null, "recordedAtUtc": "2026-10-20T10:00:00Z", "amountMinor": BigInt.parse('9007199254740993'), "currency": null, "period": null, "locationName": null, "locationIconKid": null, "unitName": null, "unitIconKid": null}, "state": null, "changedByIconKid": null, "previousOwners": null}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"changedAtUtc": null, "changedBy": null, "addedAtUtc": null, "addedBy": null, "latestPurchase": <String, Object?>{"entryKid": null, "recordedAtUtc": "2026-10-20T10:00:00Z", "amountMinor": BigInt.parse('9007199254740993'), "currency": null, "period": null, "locationName": null, "locationIconKid": null, "unitName": null, "unitIconKid": null}, "state": null, "changedByIconKid": null, "previousOwners": null, "terminalDelivery": null}));
     expect(sends, 1);
   });
 
@@ -658,10 +695,11 @@ void main() {
       expect(request.url.queryParametersAll["deleted"], <Object?>["fixture"]);
       expect(request.url.queryParametersAll["locationKids"], <Object?>["fixture"]);
       expect(request.url.queryParametersAll["includeActivationCode"], <Object?>["false"]);
+      expect(request.url.queryParametersAll["enabledLocationsOnly"], <Object?>["false"]);
       return http.Response(encodeApiJson(<String, Object?>{"items": null, "previousCursor": null, "nextCursor": null, "scanLimitReached": false, "canReadActivationCodes": false}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
-    final result = await client.getBankUsers(bankKid: "fixture /\u00e6?&", pageSize: 7, cursor: "fixture", sort: "fixture", direction: "fixture", filter: "fixture", userKid: "fixture", locationKid: "fixture", deleted: "fixture", locationKids: <String>["fixture"], includeActivationCode: false);
+    final result = await client.getBankUsers(bankKid: "fixture /\u00e6?&", pageSize: 7, cursor: "fixture", sort: "fixture", direction: "fixture", filter: "fixture", userKid: "fixture", locationKid: "fixture", deleted: "fixture", locationKids: <String>["fixture"], includeActivationCode: false, enabledLocationsOnly: false);
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null, "previousCursor": null, "nextCursor": null, "scanLimitReached": false, "canReadActivationCodes": false}));
     expect(sends, 1);
   });
@@ -1205,6 +1243,25 @@ void main() {
     expect(sends, 1);
   });
 
+  test("wire ChangeInstallerMarker", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/installers/fixture%20%2F%C3%A6%3F%26/markers");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"action": null, "expectedRevision": null, "tagId": null, "name": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"installerKid": null, "markerRevision": null, "nameRevision": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.changeInstallerMarker(installerKid: "fixture /\u00e6?&", body: <String, Object?>{"action": null, "expectedRevision": null, "tagId": null, "name": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"installerKid": null, "markerRevision": null, "nameRevision": null}));
+    expect(sends, 1);
+  });
+
   test("wire GetInstallerExportCount", () async {
     var sends = 0;
     final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
@@ -1249,6 +1306,24 @@ void main() {
     expect(sends, 1);
   });
 
+  test("wire GetInstallerActivity", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/installers/fixture%20%2F%C3%A6%3F%26/activity");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<Object?>[<String, Object?>{"placeKid": null, "activeAtUtc": "2026-10-20T10:00:00Z"}]), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getInstallerActivity(installerKid: "fixture /\u00e6?&");
+    expect(encodeApiJson(result), encodeApiJson(<Object?>[<String, Object?>{"placeKid": null, "activeAtUtc": "2026-10-20T10:00:00Z"}]));
+    expect(sends, 1);
+  });
+
   test("wire GetInstaller", () async {
     var sends = 0;
     final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
@@ -1259,11 +1334,11 @@ void main() {
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
 
-      return http.Response(encodeApiJson(<String, Object?>{"installer": <String, Object?>{"kid": null, "name": null, "email": null, "locations": null, "tags": null, "deleted": false, "deletedAt": null, "enabled": null, "lastActiveAt": null, "activationCode": null, "iconKid": null}, "canEditIcon": false, "iconRevision": null, "availableIcons": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"installer": <String, Object?>{"kid": null, "name": null, "email": null, "locations": null, "tags": null, "deleted": false, "deletedAt": null, "enabled": null, "lastActiveAt": null, "lastActivePlaceKid": null, "markerRevision": null, "canEditMarkers": false, "canAddTag": false, "canRename": false, "nameRevision": null, "activationCode": null, "iconKid": null}, "canEditIcon": false, "iconRevision": null, "availableIcons": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getInstaller(installerKid: "fixture /\u00e6?&");
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"installer": <String, Object?>{"kid": null, "name": null, "email": null, "locations": null, "tags": null, "deleted": false, "deletedAt": null, "enabled": null, "lastActiveAt": null, "activationCode": null, "iconKid": null}, "canEditIcon": false, "iconRevision": null, "availableIcons": null}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"installer": <String, Object?>{"kid": null, "name": null, "email": null, "locations": null, "tags": null, "deleted": false, "deletedAt": null, "enabled": null, "lastActiveAt": null, "lastActivePlaceKid": null, "markerRevision": null, "canEditMarkers": false, "canAddTag": false, "canRename": false, "nameRevision": null, "activationCode": null, "iconKid": null}, "canEditIcon": false, "iconRevision": null, "availableIcons": null}));
     expect(sends, 1);
   });
 
@@ -1282,6 +1357,117 @@ void main() {
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getLiveLogs();
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"tenantKid": null, "fetchedAtUtc": "2026-10-20T10:00:00Z", "refreshAfterSeconds": 7, "servers": null}));
+    expect(sends, 1);
+  });
+
+  test("wire CreateBankLocation", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/location-creation");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"requestId": "fixture"}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"requestId": "fixture", "state": null, "locationKid": null, "name": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.createBankLocation(bankKid: "fixture /\u00e6?&", body: <String, Object?>{"requestId": "fixture"});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"requestId": "fixture", "state": null, "locationKid": null, "name": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetBankLocationCreation", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/location-creation");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["requestId"], <Object?>["fixture"]);
+      return http.Response(encodeApiJson(<String, Object?>{"requestId": "fixture", "state": null, "locationKid": null, "name": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getBankLocationCreation(bankKid: "fixture /\u00e6?&", requestId: "fixture");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"requestId": "fixture", "state": null, "locationKid": null, "name": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetLocationResidentNumberMask", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/locations/fixture%20%2F%C3%A6%3F%26/resident-number-mask");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<String, Object?>{"locationKid": null, "mask": null, "revision": null, "canWrite": false}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getLocationResidentNumberMask(locationKid: "fixture /\u00e6?&");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"locationKid": null, "mask": null, "revision": null, "canWrite": false}));
+    expect(sends, 1);
+  });
+
+  test("wire SetLocationResidentNumberMask", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "PUT");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/locations/fixture%20%2F%C3%A6%3F%26/resident-number-mask");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"mask": null, "expectedRevision": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"locationKid": null, "mask": null, "revision": null, "canWrite": false}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.setLocationResidentNumberMask(locationKid: "fixture /\u00e6?&", body: <String, Object?>{"mask": null, "expectedRevision": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"locationKid": null, "mask": null, "revision": null, "canWrite": false}));
+    expect(sends, 1);
+  });
+
+  test("wire GetLocationName", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/locations/fixture%20%2F%C3%A6%3F%26/name");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<String, Object?>{"name": null, "revision": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getLocationName(locationKid: "fixture /\u00e6?&");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"name": null, "revision": null}));
+    expect(sends, 1);
+  });
+
+  test("wire SetLocationName", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "PUT");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/locations/fixture%20%2F%C3%A6%3F%26/name");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"name": null, "expectedRevision": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"name": null, "revision": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.setLocationName(locationKid: "fixture /\u00e6?&", body: <String, Object?>{"name": null, "expectedRevision": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"name": null, "revision": null}));
     expect(sends, 1);
   });
 
@@ -1322,10 +1508,11 @@ void main() {
       expect(request.url.queryParametersAll["includeCoordinates"], <Object?>["false"]);
       expect(request.url.queryParametersAll["bankKid"], <Object?>["fixture"]);
       expect(request.url.queryParametersAll["includeBankStatus"], <Object?>["false"]);
+      expect(request.url.queryParametersAll["includeInstallerLetter"], <Object?>["false"]);
       return http.Response(encodeApiJson(<String, Object?>{"items": null, "nextCursor": null, "hasAllBanksAccess": false, "fields": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
-    final result = await client.getLocations(pageSize: 7, cursor: "fixture", filter: "fixture", sort: "fixture", direction: "fixture", enabledOnly: false, fields: "fixture", includeCoordinates: false, bankKid: "fixture", includeBankStatus: false);
+    final result = await client.getLocations(pageSize: 7, cursor: "fixture", filter: "fixture", sort: "fixture", direction: "fixture", enabledOnly: false, fields: "fixture", includeCoordinates: false, bankKid: "fixture", includeBankStatus: false, includeInstallerLetter: false);
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null, "nextCursor": null, "hasAllBanksAccess": false, "fields": null}));
     expect(sends, 1);
   });
@@ -2074,11 +2261,29 @@ void main() {
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
 
-      return http.Response(encodeApiJson(<String, Object?>{"kid": null, "name": null, "organisation": null, "iconKid": null, "email": null, "emailVerified": false, "themeMode": 7, "revision": null, "availableIcons": null, "retentionDays": 7, "iconSet": null, "language": null, "dateFormat": null, "numberFormat": null, "lineSpacing": 1.25, "portalMaxOpenBanks": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"kid": null, "name": null, "organisation": null, "iconKid": null, "email": null, "emailVerified": false, "themeMode": 7, "revision": null, "availableIcons": null, "retentionDays": 7, "iconSet": null, "language": null, "dateFormat": null, "numberFormat": null, "lineSpacing": 1.25, "portalMaxOpenBanks": null, "activationCodePdfTemplate": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getMyManagerProfile();
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "name": null, "organisation": null, "iconKid": null, "email": null, "emailVerified": false, "themeMode": 7, "revision": null, "availableIcons": null, "retentionDays": 7, "iconSet": null, "language": null, "dateFormat": null, "numberFormat": null, "lineSpacing": 1.25, "portalMaxOpenBanks": null}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "name": null, "organisation": null, "iconKid": null, "email": null, "emailVerified": false, "themeMode": 7, "revision": null, "availableIcons": null, "retentionDays": 7, "iconSet": null, "language": null, "dateFormat": null, "numberFormat": null, "lineSpacing": 1.25, "portalMaxOpenBanks": null, "activationCodePdfTemplate": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetMyActivationLetterTemplateOptions", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/session/me/activation-letter-templates");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["after"], <Object?>["fixture"]);
+      return http.Response(encodeApiJson(<String, Object?>{"items": null, "nextCursor": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getMyActivationLetterTemplateOptions(after: "fixture");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null, "nextCursor": null}));
     expect(sends, 1);
   });
 
@@ -2316,11 +2521,11 @@ void main() {
       expect(request.headers['authorization'], "Bearer fixture-token");
       expect(request.body, encodeApiJson(<String, Object?>{"revision": null, "value": null}));
       expect(request.headers['content-type'], contains('application/json'));
-      return http.Response(encodeApiJson(<String, Object?>{"kid": null, "name": null, "organisation": null, "iconKid": null, "email": null, "emailVerified": false, "themeMode": 7, "revision": null, "availableIcons": null, "retentionDays": 7, "iconSet": null, "language": null, "dateFormat": null, "numberFormat": null, "lineSpacing": 1.25, "portalMaxOpenBanks": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"kid": null, "name": null, "organisation": null, "iconKid": null, "email": null, "emailVerified": false, "themeMode": 7, "revision": null, "availableIcons": null, "retentionDays": 7, "iconSet": null, "language": null, "dateFormat": null, "numberFormat": null, "lineSpacing": 1.25, "portalMaxOpenBanks": null, "activationCodePdfTemplate": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.setMyManagerProfileField(field: "fixture /\u00e6?&", body: <String, Object?>{"revision": null, "value": null});
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "name": null, "organisation": null, "iconKid": null, "email": null, "emailVerified": false, "themeMode": 7, "revision": null, "availableIcons": null, "retentionDays": 7, "iconSet": null, "language": null, "dateFormat": null, "numberFormat": null, "lineSpacing": 1.25, "portalMaxOpenBanks": null}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "name": null, "organisation": null, "iconKid": null, "email": null, "emailVerified": false, "themeMode": 7, "revision": null, "availableIcons": null, "retentionDays": 7, "iconSet": null, "language": null, "dateFormat": null, "numberFormat": null, "lineSpacing": 1.25, "portalMaxOpenBanks": null, "activationCodePdfTemplate": null}));
     expect(sends, 1);
   });
 
@@ -2396,6 +2601,80 @@ void main() {
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getPublicWallboard(after: "fixture");
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"layout": <String, Object?>{"i": null, "n": null, "a": 1.25, "c": null, "s": null}, "revision": null, "dateFormat": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetSettingNavigation", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/settings/navigation");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getSettingNavigation();
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetResourceSettings", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/settings/fixture%20%2F%C3%A6%3F%26/fixture%20%2F%C3%A6%3F%26");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<String, Object?>{"kid": null, "location": <String, Object?>{"kid": null, "name": null, "iconKid": null}, "groups": null, "group": null, "items": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getResourceSettings(resourceKid: "fixture /\u00e6?&", group: "fixture /\u00e6?&");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "location": <String, Object?>{"kid": null, "name": null, "iconKid": null}, "groups": null, "group": null, "items": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetResourceSettingHistory", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/settings/fixture%20%2F%C3%A6%3F%26/fixture%20%2F%C3%A6%3F%26/fixture%20%2F%C3%A6%3F%26/history");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["beforeMs2000"], <Object?>["9007199254740993"]);
+      expect(request.url.queryParametersAll["limit"], <Object?>["7"]);
+      return http.Response(encodeApiJson(<String, Object?>{"unitKid": null, "group": null, "setting": null, "items": null, "nextBeforeMs2000": null, "valueFormat": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getResourceSettingHistory(resourceKid: "fixture /\u00e6?&", group: "fixture /\u00e6?&", setting: "fixture /\u00e6?&", beforeMs2000: BigInt.parse('9007199254740993'), limit: 7);
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"unitKid": null, "group": null, "setting": null, "items": null, "nextBeforeMs2000": null, "valueFormat": null}));
+    expect(sends, 1);
+  });
+
+  test("wire SetBankSetting", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/settings/fixture%20%2F%C3%A6%3F%26/fixture%20%2F%C3%A6%3F%26/fixture%20%2F%C3%A6%3F%26");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"value": null, "expectedRevision": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"kid": null, "group": null, "setting": null, "value": null, "ms2000": BigInt.parse('9007199254740993'), "revision": null, "sync": null, "changedBy": <String, Object?>{"kid": null, "kind": null, "name": null, "iconKid": null}}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.setBankSetting(resourceKid: "fixture /\u00e6?&", group: "fixture /\u00e6?&", setting: "fixture /\u00e6?&", body: <String, Object?>{"value": null, "expectedRevision": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "group": null, "setting": null, "value": null, "ms2000": BigInt.parse('9007199254740993'), "revision": null, "sync": null, "changedBy": <String, Object?>{"kid": null, "kind": null, "name": null, "iconKid": null}}));
     expect(sends, 1);
   });
 
@@ -3253,6 +3532,98 @@ void main() {
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.executeBankUserCommand(bankKid: "fixture /\u00e6?&", userKid: "fixture /\u00e6?&", body: <String, Object?>{"action": null, "revision": null, "name": null, "number": null, "deleteAtUtc": null, "tagKid": null, "state": null, "locationKid": null, "attributes": null, "icon": null, "expectedState": null, "transferTag": false});
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "revision": null, "name": null, "number": null, "deletedAtUtc": null, "deleteAtUtc": null, "locations": null, "tags": null, "attributes": null, "canWrite": false, "canCreate": false, "synchronization": null, "canDelete": false, "canRenameExternalId": false, "canRename": false, "iconKid": null, "availableIcons": null, "canEditIcon": false}));
+    expect(sends, 1);
+  });
+
+  test("wire PreviewBankResidentImport", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/users/import/preview");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"rows": null, "previewToken": null, "source": <String, Object?>{"text": null, "mapping": null, "hasHeader": null}}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"rows": null, "createCount": 7, "updateCount": 7, "unchangedCount": 7, "errorCount": 7, "previewToken": null, "archiveStatus": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.previewBankResidentImport(bankKid: "fixture /\u00e6?&", body: <String, Object?>{"rows": null, "previewToken": null, "source": <String, Object?>{"text": null, "mapping": null, "hasHeader": null}});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"rows": null, "createCount": 7, "updateCount": 7, "unchangedCount": 7, "errorCount": 7, "previewToken": null, "archiveStatus": null}));
+    expect(sends, 1);
+  });
+
+  test("wire CommitBankResidentImport", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/users/import/commit");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"rows": null, "previewToken": null, "source": <String, Object?>{"text": null, "mapping": null, "hasHeader": null}}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"rows": null, "createCount": 7, "updateCount": 7, "unchangedCount": 7, "errorCount": 7, "previewToken": null, "archiveStatus": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.commitBankResidentImport(bankKid: "fixture /\u00e6?&", body: <String, Object?>{"rows": null, "previewToken": null, "source": <String, Object?>{"text": null, "mapping": null, "hasHeader": null}});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"rows": null, "createCount": 7, "updateCount": 7, "unchangedCount": 7, "errorCount": 7, "previewToken": null, "archiveStatus": null}));
+    expect(sends, 1);
+  });
+
+  test("wire ReadBankResidentImportDraft", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/users/import/draft");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<String, Object?>{"savedAt": "2026-10-20T10:00:00Z", "source": <String, Object?>{"text": null, "mapping": null, "hasHeader": null}}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.readBankResidentImportDraft(bankKid: "fixture /\u00e6?&");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"savedAt": "2026-10-20T10:00:00Z", "source": <String, Object?>{"text": null, "mapping": null, "hasHeader": null}}));
+    expect(sends, 1);
+  });
+
+  test("wire ListBankResidentImports", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/users/import/history");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["before"], <Object?>["fixture"]);
+      return http.Response(encodeApiJson(<String, Object?>{"items": null, "nextBefore": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.listBankResidentImports(bankKid: "fixture /\u00e6?&", before: "fixture");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null, "nextBefore": null}));
+    expect(sends, 1);
+  });
+
+  test("wire ReadBankResidentImportSource", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/users/import/history/fixture%20%2F%C3%A6%3F%26");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<String, Object?>{"id": null, "committedAt": "2026-10-20T10:00:00Z", "createCount": 7, "updateCount": 7, "unchangedCount": 7, "source": <String, Object?>{"text": null, "mapping": null, "hasHeader": null}}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.readBankResidentImportSource(bankKid: "fixture /\u00e6?&", id: "fixture /\u00e6?&");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"id": null, "committedAt": "2026-10-20T10:00:00Z", "createCount": 7, "updateCount": 7, "unchangedCount": 7, "source": <String, Object?>{"text": null, "mapping": null, "hasHeader": null}}));
     expect(sends, 1);
   });
 

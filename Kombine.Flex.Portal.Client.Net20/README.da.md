@@ -1,4 +1,4 @@
-Version 0.36.5 tilføjer valgfrie beboernummermasker til bankens lokationsliste og beskriver maskesøgning i beboerlisten.
+Version 0.36.6 tilføjer valgfrie beboernummermasker til bankens lokationsliste og beskriver maskesøgning i beboerlisten.
 
 Version 0.36.4 tilføjer opslag af enkeltposteringer og brikker, seneste køb, personlig Wallboard-visning og SVG-gradienter med placerbart centrum.
 

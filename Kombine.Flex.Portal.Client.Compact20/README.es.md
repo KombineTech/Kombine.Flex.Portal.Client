@@ -1,4 +1,4 @@
-La versión 0.36.5 añade máscaras opcionales de números de residente a la lista de ubicaciones del banco y documenta la búsqueda por máscara.
+La versión 0.36.6 añade máscaras opcionales de números de residente a la lista de ubicaciones del banco y documenta la búsqueda por máscara.
 
 La versión 0.36.4 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
 

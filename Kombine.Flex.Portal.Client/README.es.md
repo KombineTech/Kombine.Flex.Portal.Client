@@ -1,4 +1,4 @@
-La versión 0.38.6 actualiza la dependencia de .NET Standard a System.Text.Json 10.0.16 con la corrección de seguridad.
+La versión 0.38.7 actualiza la dependencia de .NET Standard a System.Text.Json 10.0.16 con la corrección de seguridad.
 
 La versión 0.38.4 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
 

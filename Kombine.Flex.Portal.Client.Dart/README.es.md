@@ -1,4 +1,4 @@
-La versión 0.30.6 añade máscaras opcionales de números de residente a la lista de ubicaciones del banco y documenta la búsqueda por máscara.
+La versión 0.30.7 añade máscaras opcionales de números de residente a la lista de ubicaciones del banco y documenta la búsqueda por máscara.
 
 La versión 0.30.5 añade consultas de movimientos y etiquetas, la última compra, la vista personal de Wallboard y degradados SVG con centro configurable.
 
@@ -32,7 +32,7 @@ La versión 0.3.0 mueve ConvertToolTime e InspectToolKid a /api/v1/tenant/tools/
 
 # Cliente Dart de Kombine Flex Portal
 
-La versión **0.30.6** incluye **245 operaciones** del contrato OpenAPI adjunto. Extraiga el ZIP junto a su aplicación, añada la dependencia local y ejecute `dart pub get` o `flutter pub get`. La aplicación proporciona las credenciales del ejemplo.
+La versión **0.30.7** incluye **265 operaciones** del contrato OpenAPI adjunto. Extraiga el ZIP junto a su aplicación, añada la dependencia local y ejecute `dart pub get` o `flutter pub get`. La aplicación proporciona las credenciales del ejemplo.
 
 ```yaml
 dependencies:

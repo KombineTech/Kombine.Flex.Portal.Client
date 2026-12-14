@@ -123,12 +123,22 @@ export class PortalClient extends BaseClient {
     return this.send("GetBankLocations", {"bankKid": bankKid, "includeAccessMasks": options.includeAccessMasks}, undefined, request) as Promise<Models.BankLocationStatusResponse[]>;
   }
 
+  /** Read the primary and secondary resident number formats and their revision. */
+  getBankResidentNumberFormats(bankKid: string, request: RequestOptions = {}): Promise<Models.BankNumberFormatsResponse> {
+    return this.send("GetBankResidentNumberFormats", {"bankKid": bankKid}, undefined, request) as Promise<Models.BankNumberFormatsResponse>;
+  }
+
+  /** Save both resident number formats atomically using the revision from the read response. */
+  setBankResidentNumberFormats(bankKid: string, body: Models.BankNumberFormatsRequest, request: RequestOptions = {}): Promise<Models.BankNumberFormatsResponse> {
+    return this.send("SetBankResidentNumberFormats", {"bankKid": bankKid}, body, request) as Promise<Models.BankNumberFormatsResponse>;
+  }
+
   /** Search current bank names and settlement emails; literal case-insensitive substring matching. */
   searchBanks(options: Models.SearchBanksOptions = {}, request: RequestOptions = {}): Promise<Models.SearchResults> {
     return this.send("SearchBanks", {"q": options.q}, undefined, request) as Promise<Models.SearchResults>;
   }
 
-  /** Decode a bank activation code and resolve its name and icon from the cached Log24 bank catalogue. */
+  /** Decode an organisation code and resolve its name and icon from the cached Log24 bank catalogue. */
   searchBankActivation(options: Models.SearchBankActivationOptions = {}, request: RequestOptions = {}): Promise<Models.SearchResults> {
     return this.send("SearchBankActivation", {"q": options.q}, undefined, request) as Promise<Models.SearchResults>;
   }
@@ -155,7 +165,7 @@ export class PortalClient extends BaseClient {
 
   /** Read one page of users for a bank. */
   getBankUsers(bankKid: string, options: Models.GetBankUsersOptions = {}, request: RequestOptions = {}): Promise<Models.BankUsersResponse> {
-    return this.send("GetBankUsers", {"bankKid": bankKid, "pageSize": options.pageSize, "cursor": options.cursor, "sort": options.sort, "direction": options.direction, "filter": options.filter, "userKid": options.userKid, "locationKid": options.locationKid, "deleted": options.deleted, "locationKids": options.locationKids, "includeActivationCode": options.includeActivationCode}, undefined, request) as Promise<Models.BankUsersResponse>;
+    return this.send("GetBankUsers", {"bankKid": bankKid, "pageSize": options.pageSize, "cursor": options.cursor, "sort": options.sort, "direction": options.direction, "filter": options.filter, "userKid": options.userKid, "locationKid": options.locationKid, "deleted": options.deleted, "locationKids": options.locationKids, "includeActivationCode": options.includeActivationCode, "enabledLocationsOnly": options.enabledLocationsOnly}, undefined, request) as Promise<Models.BankUsersResponse>;
   }
 
   /** Create a resident. Requires bank-wide Users2/User Create. Action must be create. No hardware access is assigned automatically. */
@@ -293,6 +303,11 @@ export class PortalClient extends BaseClient {
     return this.send("SetInstallerIcon", {"installerKid": installerKid}, body, request) as Promise<Models.InstallerIconResponse>;
   }
 
+  /** Rename an installer or edit the first location access and tags. */
+  changeInstallerMarker(installerKid: string, body: Models.InstallerMarkerRequest, request: RequestOptions = {}): Promise<Models.InstallerMarkerResponse> {
+    return this.send("ChangeInstallerMarker", {"installerKid": installerKid}, body, request) as Promise<Models.InstallerMarkerResponse>;
+  }
+
   /** Count the complete filtered export selection using the same directory authorization and visibility. */
   getInstallerExportCount(options: Models.GetInstallerExportCountOptions = {}, request: RequestOptions = {}): Promise<Models.DirectoryExportCountResponse> {
     return this.send("GetInstallerExportCount", {"filter": options.filter, "sort": options.sort, "direction": options.direction, "includeActivationCode": options.includeActivationCode}, undefined, request) as Promise<Models.DirectoryExportCountResponse>;
@@ -301,6 +316,11 @@ export class PortalClient extends BaseClient {
   /** List installers with locations, tags, account state and last activity. */
   getInstallers(options: Models.GetInstallersOptions = {}, request: RequestOptions = {}): Promise<Models.InstallerDirectoryResponse> {
     return this.send("GetInstallers", {"pageSize": options.pageSize, "cursor": options.cursor, "filter": options.filter, "sort": options.sort, "direction": options.direction, "includeActivationCode": options.includeActivationCode}, undefined, request) as Promise<Models.InstallerDirectoryResponse>;
+  }
+
+  /** Latest activity at up to ten distinct places for a visible installer, newest first. */
+  getInstallerActivity(installerKid: string, request: RequestOptions = {}): Promise<Models.InstallerActivity[]> {
+    return this.send("GetInstallerActivity", {"installerKid": installerKid}, undefined, request) as Promise<Models.InstallerActivity[]>;
   }
 
   /** Read one installer and the same Person icon catalog used for administrators. */
@@ -313,6 +333,36 @@ export class PortalClient extends BaseClient {
     return this.send("GetLiveLogs", {}, undefined, request) as Promise<Models.LiveLogsResponse>;
   }
 
+  /** Queue one house-icon location named for today's date, with Enabled=1. */
+  createBankLocation(bankKid: string, body: Models.LocationCreationRequest, request: RequestOptions = {}): Promise<Models.LocationCreationResponse> {
+    return this.send("CreateBankLocation", {"bankKid": bankKid}, body, request) as Promise<Models.LocationCreationResponse>;
+  }
+
+  /** Read a previously queued creation without replaying it. */
+  getBankLocationCreation(bankKid: string, options: Models.GetBankLocationCreationOptions = {}, request: RequestOptions = {}): Promise<Models.LocationCreationResponse> {
+    return this.send("GetBankLocationCreation", {"bankKid": bankKid, "requestId": options.requestId}, undefined, request) as Promise<Models.LocationCreationResponse>;
+  }
+
+  /** Read the current location mask and opaque revision. */
+  getLocationResidentNumberMask(locationKid: string, request: RequestOptions = {}): Promise<Models.LocationNumberMaskResponse> {
+    return this.send("GetLocationResidentNumberMask", {"locationKid": locationKid}, undefined, request) as Promise<Models.LocationNumberMaskResponse>;
+  }
+
+  /** Replace a location mask through Log2 with fresh locked authorization and revision checking. */
+  setLocationResidentNumberMask(locationKid: string, body: Models.LocationNumberMaskRequest, request: RequestOptions = {}): Promise<Models.LocationNumberMaskResponse> {
+    return this.send("SetLocationResidentNumberMask", {"locationKid": locationKid}, body, request) as Promise<Models.LocationNumberMaskResponse>;
+  }
+
+  /** Read the current location name and its revision for inline editing. */
+  getLocationName(locationKid: string, request: RequestOptions = {}): Promise<Models.LocationNameValue> {
+    return this.send("GetLocationName", {"locationKid": locationKid}, undefined, request) as Promise<Models.LocationNameValue>;
+  }
+
+  /** Rename a location through Log2 using its current name revision. */
+  setLocationName(locationKid: string, body: Models.LocationNameRequest, request: RequestOptions = {}): Promise<Models.LocationNameValue> {
+    return this.send("SetLocationName", {"locationKid": locationKid}, body, request) as Promise<Models.LocationNameValue>;
+  }
+
   /** Count accessible active locations for the Locations1 navigation icon. */
   getActiveLocationCount(options: Models.GetActiveLocationCountOptions = {}, request: RequestOptions = {}): Promise<Models.ActiveLocationCountResponse> {
     return this.send("GetActiveLocationCount", {"bankKid": options.bankKid}, undefined, request) as Promise<Models.ActiveLocationCountResponse>;
@@ -320,7 +370,7 @@ export class PortalClient extends BaseClient {
 
   /** List accessible locations with parent banks, Visma customer numbers and authorized activation codes. */
   getLocations(options: Models.GetLocationsOptions = {}, request: RequestOptions = {}): Promise<Models.LocationDirectoryResponse> {
-    return this.send("GetLocations", {"pageSize": options.pageSize, "cursor": options.cursor, "filter": options.filter, "sort": options.sort, "direction": options.direction, "enabledOnly": options.enabledOnly, "fields": options.fields, "includeCoordinates": options.includeCoordinates, "bankKid": options.bankKid, "includeBankStatus": options.includeBankStatus}, undefined, request) as Promise<Models.LocationDirectoryResponse>;
+    return this.send("GetLocations", {"pageSize": options.pageSize, "cursor": options.cursor, "filter": options.filter, "sort": options.sort, "direction": options.direction, "enabledOnly": options.enabledOnly, "fields": options.fields, "includeCoordinates": options.includeCoordinates, "bankKid": options.bankKid, "includeBankStatus": options.includeBankStatus, "includeInstallerLetter": options.includeInstallerLetter}, undefined, request) as Promise<Models.LocationDirectoryResponse>;
   }
 
   /** Count every location matching the same filters, selected search columns and permissions as GetLocations. */
@@ -523,6 +573,11 @@ export class PortalClient extends BaseClient {
     return this.send("GetMyManagerProfile", {}, undefined, request) as Promise<Models.PersonalManagerProfile>;
   }
 
+  /** Lists confirmed activation-letter templates from all uploaders in this tenant and environment. */
+  getMyActivationLetterTemplateOptions(options: Models.GetMyActivationLetterTemplateOptionsOptions = {}, request: RequestOptions = {}): Promise<Models.ActivationLetterTemplateOptions> {
+    return this.send("GetMyActivationLetterTemplateOptions", {"after": options.after}, undefined, request) as Promise<Models.ActivationLetterTemplateOptions>;
+  }
+
   /** Add a scanned display to your own WallBoards layout setting. */
   addMyManagerWallboard(body: Models.PersonalWallboardRequest, request: RequestOptions = {}): Promise<Models.PersonalAccountResult> {
     return this.send("AddMyManagerWallboard", {}, body, request) as Promise<Models.PersonalAccountResult>;
@@ -606,6 +661,26 @@ export class PortalClient extends BaseClient {
   /** Read the trusted tenant's public wallboard without manager data. */
   getPublicWallboard(options: Models.GetPublicWallboardOptions = {}, request: RequestOptions = {}): Promise<Models.WallboardDisplayResponse> {
     return this.send("GetPublicWallboard", {"after": options.after}, undefined, request) as Promise<Models.WallboardDisplayResponse>;
+  }
+
+  /** List catalog group names for workspace navigation. Contains no settings or resource identifiers. */
+  getSettingNavigation(request: RequestOptions = {}): Promise<Models.SettingNavigationResponse> {
+    return this.send("GetSettingNavigation", {}, undefined, request) as Promise<Models.SettingNavigationResponse>;
+  }
+
+  /** Return settings for a bank or location and the available catalog group names. */
+  getResourceSettings(resourceKid: string, group: string, request: RequestOptions = {}): Promise<Models.ResourceSettingsResponse> {
+    return this.send("GetResourceSettings", {"resourceKid": resourceKid, "group": group}, undefined, request) as Promise<Models.ResourceSettingsResponse>;
+  }
+
+  /** Read earlier Log2 values for one visible organization or location setting. */
+  getResourceSettingHistory(resourceKid: string, group: string, setting: string, options: Models.GetResourceSettingHistoryOptions = {}, request: RequestOptions = {}): Promise<Models.UnitSettingHistoryResponse> {
+    return this.send("GetResourceSettingHistory", {"resourceKid": resourceKid, "group": group, "setting": setting, "beforeMs2000": options.beforeMs2000, "limit": options.limit}, undefined, request) as Promise<Models.UnitSettingHistoryResponse>;
+  }
+
+  /** Save one editable organization or location Core field using the revision from GetResourceSettings. */
+  setBankSetting(resourceKid: string, group: string, setting: string, body: Models.UnitSettingRequest, request: RequestOptions = {}): Promise<Models.BankSettingResponse> {
+    return this.send("SetBankSetting", {"resourceKid": resourceKid, "group": group, "setting": setting}, body, request) as Promise<Models.BankSettingResponse>;
   }
 
   /** Count the complete filtered export selection using the same directory authorization and visibility. */
@@ -798,12 +873,12 @@ export class PortalClient extends BaseClient {
     return this.send("GetBankUserBalances", {"bankKid": bankKid}, body, request) as Promise<Models.UserBalancesResponse>;
   }
 
-  /** Suggest the next resident number from the bank's first NumberFormats entry and stored NumberFormatUserIndex (default 1). */
+  /** Suggest the next resident number using the primary format and stored NumberFormatUserIndex (default 1). When NumberFormats is absent, use the bank's DatPro2 mask. */
   getBankUserNumberForNewUser(bankKid: string, request: RequestOptions = {}): Promise<Models.UserNumberSuggestionResponse> {
     return this.send("GetBankUserNumberForNewUser", {"bankKid": bankKid}, undefined, request) as Promise<Models.UserNumberSuggestionResponse>;
   }
 
-  /** Suggest the next resident number after userNumber using the bank's first NumberFormats entry. */
+  /** Suggest the next resident number after userNumber using the bank's primary NumberFormats entry or, when absent, its DatPro2 mask. */
   getBankNextUserNumber(bankKid: string, options: Models.GetBankNextUserNumberOptions = {}, request: RequestOptions = {}): Promise<Models.UserNumberSuggestionResponse> {
     return this.send("GetBankNextUserNumber", {"bankKid": bankKid, "userNumber": options.userNumber}, undefined, request) as Promise<Models.UserNumberSuggestionResponse>;
   }
@@ -821,6 +896,31 @@ export class PortalClient extends BaseClient {
   /** Execute a resident command using a workspace revision, or conditionally change the state of one assigned tag or location. */
   executeBankUserCommand(bankKid: string, userKid: string, body: Models.UserCommandRequest, request: RequestOptions = {}): Promise<Models.UserWorkspaceResponse> {
     return this.send("ExecuteBankUserCommand", {"bankKid": bankKid, "userKid": userKid}, body, request) as Promise<Models.UserWorkspaceResponse>;
+  }
+
+  /** Preview resident changes and save the bank's most recent redacted draft. */
+  previewBankResidentImport(bankKid: string, body: Models.ResidentImportRequest, request: RequestOptions = {}): Promise<Models.ResidentImportResult> {
+    return this.send("PreviewBankResidentImport", {"bankKid": bankKid}, body, request) as Promise<Models.ResidentImportResult>;
+  }
+
+  /** Commit a reviewed resident import in one bank transaction. A stale preview returns 409. */
+  commitBankResidentImport(bankKid: string, body: Models.ResidentImportRequest, request: RequestOptions = {}): Promise<Models.ResidentImportResult> {
+    return this.send("CommitBankResidentImport", {"bankKid": bankKid}, body, request) as Promise<Models.ResidentImportResult>;
+  }
+
+  /** Reopen the selected bank's most recent redacted preview and column mapping. */
+  readBankResidentImportDraft(bankKid: string, request: RequestOptions = {}): Promise<Models.ResidentImportArchiveDraft> {
+    return this.send("ReadBankResidentImportDraft", {"bankKid": bankKid}, undefined, request) as Promise<Models.ResidentImportArchiveDraft>;
+  }
+
+  /** List the bank's completed imports, most recent first. Use nextBefore to read the next page. */
+  listBankResidentImports(bankKid: string, options: Models.ListBankResidentImportsOptions = {}, request: RequestOptions = {}): Promise<Models.ResidentImportHistoryPage> {
+    return this.send("ListBankResidentImports", {"bankKid": bankKid, "before": options.before}, undefined, request) as Promise<Models.ResidentImportHistoryPage>;
+  }
+
+  /** Reopen the redacted source of a completed import in the selected bank. */
+  readBankResidentImportSource(bankKid: string, id: string, request: RequestOptions = {}): Promise<Models.ResidentImportHistorySource> {
+    return this.send("ReadBankResidentImportSource", {"bankKid": bankKid, "id": id}, undefined, request) as Promise<Models.ResidentImportHistorySource>;
   }
 
   /** Count the complete filtered export selection using the same directory authorization and visibility. */

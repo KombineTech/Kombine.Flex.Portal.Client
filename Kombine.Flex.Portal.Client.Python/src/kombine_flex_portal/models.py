@@ -123,6 +123,16 @@ AcknowledgeErrorRequest = TypedDict('AcknowledgeErrorRequest', {
     'expectedRevision': Required['str | None'],
 }, total=False)
 
+ActivationLetterTemplateOption = TypedDict('ActivationLetterTemplateOption', {
+    'id': 'str | None',
+    'fileName': 'str | None',
+}, total=False)
+
+ActivationLetterTemplateOptions = TypedDict('ActivationLetterTemplateOptions', {
+    'items': 'list[ActivationLetterTemplateOption] | None',
+    'nextCursor': 'str | None',
+}, total=False)
+
 ActiveBankCountResponse = TypedDict('ActiveBankCountResponse', {
     'count': 'int',
     'iconKid': 'str | None',
@@ -163,6 +173,14 @@ ApplicationLoadHistorySeries = TypedDict('ApplicationLoadHistorySeries', {
 
 ApproveWallboardPairing = TypedDict('ApproveWallboardPairing', {
     'location': 'WallboardScanLocation',
+}, total=False)
+
+ArchiveEntry = TypedDict('ArchiveEntry', {
+    'id': 'str | None',
+    'committedAt': 'str',
+    'createCount': 'int',
+    'updateCount': 'int',
+    'unchangedCount': 'int',
 }, total=False)
 
 AssistantLink = TypedDict('AssistantLink', {
@@ -264,6 +282,29 @@ BankNavigationResponse = TypedDict('BankNavigationResponse', {
     'kid': 'str | None',
     'name': 'str | None',
     'iconKid': 'str | None',
+}, total=False)
+
+BankNumberFormatsRequest = TypedDict('BankNumberFormatsRequest', {
+    'formats': Required['list[list[ResidentNumberFormatPart]] | None'],
+    'expectedRevision': Required['str | None'],
+}, total=False)
+
+BankNumberFormatsResponse = TypedDict('BankNumberFormatsResponse', {
+    'bankKid': 'str | None',
+    'formats': 'list[list[ResidentNumberFormatPart]] | None',
+    'revision': 'str | None',
+    'canWrite': 'bool',
+}, total=False)
+
+BankSettingResponse = TypedDict('BankSettingResponse', {
+    'kid': 'str | None',
+    'group': 'str | None',
+    'setting': 'str | None',
+    'value': 'str | None',
+    'ms2000': 'int',
+    'revision': 'str | None',
+    'sync': 'int | None',
+    'changedBy': 'UnitSettingEditorResponse',
 }, total=False)
 
 BankUserResponse = TypedDict('BankUserResponse', {
@@ -571,6 +612,11 @@ HostingSeries = TypedDict('HostingSeries', {
     'points': 'list[HostingPoint] | None',
 }, total=False)
 
+InstallerActivity = TypedDict('InstallerActivity', {
+    'placeKid': 'str | None',
+    'activeAtUtc': 'str',
+}, total=False)
+
 InstallerDetailsResponse = TypedDict('InstallerDetailsResponse', {
     'installer': 'InstallerDirectoryItem',
     'canEditIcon': 'bool',
@@ -588,6 +634,12 @@ InstallerDirectoryItem = TypedDict('InstallerDirectoryItem', {
     'deletedAt': 'str | None',
     'enabled': 'bool | None',
     'lastActiveAt': 'str | None',
+    'lastActivePlaceKid': 'str | None',
+    'markerRevision': 'str | None',
+    'canEditMarkers': 'bool',
+    'canAddTag': 'bool',
+    'canRename': 'bool',
+    'nameRevision': 'str | None',
     'activationCode': 'str | None',
     'iconKid': 'str | None',
 }, total=False)
@@ -612,6 +664,19 @@ InstallerIconResponse = TypedDict('InstallerIconResponse', {
 InstallerLocationResponse = TypedDict('InstallerLocationResponse', {
     'kid': 'str | None',
     'state': 'str | None',
+}, total=False)
+
+InstallerMarkerRequest = TypedDict('InstallerMarkerRequest', {
+    'action': Required['str | None'],
+    'expectedRevision': Required['str | None'],
+    'tagId': 'str | None',
+    'name': 'str | None',
+}, total=False)
+
+InstallerMarkerResponse = TypedDict('InstallerMarkerResponse', {
+    'installerKid': 'str | None',
+    'markerRevision': 'str | None',
+    'nameRevision': 'str | None',
 }, total=False)
 
 InstallerTagResponse = TypedDict('InstallerTagResponse', {
@@ -707,6 +772,17 @@ LocationCountResponse = TypedDict('LocationCountResponse', {
     'count': 'int',
 }, total=False)
 
+LocationCreationRequest = TypedDict('LocationCreationRequest', {
+    'requestId': Required['str'],
+}, total=False)
+
+LocationCreationResponse = TypedDict('LocationCreationResponse', {
+    'requestId': 'str',
+    'state': 'str | None',
+    'locationKid': 'str | None',
+    'name': 'str | None',
+}, total=False)
+
 LocationDirectoryItem = TypedDict('LocationDirectoryItem', {
     'kid': 'str | None',
     'bankKid': 'str | None',
@@ -779,6 +855,28 @@ LocationIconResponse = TypedDict('LocationIconResponse', {
 
 LocationIconsResponse = TypedDict('LocationIconsResponse', {
     'items': 'list[LocationIconResponse] | None',
+}, total=False)
+
+LocationNameRequest = TypedDict('LocationNameRequest', {
+    'name': Required['str | None'],
+    'expectedRevision': Required['str | None'],
+}, total=False)
+
+LocationNameValue = TypedDict('LocationNameValue', {
+    'name': 'str | None',
+    'revision': 'str | None',
+}, total=False)
+
+LocationNumberMaskRequest = TypedDict('LocationNumberMaskRequest', {
+    'mask': Required['str | None'],
+    'expectedRevision': Required['str | None'],
+}, total=False)
+
+LocationNumberMaskResponse = TypedDict('LocationNumberMaskResponse', {
+    'locationKid': 'str | None',
+    'mask': 'str | None',
+    'revision': 'str | None',
+    'canWrite': 'bool',
 }, total=False)
 
 LocationOpeningHoursResponse = TypedDict('LocationOpeningHoursResponse', {
@@ -1222,6 +1320,7 @@ PersonalManagerProfile = TypedDict('PersonalManagerProfile', {
     'numberFormat': 'str | None',
     'lineSpacing': 'float',
     'portalMaxOpenBanks': 'int | None',
+    'activationCodePdfTemplate': 'str | None',
 }, total=False)
 
 PersonalManagerTab = TypedDict('PersonalManagerTab', {
@@ -1315,6 +1414,91 @@ RedeemWallboardPairing = TypedDict('RedeemWallboardPairing', {
     'deviceCode': 'str | None',
 }, total=False)
 
+ResidentImportArchiveDraft = TypedDict('ResidentImportArchiveDraft', {
+    'savedAt': 'str',
+    'source': 'ResidentImportArchiveSource',
+}, total=False)
+
+ResidentImportArchiveSource = TypedDict('ResidentImportArchiveSource', {
+    'text': 'str | None',
+    'mapping': 'list[str] | None',
+    'hasHeader': 'bool | None',
+}, total=False)
+
+ResidentImportChange = TypedDict('ResidentImportChange', {
+    'field': 'str | None',
+    'before': 'str | None',
+    'after': 'str | None',
+}, total=False)
+
+ResidentImportHistoryPage = TypedDict('ResidentImportHistoryPage', {
+    'items': 'list[ArchiveEntry] | None',
+    'nextBefore': 'str | None',
+}, total=False)
+
+ResidentImportHistorySource = TypedDict('ResidentImportHistorySource', {
+    'id': 'str | None',
+    'committedAt': 'str',
+    'createCount': 'int',
+    'updateCount': 'int',
+    'unchangedCount': 'int',
+    'source': 'ResidentImportArchiveSource',
+}, total=False)
+
+ResidentImportLocationIcon = TypedDict('ResidentImportLocationIcon', {
+    'name': 'str | None',
+    'iconKid': 'str | None',
+    'darkIconKid': 'str | None',
+    'state': 'str | None',
+}, total=False)
+
+ResidentImportPreviewRow = TypedDict('ResidentImportPreviewRow', {
+    'line': 'int',
+    'number': 'str | None',
+    'action': 'str | None',
+    'code': 'str | None',
+    'changes': 'list[ResidentImportChange] | None',
+    'locationIcons': 'list[ResidentImportLocationIcon] | None',
+    'removedLocationIcons': 'list[ResidentImportLocationIcon] | None',
+}, total=False)
+
+ResidentImportRequest = TypedDict('ResidentImportRequest', {
+    'rows': 'list[ResidentImportRow] | None',
+    'previewToken': 'str | None',
+    'source': 'ResidentImportArchiveSource',
+}, total=False)
+
+ResidentImportResult = TypedDict('ResidentImportResult', {
+    'rows': 'list[ResidentImportPreviewRow] | None',
+    'createCount': 'int',
+    'updateCount': 'int',
+    'unchangedCount': 'int',
+    'errorCount': 'int',
+    'previewToken': 'str | None',
+    'archiveStatus': 'str | None',
+}, total=False)
+
+ResidentImportRow = TypedDict('ResidentImportRow', {
+    'line': 'int',
+    'number': 'str | None',
+    'fields': 'dict[str, str] | None',
+}, total=False)
+
+ResidentNumberFormatPart = TypedDict('ResidentNumberFormatPart', {
+    'length': 'int',
+    'minimum': 'str | None',
+    'maximum': 'str | None',
+    'step': 'int',
+}, total=False)
+
+ResourceSettingsResponse = TypedDict('ResourceSettingsResponse', {
+    'kid': 'str | None',
+    'location': 'BankLocationResponse',
+    'groups': 'list[str] | None',
+    'group': 'str | None',
+    'items': 'list[UnitGroupFieldResponse] | None',
+}, total=False)
+
 ResumeWallboardSession = TypedDict('ResumeWallboardSession', {
     'challenge': 'str | None',
     'signature': 'str | None',
@@ -1394,6 +1578,12 @@ SetObjectCoordinatesRequest = TypedDict('SetObjectCoordinatesRequest', {
     'latitude': Required['int'],
     'longitude': Required['int'],
     'expectedRevision': Required['str | None'],
+}, total=False)
+
+SettingNavigationResponse = TypedDict('SettingNavigationResponse', {
+    'bank': 'list[str] | None',
+    'location': 'list[str] | None',
+    'units': 'dict[str, list[str]] | None',
 }, total=False)
 
 SettlementDetailResponse = TypedDict('SettlementDetailResponse', {
@@ -1585,6 +1775,7 @@ UnitDirectoryItem = TypedDict('UnitDirectoryItem', {
     'storageCardSerialNumber': 'str | None',
     'page': 'str | None',
     'backLight': 'str | None',
+    'lastContactAt': 'str | None',
     'terminal': 'UnitTerminalResponse',
     'progress': 'UnitProgressResponse',
 }, total=False)
@@ -1888,6 +2079,7 @@ UserLocationAccessLastChangeResponse = TypedDict('UserLocationAccessLastChangeRe
     'changedAtUtc': 'str | None',
     'changedBy': 'str | None',
     'changedByIconKid': 'str | None',
+    'terminalDelivery': 'str | None',
 }, total=False)
 
 UserLocationResponse = TypedDict('UserLocationResponse', {
@@ -1949,6 +2141,7 @@ UserTagLastChangeResponse = TypedDict('UserTagLastChangeResponse', {
     'state': 'str | None',
     'changedByIconKid': 'str | None',
     'previousOwners': 'list[UserTagPreviousOwnerResponse] | None',
+    'terminalDelivery': 'str | None',
 }, total=False)
 
 UserTagPreviousOwnerResponse = TypedDict('UserTagPreviousOwnerResponse', {

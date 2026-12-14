@@ -1539,6 +1539,64 @@
     "binary": false
   },
   {
+    "operation": "GetBankResidentNumberFormats",
+    "dartMethod": "getBankResidentNumberFormats",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/resident-number-formats",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/BankNumberFormatsResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "SetBankResidentNumberFormats",
+    "dartMethod": "setBankResidentNumberFormats",
+    "example": null,
+    "method": "PUT",
+    "path": "api/v1/banks/{bankKid}/resident-number-formats",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/BankNumberFormatsRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/BankNumberFormatsResponse"
+    },
+    "binary": false
+  },
+  {
     "operation": "SearchBanks",
     "dartMethod": "searchBanks",
     "example": null,
@@ -1911,6 +1969,14 @@
       },
       {
         "name": "includeActivationCode",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "enabledLocationsOnly",
         "where": "query",
         "required": false,
         "schema": {
@@ -3405,6 +3471,36 @@
     "binary": false
   },
   {
+    "operation": "ChangeInstallerMarker",
+    "dartMethod": "changeInstallerMarker",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/installers/{installerKid}/markers",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "installerKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/InstallerMarkerRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/InstallerMarkerResponse"
+    },
+    "binary": false
+  },
+  {
     "operation": "GetInstallerExportCount",
     "dartMethod": "getInstallerExportCount",
     "example": null,
@@ -3481,7 +3577,7 @@
           "enabled": true,
           "deleted": false,
           "deletedAt": null,
-          "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
+          "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
         }
       ],
       "nextCursor": null
@@ -3552,6 +3648,37 @@
     "binary": false
   },
   {
+    "operation": "GetInstallerActivity",
+    "dartMethod": "getInstallerActivity",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/installers/{installerKid}/activity",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "installerKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/InstallerActivity"
+      }
+    },
+    "binary": false
+  },
+  {
     "operation": "GetInstaller",
     "dartMethod": "getInstaller",
     "example": {
@@ -3575,7 +3702,7 @@
         "enabled": true,
         "deleted": false,
         "deletedAt": null,
-        "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
+        "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
       },
       "canEditIcon": true,
       "iconRevision": "5CE7200DE215F47D73E8C782F447813306BD7DD66F0C468AD961D92D0C950FDE",
@@ -3836,6 +3963,189 @@
     "binary": false
   },
   {
+    "operation": "CreateBankLocation",
+    "dartMethod": "createBankLocation",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/banks/{bankKid}/location-creation",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/LocationCreationRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationCreationResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetBankLocationCreation",
+    "dartMethod": "getBankLocationCreation",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/location-creation",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "requestId",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationCreationResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetLocationResidentNumberMask",
+    "dartMethod": "getLocationResidentNumberMask",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/locations/{locationKid}/resident-number-mask",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "locationKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationNumberMaskResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "SetLocationResidentNumberMask",
+    "dartMethod": "setLocationResidentNumberMask",
+    "example": null,
+    "method": "PUT",
+    "path": "api/v1/locations/{locationKid}/resident-number-mask",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "locationKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/LocationNumberMaskRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationNumberMaskResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetLocationName",
+    "dartMethod": "getLocationName",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/locations/{locationKid}/name",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "locationKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationNameValue"
+    },
+    "binary": false
+  },
+  {
+    "operation": "SetLocationName",
+    "dartMethod": "setLocationName",
+    "example": null,
+    "method": "PUT",
+    "path": "api/v1/locations/{locationKid}/name",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "locationKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/LocationNameRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/LocationNameValue"
+    },
+    "binary": false
+  },
+  {
     "operation": "GetActiveLocationCount",
     "dartMethod": "getActiveLocationCount",
     "example": null,
@@ -3949,6 +4259,14 @@
       },
       {
         "name": "includeBankStatus",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "includeInstallerLetter",
         "where": "query",
         "required": false,
         "schema": {
@@ -4719,7 +5037,7 @@
           "enabled": true,
           "deleted": false,
           "deletedAt": null,
-          "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
+          "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
           "retentionDays": 30,
           "canEditPermissions": true,
           "canEditTabs": true,
@@ -5533,7 +5851,7 @@
       "enabled": true,
       "deleted": false,
       "deletedAt": null,
-      "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
+      "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
       "retentionDays": 30,
       "canEditPermissions": true,
       "canEditTabs": true,
@@ -5759,11 +6077,6 @@
         {
           "id": 22,
           "name": "Import1",
-          "iconKid": ""
-        },
-        {
-          "id": 23,
-          "name": "Importuser1",
           "iconKid": ""
         },
         {
@@ -6067,6 +6380,11 @@
           "iconKid": ""
         },
         {
+          "id": 91,
+          "name": "UserNumberFormat1",
+          "iconKid": ""
+        },
+        {
           "id": 5,
           "name": "Banks2",
           "iconKid": ""
@@ -6104,6 +6422,11 @@
         {
           "id": 77,
           "name": "UserFinder1",
+          "iconKid": ""
+        },
+        {
+          "id": 23,
+          "name": "Importuser1",
           "iconKid": ""
         }
       ]
@@ -6575,6 +6898,34 @@
     "binary": false
   },
   {
+    "operation": "GetMyActivationLetterTemplateOptions",
+    "dartMethod": "getMyActivationLetterTemplateOptions",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/session/me/activation-letter-templates",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "after",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ActivationLetterTemplateOptions"
+    },
+    "binary": false
+  },
+  {
     "operation": "AddMyManagerWallboard",
     "dartMethod": "addMyManagerWallboard",
     "example": null,
@@ -6985,6 +7336,169 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/WallboardDisplayResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetSettingNavigation",
+    "dartMethod": "getSettingNavigation",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/settings/navigation",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/SettingNavigationResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetResourceSettings",
+    "dartMethod": "getResourceSettings",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/settings/{resourceKid}/{group}",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "resourceKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResourceSettingsResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetResourceSettingHistory",
+    "dartMethod": "getResourceSettingHistory",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/settings/{resourceKid}/{group}/{setting}/history",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "resourceKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "setting",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "beforeMs2000",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      {
+        "name": "limit",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/UnitSettingHistoryResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "SetBankSetting",
+    "dartMethod": "setBankSetting",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/settings/{resourceKid}/{group}/{setting}",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "resourceKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "setting",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/UnitSettingRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/BankSettingResponse"
     },
     "binary": false
   },
@@ -8992,6 +9506,166 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/UserWorkspaceResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "PreviewBankResidentImport",
+    "dartMethod": "previewBankResidentImport",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/banks/{bankKid}/users/import/preview",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/ResidentImportRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportResult"
+    },
+    "binary": false
+  },
+  {
+    "operation": "CommitBankResidentImport",
+    "dartMethod": "commitBankResidentImport",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/banks/{bankKid}/users/import/commit",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/ResidentImportRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportResult"
+    },
+    "binary": false
+  },
+  {
+    "operation": "ReadBankResidentImportDraft",
+    "dartMethod": "readBankResidentImportDraft",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/import/draft",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportArchiveDraft"
+    },
+    "binary": false
+  },
+  {
+    "operation": "ListBankResidentImports",
+    "dartMethod": "listBankResidentImports",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/import/history",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "before",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportHistoryPage"
+    },
+    "binary": false
+  },
+  {
+    "operation": "ReadBankResidentImportSource",
+    "dartMethod": "readBankResidentImportSource",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/users/import/history/{id}",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "id",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentImportHistorySource"
     },
     "binary": false
   },
@@ -11675,8 +12349,8 @@
         }
       ],
       "lookbackHours": 1,
-      "sinceUtc": "2026-09-23T11:00:00+02:00",
-      "measuredAtUtc": "2026-09-23T12:00:00+02:00"
+      "sinceUtc": "2026-09-23T09:00:00+00:00",
+      "measuredAtUtc": "2026-09-23T10:00:00+00:00"
     },
     "method": "GET",
     "path": "api/v1/public/statistics/purchases",
@@ -11700,8 +12374,8 @@
       "tenantKid": "3E7QAo",
       "count": 12450,
       "lookbackDays": 100,
-      "sinceUtc": "2026-06-15T12:00:00+02:00",
-      "measuredAtUtc": "2026-09-23T12:00:00+02:00"
+      "sinceUtc": "2026-06-15T10:00:00+00:00",
+      "measuredAtUtc": "2026-09-23T10:00:00+00:00"
     },
     "method": "GET",
     "path": "api/v1/public/statistics/active-users",

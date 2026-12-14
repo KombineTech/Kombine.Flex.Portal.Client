@@ -213,6 +213,22 @@ export interface AcknowledgeErrorRequest {
   "expectedRevision": string | null;
 }
 
+/** Published activation-letter template available for selection. */
+export interface ActivationLetterTemplateOption {
+  /** id */
+  "id"?: string | null;
+  /** fileName */
+  "fileName"?: string | null;
+}
+
+/** One catalog page of eligible templates from the current site. */
+export interface ActivationLetterTemplateOptions {
+  /** items */
+  "items"?: (ActivationLetterTemplateOption)[] | null;
+  /** nextCursor */
+  "nextCursor"?: string | null;
+}
+
 /** Accessible bank count for Enabled=1 and Deleted=0. */
 export interface ActiveBankCountResponse {
   /** count */
@@ -283,6 +299,20 @@ export interface ApproveWallboardPairing {
   "location"?: WallboardScanLocation;
 }
 
+/** ArchiveEntry */
+export interface ArchiveEntry {
+  /** id */
+  "id"?: string | null;
+  /** committedAt */
+  "committedAt"?: string;
+  /** createCount */
+  "createCount"?: number;
+  /** updateCount */
+  "updateCount"?: number;
+  /** unchangedCount */
+  "unchangedCount"?: number;
+}
+
 /** A portal link derived from an authorized API result, never from generated HTML. */
 export interface AssistantLink {
   /** kid */
@@ -349,7 +379,7 @@ export interface BankDirectoryResponse {
   "nextCursor"?: string | null;
   /** Selected optional field keys. Keep the same selection when following the cursor. */
   "fields"?: (string)[] | null;
-  /** Whether this caller may display, search and sort bank activation codes. */
+  /** Whether this caller may display, search and sort organisation codes. */
   "canReadBankActivationCode"?: boolean;
 }
 
@@ -455,6 +485,46 @@ export interface BankNavigationResponse {
   "name"?: string | null;
   /** API-computed icon identity; use unchanged in the icon image URL. */
   "iconKid"?: string | null;
+}
+
+/** One revision-checked replacement of the primary and secondary formats. */
+export interface BankNumberFormatsRequest {
+  /** Zero, one or two ordered formats, each with at most five parts; decimal bounds remain strings. */
+  "formats": ((ResidentNumberFormatPart)[])[] | null;
+  /** The revision returned by the latest authorized read. */
+  "expectedRevision": string | null;
+}
+
+/** Bank-bound formats and the revision needed to save a replacement. */
+export interface BankNumberFormatsResponse {
+  /** Canonical same-tenant bank KID. */
+  "bankKid"?: string | null;
+  /** Primary first, then optional secondary. */
+  "formats"?: ((ResidentNumberFormatPart)[])[] | null;
+  /** Opaque revision binding the bank and current stored value. */
+  "revision"?: string | null;
+  /** Whether the current manager also has Bank Write. */
+  "canWrite"?: boolean;
+}
+
+/** Confirmed organization or location value and its new revision. */
+export interface BankSettingResponse {
+  /** kid */
+  "kid"?: string | null;
+  /** group */
+  "group"?: string | null;
+  /** setting */
+  "setting"?: string | null;
+  /** value */
+  "value"?: string | null;
+  /** ms2000 */
+  "ms2000"?: bigint;
+  /** revision */
+  "revision"?: string | null;
+  /** sync */
+  "sync"?: number | null;
+  /** changedBy */
+  "changedBy"?: UnitSettingEditorResponse;
 }
 
 /** Current user settings. Missing Deleted means not deleted; Icon is an eIcon name, default user. Email and Sms are decoded from Log7 eSetting.Email and eSetting.SMS, empty when absent. Sms is the stored phone number, not a delivery operation. */
@@ -989,6 +1059,14 @@ export interface HostingSeries {
   "points"?: (HostingPoint)[] | null;
 }
 
+/** InstallerActivity */
+export interface InstallerActivity {
+  /** placeKid */
+  "placeKid"?: string | null;
+  /** activeAtUtc */
+  "activeAtUtc"?: string;
+}
+
 /** Authorized installer details and display hints for icon editing. Hints never authorize writes. */
 export interface InstallerDetailsResponse {
   /** installer */
@@ -1001,7 +1079,7 @@ export interface InstallerDetailsResponse {
   "availableIcons"?: (string)[] | null;
 }
 
-/** Installer metadata from the site's Log7 with BankId=TenantId. Kid is canonical with type Installer; clients can derive the display UserId from it. Missing Enabled is null. DeletedAt and LastActiveAt are UTC; LastActiveAt is the Alive krumb's MS2000, not its Text. Passwords are never returned. */
+/** Installer metadata from the site's Log7 with BankId=TenantId. Kid is canonical with type Installer; clients can derive the display UserId from it. Missing Enabled is null. DeletedAt and LastActiveAt are UTC; LastActiveAt is the Alive krumb's MS2000. Passwords are never returned. */
 export interface InstallerDirectoryItem {
   /** kid */
   "kid"?: string | null;
@@ -1021,6 +1099,18 @@ export interface InstallerDirectoryItem {
   "enabled"?: boolean | null;
   /** lastActiveAt */
   "lastActiveAt"?: string | null;
+  /** Canonical same-tenant location, controller or unit KID from Alive text. Null when the activity has no valid place. */
+  "lastActivePlaceKid"?: string | null;
+  /** Revision of the recorded tag, location and deletion settings for conditional marker edits. */
+  "markerRevision"?: string | null;
+  /** Presentation hint for Installer Write on this active record; never authorizes a mutation. */
+  "canEditMarkers"?: boolean;
+  /** Additionally requires Installer Create to assign a new tag. */
+  "canAddTag"?: boolean;
+  /** Whether the current manager can rename this installer. */
+  "canRename"?: boolean;
+  /** Opaque revision of the installer name and deletion state. */
+  "nameRevision"?: string | null;
   /** User activation code, only when explicitly requested with Installer Create permission. */
   "activationCode"?: string | null;
   /** API-computed icon identity; use unchanged in the icon image URL. */
@@ -1061,6 +1151,28 @@ export interface InstallerLocationResponse {
   "kid"?: string | null;
   /** state */
   "state"?: string | null;
+}
+
+/** One revision-checked installer edit. */
+export interface InstallerMarkerRequest {
+  /** location toggles location 1; tag toggles one existing tag; add-tag assigns or transfers an unlocked tag and rename changes the name. */
+  "action": string | null;
+  /** NameRevision for rename or MarkerRevision for tag and location changes. */
+  "expectedRevision": string | null;
+  /** Positive decimal tag number for tag and add-tag. TagId 9 is reserved for Keyboard. */
+  "tagId"?: string | null;
+  /** New display name for rename. */
+  "name"?: string | null;
+}
+
+/** Committed revision; re-read GetInstaller for the latest display. */
+export interface InstallerMarkerResponse {
+  /** Canonical same-tenant installer KID. */
+  "installerKid"?: string | null;
+  /** Revision after the committed action. */
+  "markerRevision"?: string | null;
+  /** Committed name revision, returned only for a rename. */
+  "nameRevision"?: string | null;
 }
 
 /** Stored tag association, including locked/deleted/history states; state is the eTagState name. */
@@ -1221,6 +1333,24 @@ export interface LocationCountResponse {
   "count"?: bigint;
 }
 
+/** One idempotent request; keep the same ID when reconciling an uncertain response. */
+export interface LocationCreationRequest {
+  /** requestId */
+  "requestId": string;
+}
+
+/** Only the requesting manager can read this bank-bound operation. */
+export interface LocationCreationResponse {
+  /** requestId */
+  "requestId"?: string;
+  /** state */
+  "state"?: string | null;
+  /** locationKid */
+  "locationKid"?: string | null;
+  /** name */
+  "name"?: string | null;
+}
+
 /** Bank and location identifiers are canonical KIDs. Activation codes are null without the required Create permission and scope. */
 export interface LocationDirectoryItem {
   /** kid */
@@ -1357,6 +1487,42 @@ export interface LocationIconResponse {
 export interface LocationIconsResponse {
   /** items */
   "items"?: (LocationIconResponse)[] | null;
+}
+
+/** One location name change on the organisation number-format page. */
+export interface LocationNameRequest {
+  /** Nonempty single-line name, at most 128 characters. */
+  "name": string | null;
+  /** Current name revision for this location. */
+  "expectedRevision": string | null;
+}
+
+/** LocationNameValue */
+export interface LocationNameValue {
+  /** name */
+  "name"?: string | null;
+  /** revision */
+  "revision"?: string | null;
+}
+
+/** One reviewed replacement of the location Access setting. */
+export interface LocationNumberMaskRequest {
+  /** Semicolon-separated masks or a manual-access sentinel. */
+  "mask": string | null;
+  /** Revision returned by the latest authorized read. */
+  "expectedRevision": string | null;
+}
+
+/** Current location-bound mask and permission display data. */
+export interface LocationNumberMaskResponse {
+  /** Canonical same-tenant location KID. */
+  "locationKid"?: string | null;
+  /** Current mask text. */
+  "mask"?: string | null;
+  /** Opaque location-and-value revision. */
+  "revision"?: string | null;
+  /** Whether the manager has Location Write. */
+  "canWrite"?: boolean;
 }
 
 /** A location's authorized schedules, calculated at an instant in its local time zone. */
@@ -2129,6 +2295,8 @@ export interface PersonalManagerProfile {
   "lineSpacing"?: number;
   /** portalMaxOpenBanks */
   "portalMaxOpenBanks"?: number | null;
+  /** Selected template ID, empty for the standard letter, or null when the manager cannot choose. */
+  "activationCodePdfTemplate"?: string | null;
 }
 
 /** A stable numeric tab identity and its enum-derived name. */
@@ -2283,6 +2451,152 @@ export interface RedeemWallboardPairing {
   "deviceCode"?: string | null;
 }
 
+/** The selected bank's most recent saved import preview. */
+export interface ResidentImportArchiveDraft {
+  /** savedAt */
+  "savedAt"?: string;
+  /** source */
+  "source"?: ResidentImportArchiveSource;
+}
+
+/** A resident list with sensitive columns removed, in its original column order. */
+export interface ResidentImportArchiveSource {
+  /** text */
+  "text"?: string | null;
+  /** mapping */
+  "mapping"?: (string)[] | null;
+  /** hasHeader */
+  "hasHeader"?: boolean | null;
+}
+
+/** ResidentImportChange */
+export interface ResidentImportChange {
+  /** field */
+  "field"?: string | null;
+  /** before */
+  "before"?: string | null;
+  /** after */
+  "after"?: string | null;
+}
+
+/** ResidentImportHistoryPage */
+export interface ResidentImportHistoryPage {
+  /** items */
+  "items"?: (ArchiveEntry)[] | null;
+  /** nextBefore */
+  "nextBefore"?: string | null;
+}
+
+/** ResidentImportHistorySource */
+export interface ResidentImportHistorySource {
+  /** id */
+  "id"?: string | null;
+  /** committedAt */
+  "committedAt"?: string;
+  /** createCount */
+  "createCount"?: number;
+  /** updateCount */
+  "updateCount"?: number;
+  /** unchangedCount */
+  "unchangedCount"?: number;
+  /** source */
+  "source"?: ResidentImportArchiveSource;
+}
+
+/** ResidentImportLocationIcon */
+export interface ResidentImportLocationIcon {
+  /** name */
+  "name"?: string | null;
+  /** iconKid */
+  "iconKid"?: string | null;
+  /** darkIconKid */
+  "darkIconKid"?: string | null;
+  /** state */
+  "state"?: string | null;
+}
+
+/** ResidentImportPreviewRow */
+export interface ResidentImportPreviewRow {
+  /** line */
+  "line"?: number;
+  /** number */
+  "number"?: string | null;
+  /** action */
+  "action"?: string | null;
+  /** code */
+  "code"?: string | null;
+  /** changes */
+  "changes"?: (ResidentImportChange)[] | null;
+  /** locationIcons */
+  "locationIcons"?: (ResidentImportLocationIcon)[] | null;
+  /** removedLocationIcons */
+  "removedLocationIcons"?: (ResidentImportLocationIcon)[] | null;
+}
+
+/** Normalized resident rows. A commit must contain the same rows and the token from the preview. */
+export interface ResidentImportRequest {
+  /** rows */
+  "rows"?: (ResidentImportRow)[] | null;
+  /** previewToken */
+  "previewToken"?: string | null;
+  /** source */
+  "source"?: ResidentImportArchiveSource;
+}
+
+/** ResidentImportResult */
+export interface ResidentImportResult {
+  /** rows */
+  "rows"?: (ResidentImportPreviewRow)[] | null;
+  /** createCount */
+  "createCount"?: number;
+  /** updateCount */
+  "updateCount"?: number;
+  /** unchangedCount */
+  "unchangedCount"?: number;
+  /** errorCount */
+  "errorCount"?: number;
+  /** previewToken */
+  "previewToken"?: string | null;
+  /** archiveStatus */
+  "archiveStatus"?: string | null;
+}
+
+/** ResidentImportRow */
+export interface ResidentImportRow {
+  /** line */
+  "line"?: number;
+  /** number */
+  "number"?: string | null;
+  /** fields */
+  "fields"?: Record<string, string> | null;
+}
+
+/** ResidentNumberFormatPart */
+export interface ResidentNumberFormatPart {
+  /** length */
+  "length"?: number;
+  /** minimum */
+  "minimum"?: string | null;
+  /** maximum */
+  "maximum"?: string | null;
+  /** step */
+  "step"?: number;
+}
+
+/** Catalog groups and current settings for a single authorized bank or location. */
+export interface ResourceSettingsResponse {
+  /** kid */
+  "kid"?: string | null;
+  /** location */
+  "location"?: BankLocationResponse;
+  /** groups */
+  "groups"?: (string)[] | null;
+  /** group */
+  "group"?: string | null;
+  /** items */
+  "items"?: (UnitGroupFieldResponse)[] | null;
+}
+
 /** ResumeWallboardSession */
 export interface ResumeWallboardSession {
   /** challenge */
@@ -2417,6 +2731,16 @@ export interface SetObjectCoordinatesRequest {
   "longitude": bigint;
   /** expectedRevision */
   "expectedRevision": string | null;
+}
+
+/** Catalog group names by resource level and unit type. */
+export interface SettingNavigationResponse {
+  /** bank */
+  "bank"?: (string)[] | null;
+  /** location */
+  "location"?: (string)[] | null;
+  /** units */
+  "units"?: Record<string, (string)[]> | null;
 }
 
 /** Reconciled totals and supported formats for a closed settlement period. */
@@ -2755,6 +3079,8 @@ export interface UnitDirectoryItem {
   "page"?: string | null;
   /** Requested terminal eState.BackLight as decoded text; null unless selected, empty when absent. */
   "backLight"?: string | null;
+  /** The terminal's last recorded contact in UTC when selected for the exact location. */
+  "lastContactAt"?: string | null;
   /** terminal */
   "terminal"?: UnitTerminalResponse;
   /** progress */
@@ -3291,6 +3617,8 @@ export interface UserLocationAccessLastChangeResponse {
   "changedBy"?: string | null;
   /** The manager's icon, if available. */
   "changedByIconKid"?: string | null;
+  /** Acknowledgement state for the recorded access change in Log0. */
+  "terminalDelivery"?: string | null;
 }
 
 /** A location KID, Access/NoAccess state and eIcon name (default house), cached up to 60 seconds. Location-scoped managers see only their locations. */
@@ -3399,6 +3727,8 @@ export interface UserTagLastChangeResponse {
   "changedByIconKid"?: string | null;
   /** Visible previous residents with this tag recorded in History, when requested. */
   "previousOwners"?: (UserTagPreviousOwnerResponse)[] | null;
+  /** Acknowledgement state for the tag change in the authorized locations. */
+  "terminalDelivery"?: string | null;
 }
 
 /** Display details for a visible former owner of the tag. */
@@ -4328,6 +4658,7 @@ export interface GetBankUsersOptions {
   deleted?: string;
   locationKids?: (string)[];
   includeActivationCode?: boolean;
+  enabledLocationsOnly?: boolean;
 }
 
 export interface GetBankBookingsOptions {
@@ -4461,6 +4792,10 @@ export interface GetInstallersOptions {
   includeActivationCode?: boolean;
 }
 
+export interface GetBankLocationCreationOptions {
+  requestId?: string;
+}
+
 export interface GetActiveLocationCountOptions {
   bankKid?: string;
 }
@@ -4476,6 +4811,7 @@ export interface GetLocationsOptions {
   includeCoordinates?: boolean;
   bankKid?: string;
   includeBankStatus?: boolean;
+  includeInstallerLetter?: boolean;
 }
 
 export interface GetLocationCountOptions {
@@ -4581,6 +4917,10 @@ export interface GetNearestLocationsOptions {
   longitude?: number;
 }
 
+export interface GetMyActivationLetterTemplateOptionsOptions {
+  after?: string;
+}
+
 export interface GetMyManagerWallboardsOptions {
   after?: string;
 }
@@ -4596,6 +4936,11 @@ export interface GetMyManagerWallboardDisplayOptions {
 
 export interface GetPublicWallboardOptions {
   after?: string;
+}
+
+export interface GetResourceSettingHistoryOptions {
+  beforeMs2000?: bigint;
+  limit?: number;
 }
 
 export interface GetServiceExportCountOptions {
@@ -4762,6 +5107,10 @@ export interface GetTerminalsOptions {
 
 export interface GetBankNextUserNumberOptions {
   userNumber?: string;
+}
+
+export interface ListBankResidentImportsOptions {
+  before?: string;
 }
 
 export interface GetUserExportCountOptions {

@@ -1,4 +1,4 @@
-Version 0.38.6 updates the .NET Standard dependency to security-patched System.Text.Json 10.0.16.
+Version 0.38.7 updates the .NET Standard dependency to security-patched System.Text.Json 10.0.16.
 
 Version 0.38.4 adds individual posting and tag lookups, the latest purchase and personal Wallboard view, and positioned SVG gradients.
 

@@ -103,12 +103,20 @@ class PortalClient(BaseClient):
         'List location names, icons, status and canonical KIDs in bank overview order (location number).'
         return self._request('GetBankLocations', {'bankKid': bank_kid, 'includeAccessMasks': include_access_masks}, None)
 
+    def get_bank_resident_number_formats(self, bank_kid: str) -> BankNumberFormatsResponse:
+        'Read the primary and secondary resident number formats and their revision.'
+        return self._request('GetBankResidentNumberFormats', {'bankKid': bank_kid}, None)
+
+    def set_bank_resident_number_formats(self, bank_kid: str, body: BankNumberFormatsRequest) -> BankNumberFormatsResponse:
+        'Save both resident number formats atomically using the revision from the read response.'
+        return self._request('SetBankResidentNumberFormats', {'bankKid': bank_kid}, body)
+
     def search_banks(self, *, q: str | None = None) -> SearchResults:
         'Search current bank names and settlement emails; literal case-insensitive substring matching.'
         return self._request('SearchBanks', {'q': q}, None)
 
     def search_bank_activation(self, *, q: str | None = None) -> SearchResults:
-        'Decode a bank activation code and resolve its name and icon from the cached Log24 bank catalogue.'
+        'Decode an organisation code and resolve its name and icon from the cached Log24 bank catalogue.'
         return self._request('SearchBankActivation', {'q': q}, None)
 
     def get_search_bank(self, bank_kid: str) -> SearchResults:
@@ -127,9 +135,9 @@ class PortalClient(BaseClient):
         'Count the complete filtered export selection using the same directory authorization and visibility.'
         return self._request('GetBankUserExportCount', {'bankKid': bank_kid, 'filter': filter, 'sort': sort, 'direction': direction, 'locationKid': location_kid, 'deleted': deleted, 'locationKids': location_kids}, None)
 
-    def get_bank_users(self, bank_kid: str, *, page_size: int | None = None, cursor: str | None = None, sort: str | None = None, direction: str | None = None, filter: str | None = None, user_kid: str | None = None, location_kid: str | None = None, deleted: str | None = None, location_kids: list[str] | None = None, include_activation_code: bool | None = None) -> BankUsersResponse:
+    def get_bank_users(self, bank_kid: str, *, page_size: int | None = None, cursor: str | None = None, sort: str | None = None, direction: str | None = None, filter: str | None = None, user_kid: str | None = None, location_kid: str | None = None, deleted: str | None = None, location_kids: list[str] | None = None, include_activation_code: bool | None = None, enabled_locations_only: bool | None = None) -> BankUsersResponse:
         'Read one page of users for a bank.'
-        return self._request('GetBankUsers', {'bankKid': bank_kid, 'pageSize': page_size, 'cursor': cursor, 'sort': sort, 'direction': direction, 'filter': filter, 'userKid': user_kid, 'locationKid': location_kid, 'deleted': deleted, 'locationKids': location_kids, 'includeActivationCode': include_activation_code}, None)
+        return self._request('GetBankUsers', {'bankKid': bank_kid, 'pageSize': page_size, 'cursor': cursor, 'sort': sort, 'direction': direction, 'filter': filter, 'userKid': user_kid, 'locationKid': location_kid, 'deleted': deleted, 'locationKids': location_kids, 'includeActivationCode': include_activation_code, 'enabledLocationsOnly': enabled_locations_only}, None)
 
     def create_bank_user(self, bank_kid: str, body: UserCommandRequest) -> UserWorkspaceResponse:
         'Create a resident. Requires bank-wide Users2/User Create. Action must be create. No hardware access is assigned automatically.'
@@ -239,6 +247,10 @@ class PortalClient(BaseClient):
         "Save an installer's selected Person icon."
         return self._request('SetInstallerIcon', {'installerKid': installer_kid}, body)
 
+    def change_installer_marker(self, installer_kid: str, body: InstallerMarkerRequest) -> InstallerMarkerResponse:
+        'Rename an installer or edit the first location access and tags.'
+        return self._request('ChangeInstallerMarker', {'installerKid': installer_kid}, body)
+
     def get_installer_export_count(self, *, filter: str | None = None, sort: str | None = None, direction: str | None = None, include_activation_code: bool | None = None) -> DirectoryExportCountResponse:
         'Count the complete filtered export selection using the same directory authorization and visibility.'
         return self._request('GetInstallerExportCount', {'filter': filter, 'sort': sort, 'direction': direction, 'includeActivationCode': include_activation_code}, None)
@@ -246,6 +258,10 @@ class PortalClient(BaseClient):
     def get_installers(self, *, page_size: int | None = None, cursor: str | None = None, filter: str | None = None, sort: str | None = None, direction: str | None = None, include_activation_code: bool | None = None) -> InstallerDirectoryResponse:
         'List installers with locations, tags, account state and last activity.'
         return self._request('GetInstallers', {'pageSize': page_size, 'cursor': cursor, 'filter': filter, 'sort': sort, 'direction': direction, 'includeActivationCode': include_activation_code}, None)
+
+    def get_installer_activity(self, installer_kid: str) -> list[InstallerActivity]:
+        'Latest activity at up to ten distinct places for a visible installer, newest first.'
+        return self._request('GetInstallerActivity', {'installerKid': installer_kid}, None)
 
     def get_installer(self, installer_kid: str) -> InstallerDetailsResponse:
         'Read one installer and the same Person icon catalog used for administrators.'
@@ -255,13 +271,37 @@ class PortalClient(BaseClient):
         'Read recent live logs from Portal API, Equipment API and Portal Web.'
         return self._request('GetLiveLogs', {}, None)
 
+    def create_bank_location(self, bank_kid: str, body: LocationCreationRequest) -> LocationCreationResponse:
+        "Queue one house-icon location named for today's date, with Enabled=1."
+        return self._request('CreateBankLocation', {'bankKid': bank_kid}, body)
+
+    def get_bank_location_creation(self, bank_kid: str, *, request_id: str | None = None) -> LocationCreationResponse:
+        'Read a previously queued creation without replaying it.'
+        return self._request('GetBankLocationCreation', {'bankKid': bank_kid, 'requestId': request_id}, None)
+
+    def get_location_resident_number_mask(self, location_kid: str) -> LocationNumberMaskResponse:
+        'Read the current location mask and opaque revision.'
+        return self._request('GetLocationResidentNumberMask', {'locationKid': location_kid}, None)
+
+    def set_location_resident_number_mask(self, location_kid: str, body: LocationNumberMaskRequest) -> LocationNumberMaskResponse:
+        'Replace a location mask through Log2 with fresh locked authorization and revision checking.'
+        return self._request('SetLocationResidentNumberMask', {'locationKid': location_kid}, body)
+
+    def get_location_name(self, location_kid: str) -> LocationNameValue:
+        'Read the current location name and its revision for inline editing.'
+        return self._request('GetLocationName', {'locationKid': location_kid}, None)
+
+    def set_location_name(self, location_kid: str, body: LocationNameRequest) -> LocationNameValue:
+        'Rename a location through Log2 using its current name revision.'
+        return self._request('SetLocationName', {'locationKid': location_kid}, body)
+
     def get_active_location_count(self, *, bank_kid: str | None = None) -> ActiveLocationCountResponse:
         'Count accessible active locations for the Locations1 navigation icon.'
         return self._request('GetActiveLocationCount', {'bankKid': bank_kid}, None)
 
-    def get_locations(self, *, page_size: int | None = None, cursor: str | None = None, filter: str | None = None, sort: str | None = None, direction: str | None = None, enabled_only: bool | None = None, fields: str | None = None, include_coordinates: bool | None = None, bank_kid: str | None = None, include_bank_status: bool | None = None) -> LocationDirectoryResponse:
+    def get_locations(self, *, page_size: int | None = None, cursor: str | None = None, filter: str | None = None, sort: str | None = None, direction: str | None = None, enabled_only: bool | None = None, fields: str | None = None, include_coordinates: bool | None = None, bank_kid: str | None = None, include_bank_status: bool | None = None, include_installer_letter: bool | None = None) -> LocationDirectoryResponse:
         'List accessible locations with parent banks, Visma customer numbers and authorized activation codes.'
-        return self._request('GetLocations', {'pageSize': page_size, 'cursor': cursor, 'filter': filter, 'sort': sort, 'direction': direction, 'enabledOnly': enabled_only, 'fields': fields, 'includeCoordinates': include_coordinates, 'bankKid': bank_kid, 'includeBankStatus': include_bank_status}, None)
+        return self._request('GetLocations', {'pageSize': page_size, 'cursor': cursor, 'filter': filter, 'sort': sort, 'direction': direction, 'enabledOnly': enabled_only, 'fields': fields, 'includeCoordinates': include_coordinates, 'bankKid': bank_kid, 'includeBankStatus': include_bank_status, 'includeInstallerLetter': include_installer_letter}, None)
 
     def get_location_count(self, *, filter: str | None = None, sort: str | None = None, direction: str | None = None, enabled_only: bool | None = None, fields: str | None = None, bank_kid: str | None = None) -> LocationCountResponse:
         'Count every location matching the same filters, selected search columns and permissions as GetLocations.'
@@ -423,6 +463,10 @@ class PortalClient(BaseClient):
         'Read your own personal settings and available person icons.'
         return self._request('GetMyManagerProfile', {}, None)
 
+    def get_my_activation_letter_template_options(self, *, after: str | None = None) -> ActivationLetterTemplateOptions:
+        'Lists confirmed activation-letter templates from all uploaders in this tenant and environment.'
+        return self._request('GetMyActivationLetterTemplateOptions', {'after': after}, None)
+
     def add_my_manager_wallboard(self, body: PersonalWallboardRequest) -> PersonalAccountResult:
         'Add a scanned display to your own WallBoards layout setting.'
         return self._request('AddMyManagerWallboard', {}, body)
@@ -490,6 +534,22 @@ class PortalClient(BaseClient):
     def get_public_wallboard(self, *, after: str | None = None) -> WallboardDisplayResponse:
         "Read the trusted tenant's public wallboard without manager data."
         return self._request('GetPublicWallboard', {'after': after}, None)
+
+    def get_setting_navigation(self) -> SettingNavigationResponse:
+        'List catalog group names for workspace navigation. Contains no settings or resource identifiers.'
+        return self._request('GetSettingNavigation', {}, None)
+
+    def get_resource_settings(self, resource_kid: str, group: str) -> ResourceSettingsResponse:
+        'Return settings for a bank or location and the available catalog group names.'
+        return self._request('GetResourceSettings', {'resourceKid': resource_kid, 'group': group}, None)
+
+    def get_resource_setting_history(self, resource_kid: str, group: str, setting: str, *, before_ms2000: int | None = None, limit: int | None = None) -> UnitSettingHistoryResponse:
+        'Read earlier Log2 values for one visible organization or location setting.'
+        return self._request('GetResourceSettingHistory', {'resourceKid': resource_kid, 'group': group, 'setting': setting, 'beforeMs2000': before_ms2000, 'limit': limit}, None)
+
+    def set_bank_setting(self, resource_kid: str, group: str, setting: str, body: UnitSettingRequest) -> BankSettingResponse:
+        'Save one editable organization or location Core field using the revision from GetResourceSettings.'
+        return self._request('SetBankSetting', {'resourceKid': resource_kid, 'group': group, 'setting': setting}, body)
 
     def get_service_export_count(self, *, filter: str | None = None, sort: str | None = None, direction: str | None = None) -> DirectoryExportCountResponse:
         'Count the complete filtered export selection using the same directory authorization and visibility.'
@@ -644,11 +704,11 @@ class PortalClient(BaseClient):
         return self._request('GetBankUserBalances', {'bankKid': bank_kid}, body)
 
     def get_bank_user_number_for_new_user(self, bank_kid: str) -> UserNumberSuggestionResponse:
-        "Suggest the next resident number from the bank's first NumberFormats entry and stored NumberFormatUserIndex (default 1)."
+        "Suggest the next resident number using the primary format and stored NumberFormatUserIndex (default 1). When NumberFormats is absent, use the bank's DatPro2 mask."
         return self._request('GetBankUserNumberForNewUser', {'bankKid': bank_kid}, None)
 
     def get_bank_next_user_number(self, bank_kid: str, *, user_number: str | None = None) -> UserNumberSuggestionResponse:
-        "Suggest the next resident number after userNumber using the bank's first NumberFormats entry."
+        "Suggest the next resident number after userNumber using the bank's primary NumberFormats entry or, when absent, its DatPro2 mask."
         return self._request('GetBankNextUserNumber', {'bankKid': bank_kid, 'userNumber': user_number}, None)
 
     def get_bank_user_workspace(self, bank_kid: str, user_kid: str) -> UserWorkspaceResponse:
@@ -662,6 +722,26 @@ class PortalClient(BaseClient):
     def execute_bank_user_command(self, bank_kid: str, user_kid: str, body: UserCommandRequest) -> UserWorkspaceResponse:
         'Execute a resident command using a workspace revision, or conditionally change the state of one assigned tag or location.'
         return self._request('ExecuteBankUserCommand', {'bankKid': bank_kid, 'userKid': user_kid}, body)
+
+    def preview_bank_resident_import(self, bank_kid: str, body: ResidentImportRequest) -> ResidentImportResult:
+        "Preview resident changes and save the bank's most recent redacted draft."
+        return self._request('PreviewBankResidentImport', {'bankKid': bank_kid}, body)
+
+    def commit_bank_resident_import(self, bank_kid: str, body: ResidentImportRequest) -> ResidentImportResult:
+        'Commit a reviewed resident import in one bank transaction. A stale preview returns 409.'
+        return self._request('CommitBankResidentImport', {'bankKid': bank_kid}, body)
+
+    def read_bank_resident_import_draft(self, bank_kid: str) -> ResidentImportArchiveDraft:
+        "Reopen the selected bank's most recent redacted preview and column mapping."
+        return self._request('ReadBankResidentImportDraft', {'bankKid': bank_kid}, None)
+
+    def list_bank_resident_imports(self, bank_kid: str, *, before: str | None = None) -> ResidentImportHistoryPage:
+        "List the bank's completed imports, most recent first. Use nextBefore to read the next page."
+        return self._request('ListBankResidentImports', {'bankKid': bank_kid, 'before': before}, None)
+
+    def read_bank_resident_import_source(self, bank_kid: str, id: str) -> ResidentImportHistorySource:
+        'Reopen the redacted source of a completed import in the selected bank.'
+        return self._request('ReadBankResidentImportSource', {'bankKid': bank_kid, 'id': id}, None)
 
     def get_user_export_count(self, *, filter: str | None = None, sort: str | None = None, direction: str | None = None, enabled_only: bool | None = None) -> DirectoryExportCountResponse:
         'Count the complete filtered export selection using the same directory authorization and visibility.'

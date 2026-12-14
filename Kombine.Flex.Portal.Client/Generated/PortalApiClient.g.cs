@@ -231,14 +231,15 @@ namespace Kombine.Flex.Portal.Client
         /// ### Access and eligible postings
         /// <br/>
         /// <br/>- Requires **Account2**, a **bank-wide grant**, **Bank/User Write** and **Location/Unit Read**.
-        /// <br/>- Supports recognized consumption with resident IDs and internal tags.
+        /// <br/>- Supports recognized consumption and linked compensations with resident IDs and internal tags.
         /// <br/>- A posting KID shared by different periods returns **HTTP 422** before any write.
-        /// <br/>- Payment transfers, anonymous/guest entries, monthly transfers, credits and unknown transaction types are unavailable.
+        /// <br/>- Payment transfers, anonymous/guest entries, monthly transfers, standalone credits and unknown transaction types are unavailable.
         /// <br/>- No external payment provider is called.
         /// <br/>
         /// <br/>### Transaction and delivery
         /// <br/>
         /// <br/>- An InnoDB transaction locks and revalidates the original posting, rejects repeated reversal with **HTTP 409**, and queues `Log2 SyncUsers`.
+        /// <br/>- Each action reverses only the requested posting. Reversing a compensation restores its recorded amount and time with opposite signs.
         /// <br/>- The returned posting is **queued locally**; hardware delivery is not confirmed.
         /// <br/>- **Never automatically retry an uncertain write.**
         /// </remarks>
@@ -398,9 +399,8 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         /// <remarks>
         /// Requires an active manager, Banks2 (5), Bank Read and site grants. Location grants reveal only
-        /// <br/>            parent bank identity. Reads bank-level Log24 only. Site-wide managers can include disabled and deleted banks;
-        /// <br/>            limited grants require Enabled=1 and deletions within RetentionDays. enabledOnly requires Enabled=1 and Deleted=0.
-        /// <br/>            Missing Deleted means zero. Malformed states are excluded from active/limited views.
+        /// <br/>            parent bank identity. Reads bank-level Log24 only. All grants respect RetentionDays. Limited grants require Enabled=1.
+        /// <br/>            enabledOnly requires Enabled=1 and Deleted=0. Missing Deleted means zero. Malformed and future deletions are hidden.
         /// <br/>            filter searches name/settings or an exact bank KID/code, at most 128 characters. bankType optionally adds an exact Credit/Cash match for localized UI searches.
         /// <br/>            fields selects bankType, bankActivationCode, exportFormat, settlementEmails, settlementDays, bankDays, cluster, hardware.
         /// <br/>            sort accepts name or any optional field; direction=asc or desc. Code ordering is numeric using the canonical codec.
@@ -562,8 +562,8 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>
         /// <br/>- Requires an active manager, at least one assigned **Tab**, **Location Read** and a matching site/bank/location grant.
         /// <br/>- Location-only managers see only their granted locations.
-        /// <br/>- An explicit site-wide grant lists all location states, including disabled locations and deletions outside RetentionDays.
-        /// <br/>- Other grants require Enabled exactly 1 and deletion within **RetentionDays**. Missing Deleted means zero;
+        /// <br/>- An explicit site-wide grant includes disabled locations. Other grants require Enabled exactly 1.
+        /// <br/>- All grants apply the caller's **RetentionDays** to locations. Missing Deleted means zero;
         /// <br/>  zero retention hides all deleted locations, and malformed/future deletions are hidden.
         /// <br/>
         /// <br/>### Results and cache
@@ -580,6 +580,38 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<System.Collections.Generic.ICollection<BankLocationStatusResponse>> GetBankLocationsAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), bool? includeAccessMasks = null);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read the primary and secondary resident number formats and their revision.
+        /// </summary>
+        /// <remarks>
+        /// Requires active manager credentials, UserNumberFormat1 (91), Bank Read and same-tenant whole-bank scope.
+        /// <br/>            Bounds are decimal strings, preserving integers beyond JavaScript's safe integer range.
+        /// <br/>            An empty formats array or absent setting 3148 means unrestricted numbers.
+        /// <br/>            Deleted banks are unavailable. Read-only and no-store.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<BankNumberFormatsResponse> GetBankResidentNumberFormatsAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save both resident number formats atomically using the revision from the read response.
+        /// </summary>
+        /// <remarks>
+        /// Additionally requires Bank Write. Account, credential, tab, scope and Bank permissions are checked again
+        /// <br/>            under database locks before reading or writing business settings. Stores the UserNumberFormat-compatible array in
+        /// <br/>            NumberFormats (3148) through bank Log2 and verifies Log24 in the same transaction. No resident or location mask is modified.
+        /// <br/>            At most two formats, each with 1–5 segments; 1–18 digits per segment; total number length at most 64.
+        /// <br/>            Older stored formats with more than five segments remain readable.
+        /// <br/>            Minimum/Maximum are nonnegative decimal strings fitting Length, with Minimum ≤ Maximum.
+        /// <br/>            Step is 0–255; 0 and 1 both advance in units of one. Generation capacity must fit Int64.
+        /// <br/>            Sending an empty array explicitly removes the fixed format. 409 requires a new read and review; uncertain writes must not be replayed.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<BankNumberFormatsResponse> SetBankResidentNumberFormatsAsync(string bankKid, BankNumberFormatsRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -606,12 +638,12 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Decode a bank activation code and resolve its name and icon from the cached Log24 bank catalogue.
+        /// Decode an organisation code and resolve its name and icon from the cached Log24 bank catalogue.
         /// </summary>
         /// <remarks>
         /// ### Access and lookup
         /// <br/>
-        /// <br/>- Uses the same authorization as `SearchBanks`. Only bank codes for this site's tenant and granted banks match.
+        /// <br/>- Uses the same authorization as `SearchBanks`. Only organisation codes for this site's tenant and granted banks match.
         /// <br/>- Invalid or out-of-scope codes skip the bank lookup. Missing banks return an empty list.
         /// <br/>- Resolves name and icon from the cached **Log24 bank catalogue**; `zip` remains empty.
         /// <br/>
@@ -716,8 +748,15 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Location and deletion filters
         /// <br/>
         /// <br/>- `locationKid` filters an authorized location in the same bank, including Access and NoAccess associations.
+        /// <br/>- `enabledLocationsOnly=true` filters recorded associations by the location's Enabled setting. A recorded grant
+        /// <br/>  at an enabled but deleted location remains visible so an authorized manager can revoke it.
+        /// <br/>  This changes the displayed associations only; resident selection, sorting and pagination are unchanged.
         /// <br/>- Repeat `locationKids` for up to 1000 authorized locations; residents matching any selected association are included.
-        /// <br/>- `deleted`: `all` (default), `active`, `deleted` or `no-access`.
+        /// <br/>- `deleted`: `all` (default), `active`, `deleted`, `no-access` or `negative-balance`.
+        /// <br/>- `negative-balance` additionally requires whole-bank access and matches a negative current balance in any individual currency.
+        /// <br/>  Uses the same authorized balance rules as GetBankUserBalances; currencies are never summed. The complete filtered
+        /// <br/>  inventory is evaluated before pagination and counts. No balances or membership are cached. Its deadline is 30 seconds;
+        /// <br/>  any balance read failure fails the whole request rather than returning an incomplete list.
         /// <br/>- `no-access` means no recorded Access in any manager-visible location. Empty lists and NoAccess-only lists match; hidden locations do not affect the result.
         /// <br/>- Existing visibility and deletion retention still apply. `locationKid` remains an additional association filter.
         /// <br/>
@@ -732,7 +771,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<BankUsersResponse> GetBankUsersAsync(string bankKid, int? pageSize = null, string? cursor = null, string? sort = null, string? direction = null, string? filter = null, string? userKid = null, string? locationKid = null, string? deleted = null, System.Collections.Generic.IEnumerable<string>? locationKids = null, bool? includeActivationCode = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<BankUsersResponse> GetBankUsersAsync(string bankKid, int? pageSize = null, string? cursor = null, string? sort = null, string? direction = null, string? filter = null, string? userKid = null, string? locationKid = null, string? deleted = null, System.Collections.Generic.IEnumerable<string>? locationKids = null, bool? includeActivationCode = null, bool? enabledLocationsOnly = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -1209,7 +1248,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Requires active manager, Installers1 (68), independent Installer Read and Write and whole-tenant access.
         /// <br/>- Rechecks the current locked manager account, credential stamp, tabs, rights and scope, and target existence
         /// <br/>  and caller RetentionDays, inside the write transaction. Manager Write alone grants nothing here.
-        /// <br/>- installerKid must be canonical, from this site, with BankId=TenantId and eUserId.Installeres..InstalleresLast.
+        /// <br/>- installerKid must be canonical, from this site, with BankId=TenantId and UserId 2–999. Keyboard (UserId 1) is read-only.
         /// <br/>- Send an exact eIcon name with eIconSubject.Person metadata and expectedRevision from GetInstaller.
         /// <br/>  Current non-Person icons may be displayed but cannot be assigned. Do not post clicks on an already selected legacy icon.
         /// <br/>
@@ -1234,6 +1273,33 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Rename an installer or edit the first location access and tags.
+        /// </summary>
+        /// <remarks>
+        /// Requires an active manager, Installers1, Installer Read and whole-tenant access.
+        /// <br/>            rename requires Installer Rename. Access changes require Installer Write and add-tag also requires Installer Create.
+        /// <br/>            Screen sessions are rejected.
+        /// <br/>            Rechecks the locked actor credentials, permissions, scope and retention-visible target before mutation.
+        /// <br/>            Only nondeleted installers 2–999 in BankId=the trusted TenantId are editable. Keyboard (UserId 1) is read-only.
+        /// <br/>            Location is always 1;
+        /// <br/>            all other location associations are preserved. Tag toggles accept Unlocked, Locked and LockedByUser only.
+        /// <br/>            Adding a tag moves a previous installer assignment to History in the same tenant bank before unlocking the tag for the target.
+        /// <br/>            A tag already assigned to the target returns 409 tag-already-assigned.
+        /// <br/>            A tag edit for TagId 9 returns HTTP 400 with code reserved-tag.
+        /// <br/>            For rename send name (up to 200 characters) and the installer nameRevision as expectedRevision.
+        /// <br/>            For tags and location send markerRevision. Stale requests return 409.
+        /// <br/>            Appends actor-stamped Log7 history and verifies the projection. Access markers also queue a DatPro2 update.
+        /// <br/>            No legacy table is read/written by the API. Jobs applies legacy synchronization separately.
+        /// <br/>            No-store, 15-second deadline. 400 invalid request, 401 revoked credentials, 403 missing permission,
+        /// <br/>            404 hidden/missing installer, 409 changed revision or tag conflict, 503 unavailable or uncertain outcome.
+        /// <br/>            Never automatically replay a mutation. After conflict or uncertain acceptance, re-read and let the manager review.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<InstallerMarkerResponse> ChangeInstallerMarkerAsync(string installerKid, InstallerMarkerRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Count the complete filtered export selection using the same directory authorization and visibility.
         /// </summary>
         /// <remarks>
@@ -1253,7 +1319,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Requires an active manager, Installers1 (68), PermissionInstaller2 Read and a whole-tenant KID grant.
         /// <br/>- Bank/location-only grants and Write without Read are insufficient. Current account, credential stamp,
         /// <br/>  tab, permission and tenant scope are checked on every page through the bounded 60-second snapshot.
-        /// <br/>- Reads only A{TenantId:D4}.Log7, BankId=TenantId and eUserId.Installeres through InstalleresLast (1–999).
+        /// <br/>- Reads only A{TenantId:D4}.Log7, BankId=TenantId and UserId 2–999. Keyboard (UserId 1) is hidden.
         /// <br/>  Tenant comes exclusively from trusted site configuration. Passwords and activation secrets are never selected.
         /// <br/>
         /// <br/>### Returned data
@@ -1262,7 +1328,8 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Locations and tags use the same JSON/legacy decoding as residents. State is retained, including NoAccess
         /// <br/>  and locked/deleted/history tags. These are metadata, never additional permissions for the caller.
         /// <br/>- Disabled installers remain visible. Deleted installers follow the caller's RetentionDays; malformed/future
-        /// <br/>  deletion values are hidden. LastActiveAt is the Alive row's MS2000 converted to UTC, never its Text value.
+        /// <br/>  deletion values are hidden. LastActiveAt is the Alive row's MS2000 converted to UTC.
+        /// <br/>- LastActivePlaceKid is the canonical same-tenant location, controller or unit KID parsed from Alive.Text, or null.
         /// <br/>- Missing/invalid Enabled and activity are null; missing Deleted is zero. Reads do not update activity.
         /// <br/>- includeActivationCode=true additionally requires Installer Create and returns each visible installer's
         /// <br/>  FlexActivation.User() activationCode using this site's tenant bank. Default false omits the code.
@@ -1272,11 +1339,12 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>
         /// <br/>- pageSize is 1–250 (default 50). Follow nextCursor until null; a page may be empty due to retention.
         /// <br/>- filter is a literal, case-insensitive Name/Email substring, at most 128 characters. Wildcards are escaped.
+        /// <br/>  Positive decimal input also matches a complete TagId on the installer, including historical tags.
         /// <br/>- Sorts: identity, name, email, locations, tags, deleted, enabled, lastActive; direction asc or desc.
         /// <br/>- Sort applies before paging. Text is ordinal case-insensitive; location/tag lists compare sorted numeric
         /// <br/>  IDs and then states lexicographically, not their displayed text or count. Identity breaks ties in the same direction.
         /// <br/>- Null values sort first ascending, last descending. Deleted sorts by timestamp, Enabled by null/false/true.
-        /// <br/>- Identity ascending uses bounded keyset reads. Other sorts use a tenant-local index, at most 999 identities,
+        /// <br/>- Identity ascending uses bounded keyset reads. Other sorts use a tenant-local index, at most 998 identities,
         /// <br/>  cached for 60 seconds, then fresh page details with retention reapplied. No per-installer queries.
         /// <br/>- Cursors are bound to caller, tenant, filter, ordering (page size may change). Restart without a cursor when any changes.
         /// <br/>  Concurrent updates are not a frozen snapshot; a removed cursor anchor requires restarting.
@@ -1294,14 +1362,26 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Latest activity at up to ten distinct places for a visible installer, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Requires Installers1, Installer Read and whole-tenant access. Applies the surveillance period.
+        /// <br/>            No tag, transaction or raw history text is returned.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<InstallerActivity>> GetInstallerActivityAsync(string installerKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Read one installer and the same Person icon catalog used for administrators.
         /// </summary>
         /// <remarks>
         /// Requires active manager, Installers1, Installer Read and whole-tenant access, exactly as GetInstallers.
         /// <br/>The canonical KID must use this site's tenant, BankId=TenantId, installer type and the installer UserId range.
-        /// <br/>Returns 404 installer-not-found for absent or retention-hidden records. Disabled installers remain visible.
+        /// <br/>Returns 404 installer-not-found for Keyboard (UserId 1), absent or retention-hidden records. Disabled installers remain visible.
         /// <br/>AvailableIcons contains every eIcon with eIconSubject.Person metadata. A safe current non-Person icon
-        /// <br/>appears first for display only. CanEditIcon additionally requires independent Installer Write.
+        /// <br/>appears first for display only. CanEditIcon additionally requires independent Installer Write and a non-system installer.
         /// <br/>Read IconRevision before SetInstallerIcon; metadata and edit hints never grant authorization.
         /// <br/>No-store; 12-second deadline; 400 invalid-installer-kid, 401/403 as for the list, 503 installers-unavailable.
         /// </remarks>
@@ -1332,6 +1412,76 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Queue one house-icon location named for today's date, with Enabled=1.
+        /// </summary>
+        /// <remarks>
+        /// Requires Locations1, Bank Read, Location Read/Create and whole-tenant resource access.
+        /// <br/>            Duplicate requests and a manager's already pending creation reuse the existing job. No automatic POST replay.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<LocationCreationResponse> CreateBankLocationAsync(string bankKid, LocationCreationRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read a previously queued creation without replaying it.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<LocationCreationResponse> GetBankLocationCreationAsync(string bankKid, System.Guid? requestId = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read the current location mask and opaque revision.
+        /// </summary>
+        /// <remarks>
+        /// Requires active manager credentials, UserNumberFormat1 (91), Bank Read, Location Read and whole-bank scope.
+        /// <br/>            Deleted locations are unavailable; disabled locations require whole-tenant scope.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<LocationNumberMaskResponse> GetLocationResidentNumberMaskAsync(string locationKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Replace a location mask through Log2 with fresh locked authorization and revision checking.
+        /// </summary>
+        /// <remarks>
+        /// Additionally requires Location Write, independently of Bank Write. Maximum 4096 characters and 64 patterns,
+        /// <br/>            separated by semicolons. ? and # each match one character; a numeric segment can contain one ascending range such as 01&gt;25.
+        /// <br/>            Blank, - or MANUEL selects manual access. This setting change does not rewrite existing resident access.
+        /// <br/>            409 requires a fresh read and review. Never automatically replay an uncertain write.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<LocationNumberMaskResponse> SetLocationResidentNumberMaskAsync(string locationKid, LocationNumberMaskRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read the current location name and its revision for inline editing.
+        /// </summary>
+        /// <remarks>
+        /// Requires UserNumberFormat1, Bank Read, Location Read and Rename, and whole-bank access.
+        /// <br/>            Deleted locations are excluded. Disabled locations require whole-tenant access. No-store.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<LocationNameValue> GetLocationNameAsync(string locationKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Rename a location through Log2 using its current name revision.
+        /// </summary>
+        /// <remarks>
+        /// Same permissions as GetLocationName, rechecked inside the transaction. Only the name changes.
+        /// <br/>            On conflict (409) reload the name before editing again. Never replay an uncertain write.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<LocationNameValue> SetLocationNameAsync(string locationKid, LocationNameRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Count accessible active locations for the Locations1 navigation icon.
         /// </summary>
         /// <remarks>
@@ -1357,11 +1507,11 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Requires an active manager, Locations1 (65), Bank Read, Location Read and site/bank/location grants.
         /// <br/>Every page rechecks the current bounded manager snapshot. Location-only grants never reveal sibling locations.
         /// <br/>Reads only the site's Log24; BankId must be at least 1000. Discovery requires Name, Icon, VismaCustNo, Enabled or Deleted.
-        /// <br/>An explicit site-wide grant lists all states, including disabled locations and deletions outside RetentionDays.
-        /// <br/>Limited grants require the location's Enabled value to be exactly 1 (missing/other values are hidden).
-        /// <br/>For limited grants, both bank and location deletion follow RetentionDays: zero or an inclusive window ending now;
-        /// <br/>missing Deleted means zero, malformed/future values are hidden. All filtering precedes paging.
-        /// <br/>Enabled is true only for stored 1. Deleted is null when malformed, otherwise indicates a positive MS2000 value.
+        /// <br/>All grants follow the caller's RetentionDays for deleted locations. Zero hides all deletions.
+        /// <br/>The window includes both endpoints. Missing Deleted means zero, malformed/future values are hidden.
+        /// <br/>Site-wide grants can include disabled locations unless enabledOnly is true. Limited grants require Enabled exactly 1.
+        /// <br/>All grants require a parent bank within retention. Filtering precedes paging and counting.
+        /// <br/>Enabled is true only for stored 1. Deleted indicates a positive MS2000 value.
         /// <br/>DeletedAt is the corresponding UTC timestamp, or null for zero, invalid or unrepresentable values.
         /// <br/>BankKid and Kid are canonical identifiers. Missing names/VismaCustNo are empty, invalid icons use bank_building/house.
         /// <br/>HasAllBanksAccess indicates an explicit site-wide grant. Both activation codes require this grant;
@@ -1391,7 +1541,9 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>It requires Unit Read, uses the current page's authorized locations only, and is not a search or sort field.
         /// <br/>includeBankStatus=true additionally returns each visible location's aggregate icon status for an exact bank with Unit Read.
         /// <br/>Offline units take precedence over online units. Locations with neither receive the green icon.
-        /// <br/>includeBankStatus defaults to false. Keep both options unchanged when using a cursor.
+        /// <br/>includeBankStatus defaults to false. includeInstallerLetter=true also projects address, zip and the
+        /// <br/>individually authorized activation codes without expanding the selected search fields.
+        /// <br/>Keep these options unchanged when using a cursor.
         /// <br/>The response fields array names the requested columns. Keep fields unchanged across cursor requests; order and duplicates do not matter.
         /// <br/>
         /// <br/>Online and LastContactAt read the tenant-bound Alive table only when selected or sorted, for Log24-discovered visible main units (Alive.UnitId = Alive.MainId).
@@ -1404,7 +1556,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Never broadens access or changes all-bank privileges. Repeat it unchanged with cursors; invalid/wrong-tenant KIDs return 400 invalid-bank.
         /// <br/>pageSize: 1–250, default 50. filter: at most 128 characters, literal case/accent-insensitive substring of bank name,
         /// <br/>location name or VismaCustNo. Exact canonical/readable/site-relative bank and location KIDs are supported.
-        /// <br/>Complete bank/location activation codes match only when the caller could view that code; bank codes include tenant,
+        /// <br/>Complete organisation and location codes match only when the caller could view that code; organisation codes include tenant,
         /// <br/>location codes use the trusted site tenant. No cross-tenant reads. Empty filter lists all accessible locations.
         /// <br/>sort: name (default), bankName, vismaCustNo, address, zip, longitude, latitude, teltonikaSms,
         /// <br/>alternativeBankName, mask, timeZone, online, lastContactAt, bankActivationCode or locationActivationCode;
@@ -1428,7 +1580,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<LocationDirectoryResponse> GetLocationsAsync(int? pageSize = null, string? cursor = null, string? filter = null, string? sort = null, string? direction = null, bool? enabledOnly = null, string? fields = null, bool? includeCoordinates = null, string? bankKid = null, bool? includeBankStatus = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<LocationDirectoryResponse> GetLocationsAsync(int? pageSize = null, string? cursor = null, string? filter = null, string? sort = null, string? direction = null, bool? enabledOnly = null, string? fields = null, bool? includeCoordinates = null, string? bankKid = null, bool? includeBankStatus = null, bool? includeInstallerLetter = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -2417,6 +2569,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- numberFormat is empty (follow language) or da-DK, en-GB, sv-SE, de-DE, fr-FR, ar-SA. Preferences affect presentation only.
         /// <br/>- retentionDays is the number of days deleted records remain visible within your existing access; 0 hides deleted records. Missing/invalid stored values return 0.
         /// <br/>- emailVerified is proof of this exact current email log version, not an old or manually assigned flag.
+        /// <br/>- activationCodePdfTemplate is null without whole-tenant access, empty for the standard letter, or the selected template ID.
         /// <br/>- No target manager or tenant selector is accepted. Passwords and internal verification data are never returned.
         /// <br/>- Reads use the site's read connection only; no configured write connection or MySQL write privilege is required.
         /// <br/>### Errors
@@ -2425,6 +2578,17 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<PersonalManagerProfile> GetMyManagerProfileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Lists confirmed activation-letter templates from all uploaders in this tenant and environment.
+        /// </summary>
+        /// <remarks>
+        /// Requires an active manager with explicit access to all banks. Follow nextCursor even when a page contains no activation letters.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ActivationLetterTemplateOptions> GetMyActivationLetterTemplateOptionsAsync(string? after = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -2630,6 +2794,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- LineSpacing requires a JSON number: 0.75, 1, 1.25, 1.5, 1.75 or 2. Default 1 preserves the established table/list spacing.
         /// <br/>- PortalMaxOpenBanks accepts null or any signed 32-bit JSON integer. Only positive values limit workspace banks, closing excess branches from the bottom. Zero, negative, missing or invalid stored values impose no limit and return null.
         /// <br/>- DateFormat and NumberFormat require the finite string choices documented by GetMyManagerProfile; empty strings follow the language.
+        /// <br/>- ActivationCodePdfTemplate accepts an ID from GetMyActivationLetterTemplateOptions, or an empty string for the standard letter. It requires explicit all-banks access on this tenant.
         /// <br/>- IconSet requires the exact JSON string "g" or "line". It selects artwork only, not the IconKid or any permissions. Missing/invalid stored values read as "line"; an explicit saved "g" is preserved.
         /// <br/>- RetentionDays requires a JSON integer from 0 to 2147483647. It controls visibility of otherwise authorized deleted records, not physical deletion. 0 hides deleted records; Tabs, Kids and operation permissions still apply.
         /// <br/>- Saves to your own Log7 history only. Administrative self-edit locks and grants are unchanged.
@@ -2709,6 +2874,50 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<WallboardDisplayResponse> GetPublicWallboardAsync(string? after = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// List catalog group names for workspace navigation. Contains no settings or resource identifiers.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<SettingNavigationResponse> GetSettingNavigationAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Return settings for a bank or location and the available catalog group names.
+        /// </summary>
+        /// <remarks>
+        /// Use Core for the root. Requires Bank1 or Bank2 and the corresponding resource read permission.
+        /// <br/>            Bank settings require a whole-bank grant. Locations accept a matching location grant.
+        /// <br/>            No client-provided setting IDs, hidden fields, secrets or other-scope values are read.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResourceSettingsResponse> GetResourceSettingsAsync(string resourceKid, string group, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read earlier Log2 values for one visible organization or location setting.
+        /// </summary>
+        /// <remarks>
+        /// Same authorization and catalog restrictions as GetResourceSettings. The cursor is exclusive.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<UnitSettingHistoryResponse> GetResourceSettingHistoryAsync(string resourceKid, string group, string setting, long? beforeMs2000 = null, int? limit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save one editable organization or location Core field using the revision from GetResourceSettings.
+        /// </summary>
+        /// <remarks>
+        /// Requires Bank1 or Bank2, a matching grant, and Read and Write for the target scope. Rechecks permissions,
+        /// <br/>            visibility and revision in the Log2 transaction. Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore. Reload after a conflict or uncertain result.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<BankSettingResponse> SetBankSettingAsync(string resourceKid, string group, string setting, UnitSettingRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -3358,7 +3567,7 @@ namespace Kombine.Flex.Portal.Client
         /// Requires an active manager, Units1 (50), Bank/Location/Unit Read and current site/bank/location grants.
         /// <br/>Counts distinct Log24 units (BankId at least 1000) with Enabled exactly 1 and Deleted zero;
         /// <br/>missing Deleted means zero, missing/invalid Enabled or malformed Deleted are excluded, including for site-wide grants.
-        /// <br/>Limited grants also require an enabled parent location and Bank/Location deletion visible under RetentionDays.
+        /// <br/>All grants respect parent bank and location retention. Limited grants also require an enabled location.
         /// <br/>No search, paging or client-selected scope is accepted. Returns count and iconKid containing Kid.Count.
         /// <br/>The aggregate is read afresh; permission snapshots live at most 60 seconds. No request can select another tenant.
         /// <br/>401 invalid/revoked session; 403 missing-units-tab, missing-bank-read, missing-location-read,
@@ -3394,8 +3603,8 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         /// <remarks>
         /// Requires Units1 (50), Bank/Location/Unit Read and current resource grants. Every page rechecks the active manager.
-        /// <br/>Reads tenant Log24, BankId &gt;=1000, with optional bounded Alive.MainId terminal hierarchy. Limited grants require an enabled location and bank/location/unit deletion
-        /// <br/>within RetentionDays; missing Deleted means zero, malformed/future values are hidden. Site-wide grants can inspect all states.
+        /// <br/>Reads tenant Log24, BankId &gt;=1000, with optional bounded Alive.MainId terminal hierarchy. All grants require bank/location/unit deletion
+        /// <br/>within RetentionDays; missing Deleted means zero, malformed/future values are hidden. Limited grants also require an enabled location.
         /// <br/>enabledOnly=true requires unit Enabled exactly 1. No request can select another tenant.
         /// <br/>pageSize 1–250 (default 50); filter max 128 characters searches stored names, unit number/type, WashDocId and OutOfOrder,
         /// <br/>or an exact site-relative/canonical bank, location or unit KID. Names use stored text for SQL search/order and localized display.
@@ -3438,6 +3647,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Each row's iconKid is the fixed terminal icon, independent of eSetting.Icon, with UnitId in its Text field.
         /// <br/>Uses the same Log24 unit directory, visibility and RetentionDays as GetUnits. Name is eState.ComputerName, without fallback to eSetting.Name.
         /// <br/>Terminal fields/sorts: versionMinor, bootReason, booted, firmware, storageCardSerialNumber, page, backLight.
+        /// <br/>lastContactAt can be selected or sorted with an exact locationKid and uses the terminal's valid Alive timestamp.
         /// <br/>Booted comes from eSetting.Booted; other terminal columns come from eState. Values are decoded text, null unless selected.
         /// <br/>Only units whose ID appears as a positive MainId in this tenant's Alive table for the same bank and location qualify.
         /// <br/>Repeated Alive references produce one unit; Alive identities absent from Log24 are omitted. This is a read-only classification.
@@ -3479,6 +3689,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Returns confirmed value, source MS2000 and new revision. A successful save means storage accepted it, not that the physical unit has acknowledged it.
         /// <br/>### Errors
         /// <br/>- 400 invalid input; 401 session changed; 403 insufficient rights/read-only field; 404 invisible unit/location/group; 409 value/type changed; 503 storage failure.
+        /// <br/>- Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.
         /// <br/>- On 409 reload before editing again. Never automatically replay after a timeout or lost response: a commit may have succeeded. Read back first.
         /// </remarks>
         /// <returns>OK</returns>
@@ -3540,7 +3751,7 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Suggest the next resident number from the bank's first NumberFormats entry and stored NumberFormatUserIndex (default 1).
+        /// Suggest the next resident number using the primary format and stored NumberFormatUserIndex (default 1). When NumberFormats is absent, use the bank's DatPro2 mask.
         /// </summary>
         /// <remarks>
         /// Requires an active manager, Users2, User Read and Create, and bank-wide scope. Uses FlexOrm conversion, testing up to nine candidates and skipping occupied active numbers. Empty number means no suggestion. Read-only: no reservation or index update. Creation revalidates availability. Errors: 400 invalid bank, 401 session, 403 permission, 503 invalid stored format or unavailable storage.
@@ -3551,7 +3762,7 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Suggest the next resident number after userNumber using the bank's first NumberFormats entry.
+        /// Suggest the next resident number after userNumber using the bank's primary NumberFormats entry or, when absent, its DatPro2 mask.
         /// </summary>
         /// <remarks>
         /// Same access and non-reserving behavior as GetBankUserNumberForNewUser. userNumber is required and must match the configured segment lengths and ranges; otherwise 400 number-format. Tests up to nine candidates; empty number means no suggestion. Missing format returns an empty number; malformed stored settings return 503.
@@ -3593,7 +3804,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Result
         /// <br/>
         /// <br/>- Returns the active resident's activation code, name and number for printing.
-        /// <br/>- `qrCodeDataV1` contains the tenant URL and a FlexCipherLongs fragment with bank code, user code and UTC seconds since 2000-01-01, matching FlexORM GetQRCodeString.
+        /// <br/>- `qrCodeDataV1` contains the tenant URL and a FlexCipherLongs fragment with organisation code, user code and UTC seconds since 2000-01-01, matching FlexORM GetQRCodeString.
         /// <br/>- `qrCodeDataV2` uses the same URL and timestamp, with a fourth value (random noise, 0–1073741823) and a fifth value: 30-bit checksum = (((bankCode * 31 + userCode) * 31 + seconds) * 31 + noise) modulo 1073741824; reduce inputs modulo 1073741824 before arithmetic to avoid overflow. Decode with FlexCipherLongs.Parse(5, fragment) and verify the checksum. It is error detection, not authentication; existing version 1 consumers must explicitly support version 2.
         /// <br/>- Encode the complete string unchanged as a QR code in the client; the API returns no image. Empty means no tenant activation URL is configured.
         /// <br/>- Treat both codes as credentials: do not log, cache or send them to external QR services. Reload to obtain a fresh timestamp; validity is determined by the existing activation consumer.
@@ -3619,7 +3830,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>
         /// <br/>- **Profile:** Rename / RenameExtrenatId for the changed fields.
         /// <br/>- **Rename:** Rename. Send `action: "rename"`, `name` and `revision` to update only the name.
-        /// <br/>- **Renumber:** RenameExtrenatId. Send `action: "renumber"`, `number` and `revision` to update only the number.
+        /// <br/>- **Renumber:** RenameExtrenatId. Send `action: "renumber"`, `number` and `revision`. When the number changes in a renumber or profile edit, User Create and Location Read also allow updating location access from the bank's masks.
         /// <br/>- **Icon / attributes:** Write.
         /// <br/>- **Icon:** send `action: "icon"`, `icon` (an exact eIcon name with eIconSubject.Person metadata) and `revision`.
         /// <br/>  Read `availableIcons` from GetBankUserWorkspace; an existing non-Person icon is display-only.
@@ -3628,12 +3839,13 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- **Delete / restore:** Delete.
         /// <br/>- **Replace:** Delete and Create.
         /// <br/>- **Create / tag / location:** Create.
+        /// <br/>- **Tag:** TagId 9 is reserved for Keyboard. A tag command for this ID returns HTTP 400 with code `reserved-tag`.
         /// <br/>
         /// <br/>### Conflicts and synchronization
         /// <br/>
         /// <br/>- **HTTP 409:** reload and review the current data before retrying.
-        /// <br/>- Locking or unlocking a tag and changing location access append controller updates to Log0 in the same transaction as Log7.
-        /// <br/>  Location access is sent to controllers at the changed location.
+        /// <br/>- Locking, unlocking or assigning a tag, and changing location access, publish the resident's current controller state to Log0
+        /// <br/>  in the same transaction as Log7. This includes all resident tags, per-location access, balance, and controller attributes.
         /// <br/>- Successful changes schedule existing backend synchronization, not instant hardware confirmation.
         /// <br/>- Resident data and synchronization use **Log tables exclusively**. No notification or billing operation is executed.
         /// <br/>- Disabled, unconfigured or nontransactional storage returns **HTTP 503**.
@@ -3641,6 +3853,52 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<UserWorkspaceResponse> ExecuteBankUserCommandAsync(string bankKid, string userKid, UserCommandRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Preview resident changes and save the bank's most recent redacted draft.
+        /// </summary>
+        /// <remarks>
+        /// Requires bank-wide access, the resident import tab, and User Read, Write and Create. Supply up to 1,500 numbered rows. The number is a string and leading zeroes are significant. Only supplied profile fields are updated. Location access is recalculated from active location number masks for both new and existing residents; explicit access denials take precedence. Access changes appear as the output-only locations field. SMS numbers are normalized to their searchable digits in both preview and storage. The preview lists each change and includes a short-lived token when every row is valid and at least one will change. Changing an existing displayName additionally requires User Rename. A changed location mask also invalidates the preview.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResidentImportResult> PreviewBankResidentImportAsync(string bankKid, ResidentImportRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Commit a reviewed resident import in one bank transaction. A stale preview returns 409.
+        /// </summary>
+        /// <remarks>
+        /// Send the same rows and previewToken, with the same optional source. When source is omitted from both requests, the server reconstructs it from the rows. The server verifies the manager, bank, reviewed source and expiry, then rechecks resident changes. Its history receipt commits in the same transaction. Redacted staged sources may remain after a failed or uncertain commit; identical sources share the same content-addressed object and only a committed receipt publishes an import in history. There is no automatic source-object cleanup. After an uncertain response, check the bank's history and get a new preview.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResidentImportResult> CommitBankResidentImportAsync(string bankKid, ResidentImportRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Reopen the selected bank's most recent redacted preview and column mapping.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResidentImportArchiveDraft> ReadBankResidentImportDraftAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// List the bank's completed imports, most recent first. Use nextBefore to read the next page.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResidentImportHistoryPage> ListBankResidentImportsAsync(string bankKid, string? before = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Reopen the redacted source of a completed import in the selected bank.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResidentImportHistorySource> ReadBankResidentImportSourceAsync(string bankKid, string id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -4329,7 +4587,7 @@ namespace Kombine.Flex.Portal.Client
         /// Public; no login, business lookup or database access. KID fields never grant permissions.
         /// <br/>Supply a URL-encoded canonical Kombine.Flex.Kid.ToString() value. Kid.Icons[0] is the main icon;
         /// <br/>Kid.Icons[1] is the under-icon. A missing second entry or eIcon.none omits the under-icon.
-        /// <br/>On the trusted Nortec site, the line-set check under-icon uses Nortec green (#4AC337).
+        /// <br/>On the trusted Nortec site, legacy line icons use Nortec green (#4AC337) for the check under-icon.
         /// <br/>Additional entries are ignored for rendering. The API also reads Kid.Count, Kid.Color and Kid.Text.
         /// <br/>If KID parsing fails, an exact eIcon name (case-insensitive) uses count zero, black and empty text.
         /// <br/>Numeric enum IDs, substring matches, malformed KIDs and undefined icons are not name fallbacks.
@@ -4339,7 +4597,9 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Choose iconSet explicitly: line or g. The g set preserves its original multicolor artwork.
         /// <br/>Main and under-icon each try the chosen set, then other packaged sets in ordinal alphabetical order.
         /// <br/>Unknown sets or icons absent from every local set return 404; no external or database fallback.
-        /// <br/>Kid.Color uses the low 24 bits as opaque RGB (0 = black; the high byte is ignored).
+        /// <br/>Legacy Kid.Color uses the low 24 bits as opaque RGB (0 = black; the high byte is ignored).
+        /// <br/>KIDs from the icon designer also carry their own icon set, RGBA palette and under-icon appearance in Kid.Texts.
+        /// <br/>The encoded set and appearance take precedence over the route's set and legacy color for these KIDs.
         /// <br/>Kid.Text is case-sensitive, limited to 128 characters without controls and used by assets with a text box.
         /// <br/>URL-encode path parameters. The canonical KID
         /// <br/>is limited to 2048 characters; other path parameters to 128 characters without controls.
@@ -6126,14 +6386,15 @@ namespace Kombine.Flex.Portal.Client
         /// ### Access and eligible postings
         /// <br/>
         /// <br/>- Requires **Account2**, a **bank-wide grant**, **Bank/User Write** and **Location/Unit Read**.
-        /// <br/>- Supports recognized consumption with resident IDs and internal tags.
+        /// <br/>- Supports recognized consumption and linked compensations with resident IDs and internal tags.
         /// <br/>- A posting KID shared by different periods returns **HTTP 422** before any write.
-        /// <br/>- Payment transfers, anonymous/guest entries, monthly transfers, credits and unknown transaction types are unavailable.
+        /// <br/>- Payment transfers, anonymous/guest entries, monthly transfers, standalone credits and unknown transaction types are unavailable.
         /// <br/>- No external payment provider is called.
         /// <br/>
         /// <br/>### Transaction and delivery
         /// <br/>
         /// <br/>- An InnoDB transaction locks and revalidates the original posting, rejects repeated reversal with **HTTP 409**, and queues `Log2 SyncUsers`.
+        /// <br/>- Each action reverses only the requested posting. Reversing a compensation restores its recorded amount and time with opposite signs.
         /// <br/>- The returned posting is **queued locally**; hardware delivery is not confirmed.
         /// <br/>- **Never automatically retry an uncertain write.**
         /// </remarks>
@@ -7361,9 +7622,8 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         /// <remarks>
         /// Requires an active manager, Banks2 (5), Bank Read and site grants. Location grants reveal only
-        /// <br/>            parent bank identity. Reads bank-level Log24 only. Site-wide managers can include disabled and deleted banks;
-        /// <br/>            limited grants require Enabled=1 and deletions within RetentionDays. enabledOnly requires Enabled=1 and Deleted=0.
-        /// <br/>            Missing Deleted means zero. Malformed states are excluded from active/limited views.
+        /// <br/>            parent bank identity. Reads bank-level Log24 only. All grants respect RetentionDays. Limited grants require Enabled=1.
+        /// <br/>            enabledOnly requires Enabled=1 and Deleted=0. Missing Deleted means zero. Malformed and future deletions are hidden.
         /// <br/>            filter searches name/settings or an exact bank KID/code, at most 128 characters. bankType optionally adds an exact Credit/Cash match for localized UI searches.
         /// <br/>            fields selects bankType, bankActivationCode, exportFormat, settlementEmails, settlementDays, bankDays, cluster, hardware.
         /// <br/>            sort accepts name or any optional field; direction=asc or desc. Code ordering is numeric using the canonical codec.
@@ -8571,8 +8831,8 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>
         /// <br/>- Requires an active manager, at least one assigned **Tab**, **Location Read** and a matching site/bank/location grant.
         /// <br/>- Location-only managers see only their granted locations.
-        /// <br/>- An explicit site-wide grant lists all location states, including disabled locations and deletions outside RetentionDays.
-        /// <br/>- Other grants require Enabled exactly 1 and deletion within **RetentionDays**. Missing Deleted means zero;
+        /// <br/>- An explicit site-wide grant includes disabled locations. Other grants require Enabled exactly 1.
+        /// <br/>- All grants apply the caller's **RetentionDays** to locations. Missing Deleted means zero;
         /// <br/>  zero retention hides all deleted locations, and malformed/future deletions are hidden.
         /// <br/>
         /// <br/>### Results and cache
@@ -8686,6 +8946,286 @@ namespace Kombine.Flex.Portal.Client
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new PortalApiException<ProblemDetails>("Service Unavailable", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read the primary and secondary resident number formats and their revision.
+        /// </summary>
+        /// <remarks>
+        /// Requires active manager credentials, UserNumberFormat1 (91), Bank Read and same-tenant whole-bank scope.
+        /// <br/>            Bounds are decimal strings, preserving integers beyond JavaScript's safe integer range.
+        /// <br/>            An empty formats array or absent setting 3148 means unrestricted numbers.
+        /// <br/>            Deleted banks are unavailable. Read-only and no-store.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<BankNumberFormatsResponse> GetBankResidentNumberFormatsAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/resident-number-formats"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/resident-number-formats");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<BankNumberFormatsResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save both resident number formats atomically using the revision from the read response.
+        /// </summary>
+        /// <remarks>
+        /// Additionally requires Bank Write. Account, credential, tab, scope and Bank permissions are checked again
+        /// <br/>            under database locks before reading or writing business settings. Stores the UserNumberFormat-compatible array in
+        /// <br/>            NumberFormats (3148) through bank Log2 and verifies Log24 in the same transaction. No resident or location mask is modified.
+        /// <br/>            At most two formats, each with 1–5 segments; 1–18 digits per segment; total number length at most 64.
+        /// <br/>            Older stored formats with more than five segments remain readable.
+        /// <br/>            Minimum/Maximum are nonnegative decimal strings fitting Length, with Minimum ≤ Maximum.
+        /// <br/>            Step is 0–255; 0 and 1 both advance in units of one. Generation capacity must fit Int64.
+        /// <br/>            Sending an empty array explicitly removes the fixed format. 409 requires a new read and review; uncertain writes must not be replayed.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<BankNumberFormatsResponse> SetBankResidentNumberFormatsAsync(string bankKid, BankNumberFormatsRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("PUT");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/resident-number-formats"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/resident-number-formats");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<BankNumberFormatsResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
                         }
                         else
                         {
@@ -8844,12 +9384,12 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Decode a bank activation code and resolve its name and icon from the cached Log24 bank catalogue.
+        /// Decode an organisation code and resolve its name and icon from the cached Log24 bank catalogue.
         /// </summary>
         /// <remarks>
         /// ### Access and lookup
         /// <br/>
-        /// <br/>- Uses the same authorization as `SearchBanks`. Only bank codes for this site's tenant and granted banks match.
+        /// <br/>- Uses the same authorization as `SearchBanks`. Only organisation codes for this site's tenant and granted banks match.
         /// <br/>- Invalid or out-of-scope codes skip the bank lookup. Missing banks return an empty list.
         /// <br/>- Resolves name and icon from the cached **Log24 bank catalogue**; `zip` remains empty.
         /// <br/>
@@ -9583,8 +10123,15 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Location and deletion filters
         /// <br/>
         /// <br/>- `locationKid` filters an authorized location in the same bank, including Access and NoAccess associations.
+        /// <br/>- `enabledLocationsOnly=true` filters recorded associations by the location's Enabled setting. A recorded grant
+        /// <br/>  at an enabled but deleted location remains visible so an authorized manager can revoke it.
+        /// <br/>  This changes the displayed associations only; resident selection, sorting and pagination are unchanged.
         /// <br/>- Repeat `locationKids` for up to 1000 authorized locations; residents matching any selected association are included.
-        /// <br/>- `deleted`: `all` (default), `active`, `deleted` or `no-access`.
+        /// <br/>- `deleted`: `all` (default), `active`, `deleted`, `no-access` or `negative-balance`.
+        /// <br/>- `negative-balance` additionally requires whole-bank access and matches a negative current balance in any individual currency.
+        /// <br/>  Uses the same authorized balance rules as GetBankUserBalances; currencies are never summed. The complete filtered
+        /// <br/>  inventory is evaluated before pagination and counts. No balances or membership are cached. Its deadline is 30 seconds;
+        /// <br/>  any balance read failure fails the whole request rather than returning an incomplete list.
         /// <br/>- `no-access` means no recorded Access in any manager-visible location. Empty lists and NoAccess-only lists match; hidden locations do not affect the result.
         /// <br/>- Existing visibility and deletion retention still apply. `locationKid` remains an additional association filter.
         /// <br/>
@@ -9599,7 +10146,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<BankUsersResponse> GetBankUsersAsync(string bankKid, int? pageSize = null, string? cursor = null, string? sort = null, string? direction = null, string? filter = null, string? userKid = null, string? locationKid = null, string? deleted = null, System.Collections.Generic.IEnumerable<string>? locationKids = null, bool? includeActivationCode = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<BankUsersResponse> GetBankUsersAsync(string bankKid, int? pageSize = null, string? cursor = null, string? sort = null, string? direction = null, string? filter = null, string? userKid = null, string? locationKid = null, string? deleted = null, System.Collections.Generic.IEnumerable<string>? locationKids = null, bool? includeActivationCode = null, bool? enabledLocationsOnly = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             if (bankKid == null)
                 throw new System.ArgumentNullException("bankKid");
@@ -9659,6 +10206,10 @@ namespace Kombine.Flex.Portal.Client
                     if (includeActivationCode != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("includeActivationCode")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeActivationCode, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (enabledLocationsOnly != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("enabledLocationsOnly")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(enabledLocationsOnly, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
                     urlBuilder_.Length--;
 
@@ -13625,7 +14176,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Requires active manager, Installers1 (68), independent Installer Read and Write and whole-tenant access.
         /// <br/>- Rechecks the current locked manager account, credential stamp, tabs, rights and scope, and target existence
         /// <br/>  and caller RetentionDays, inside the write transaction. Manager Write alone grants nothing here.
-        /// <br/>- installerKid must be canonical, from this site, with BankId=TenantId and eUserId.Installeres..InstalleresLast.
+        /// <br/>- installerKid must be canonical, from this site, with BankId=TenantId and UserId 2–999. Keyboard (UserId 1) is read-only.
         /// <br/>- Send an exact eIcon name with eIconSubject.Person metadata and expectedRevision from GetInstaller.
         /// <br/>  Current non-Person icons may be displayed but cannot be assigned. Do not post clicks on an already selected legacy icon.
         /// <br/>
@@ -13762,6 +14313,164 @@ namespace Kombine.Flex.Portal.Client
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new PortalApiException<ProblemDetails>("Service Unavailable", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Rename an installer or edit the first location access and tags.
+        /// </summary>
+        /// <remarks>
+        /// Requires an active manager, Installers1, Installer Read and whole-tenant access.
+        /// <br/>            rename requires Installer Rename. Access changes require Installer Write and add-tag also requires Installer Create.
+        /// <br/>            Screen sessions are rejected.
+        /// <br/>            Rechecks the locked actor credentials, permissions, scope and retention-visible target before mutation.
+        /// <br/>            Only nondeleted installers 2–999 in BankId=the trusted TenantId are editable. Keyboard (UserId 1) is read-only.
+        /// <br/>            Location is always 1;
+        /// <br/>            all other location associations are preserved. Tag toggles accept Unlocked, Locked and LockedByUser only.
+        /// <br/>            Adding a tag moves a previous installer assignment to History in the same tenant bank before unlocking the tag for the target.
+        /// <br/>            A tag already assigned to the target returns 409 tag-already-assigned.
+        /// <br/>            A tag edit for TagId 9 returns HTTP 400 with code reserved-tag.
+        /// <br/>            For rename send name (up to 200 characters) and the installer nameRevision as expectedRevision.
+        /// <br/>            For tags and location send markerRevision. Stale requests return 409.
+        /// <br/>            Appends actor-stamped Log7 history and verifies the projection. Access markers also queue a DatPro2 update.
+        /// <br/>            No legacy table is read/written by the API. Jobs applies legacy synchronization separately.
+        /// <br/>            No-store, 15-second deadline. 400 invalid request, 401 revoked credentials, 403 missing permission,
+        /// <br/>            404 hidden/missing installer, 409 changed revision or tag conflict, 503 unavailable or uncertain outcome.
+        /// <br/>            Never automatically replay a mutation. After conflict or uncertain acceptance, re-read and let the manager review.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<InstallerMarkerResponse> ChangeInstallerMarkerAsync(string installerKid, InstallerMarkerRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (installerKid == null)
+                throw new System.ArgumentNullException("installerKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/installers/{installerKid}/markers"
+                    urlBuilder_.Append("api/v1/installers/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(installerKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/markers");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<InstallerMarkerResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
                         }
                         else
                         {
@@ -13928,7 +14637,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Requires an active manager, Installers1 (68), PermissionInstaller2 Read and a whole-tenant KID grant.
         /// <br/>- Bank/location-only grants and Write without Read are insufficient. Current account, credential stamp,
         /// <br/>  tab, permission and tenant scope are checked on every page through the bounded 60-second snapshot.
-        /// <br/>- Reads only A{TenantId:D4}.Log7, BankId=TenantId and eUserId.Installeres through InstalleresLast (1–999).
+        /// <br/>- Reads only A{TenantId:D4}.Log7, BankId=TenantId and UserId 2–999. Keyboard (UserId 1) is hidden.
         /// <br/>  Tenant comes exclusively from trusted site configuration. Passwords and activation secrets are never selected.
         /// <br/>
         /// <br/>### Returned data
@@ -13937,7 +14646,8 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Locations and tags use the same JSON/legacy decoding as residents. State is retained, including NoAccess
         /// <br/>  and locked/deleted/history tags. These are metadata, never additional permissions for the caller.
         /// <br/>- Disabled installers remain visible. Deleted installers follow the caller's RetentionDays; malformed/future
-        /// <br/>  deletion values are hidden. LastActiveAt is the Alive row's MS2000 converted to UTC, never its Text value.
+        /// <br/>  deletion values are hidden. LastActiveAt is the Alive row's MS2000 converted to UTC.
+        /// <br/>- LastActivePlaceKid is the canonical same-tenant location, controller or unit KID parsed from Alive.Text, or null.
         /// <br/>- Missing/invalid Enabled and activity are null; missing Deleted is zero. Reads do not update activity.
         /// <br/>- includeActivationCode=true additionally requires Installer Create and returns each visible installer's
         /// <br/>  FlexActivation.User() activationCode using this site's tenant bank. Default false omits the code.
@@ -13947,11 +14657,12 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>
         /// <br/>- pageSize is 1–250 (default 50). Follow nextCursor until null; a page may be empty due to retention.
         /// <br/>- filter is a literal, case-insensitive Name/Email substring, at most 128 characters. Wildcards are escaped.
+        /// <br/>  Positive decimal input also matches a complete TagId on the installer, including historical tags.
         /// <br/>- Sorts: identity, name, email, locations, tags, deleted, enabled, lastActive; direction asc or desc.
         /// <br/>- Sort applies before paging. Text is ordinal case-insensitive; location/tag lists compare sorted numeric
         /// <br/>  IDs and then states lexicographically, not their displayed text or count. Identity breaks ties in the same direction.
         /// <br/>- Null values sort first ascending, last descending. Deleted sorts by timestamp, Enabled by null/false/true.
-        /// <br/>- Identity ascending uses bounded keyset reads. Other sorts use a tenant-local index, at most 999 identities,
+        /// <br/>- Identity ascending uses bounded keyset reads. Other sorts use a tenant-local index, at most 998 identities,
         /// <br/>  cached for 60 seconds, then fresh page details with retention reapplied. No per-installer queries.
         /// <br/>- Cursors are bound to caller, tenant, filter, ordering (page size may change). Restart without a cursor when any changes.
         /// <br/>  Concurrent updates are not a frozen snapshot; a removed cursor anchor requires restarting.
@@ -14101,14 +14812,143 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Latest activity at up to ten distinct places for a visible installer, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Requires Installers1, Installer Read and whole-tenant access. Applies the surveillance period.
+        /// <br/>            No tag, transaction or raw history text is returned.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<InstallerActivity>> GetInstallerActivityAsync(string installerKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (installerKid == null)
+                throw new System.ArgumentNullException("installerKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/installers/{installerKid}/activity"
+                    urlBuilder_.Append("api/v1/installers/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(installerKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/activity");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<InstallerActivity>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Read one installer and the same Person icon catalog used for administrators.
         /// </summary>
         /// <remarks>
         /// Requires active manager, Installers1, Installer Read and whole-tenant access, exactly as GetInstallers.
         /// <br/>The canonical KID must use this site's tenant, BankId=TenantId, installer type and the installer UserId range.
-        /// <br/>Returns 404 installer-not-found for absent or retention-hidden records. Disabled installers remain visible.
+        /// <br/>Returns 404 installer-not-found for Keyboard (UserId 1), absent or retention-hidden records. Disabled installers remain visible.
         /// <br/>AvailableIcons contains every eIcon with eIconSubject.Person metadata. A safe current non-Person icon
-        /// <br/>appears first for display only. CanEditIcon additionally requires independent Installer Write.
+        /// <br/>appears first for display only. CanEditIcon additionally requires independent Installer Write and a non-system installer.
         /// <br/>Read IconRevision before SetInstallerIcon; metadata and edit hints never grant authorization.
         /// <br/>No-store; 12-second deadline; 400 invalid-installer-kid, 401/403 as for the list, 503 installers-unavailable.
         /// </remarks>
@@ -14355,6 +15195,826 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Queue one house-icon location named for today's date, with Enabled=1.
+        /// </summary>
+        /// <remarks>
+        /// Requires Locations1, Bank Read, Location Read/Create and whole-tenant resource access.
+        /// <br/>            Duplicate requests and a manager's already pending creation reuse the existing job. No automatic POST replay.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<LocationCreationResponse> CreateBankLocationAsync(string bankKid, LocationCreationRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/location-creation"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/location-creation");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<LocationCreationResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read a previously queued creation without replaying it.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<LocationCreationResponse> GetBankLocationCreationAsync(string bankKid, System.Guid? requestId = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/location-creation"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/location-creation");
+                    urlBuilder_.Append('?');
+                    if (requestId != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("requestId")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(requestId, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<LocationCreationResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read the current location mask and opaque revision.
+        /// </summary>
+        /// <remarks>
+        /// Requires active manager credentials, UserNumberFormat1 (91), Bank Read, Location Read and whole-bank scope.
+        /// <br/>            Deleted locations are unavailable; disabled locations require whole-tenant scope.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<LocationNumberMaskResponse> GetLocationResidentNumberMaskAsync(string locationKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (locationKid == null)
+                throw new System.ArgumentNullException("locationKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/locations/{locationKid}/resident-number-mask"
+                    urlBuilder_.Append("api/v1/locations/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/resident-number-mask");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<LocationNumberMaskResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Replace a location mask through Log2 with fresh locked authorization and revision checking.
+        /// </summary>
+        /// <remarks>
+        /// Additionally requires Location Write, independently of Bank Write. Maximum 4096 characters and 64 patterns,
+        /// <br/>            separated by semicolons. ? and # each match one character; a numeric segment can contain one ascending range such as 01&gt;25.
+        /// <br/>            Blank, - or MANUEL selects manual access. This setting change does not rewrite existing resident access.
+        /// <br/>            409 requires a fresh read and review. Never automatically replay an uncertain write.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<LocationNumberMaskResponse> SetLocationResidentNumberMaskAsync(string locationKid, LocationNumberMaskRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (locationKid == null)
+                throw new System.ArgumentNullException("locationKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("PUT");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/locations/{locationKid}/resident-number-mask"
+                    urlBuilder_.Append("api/v1/locations/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/resident-number-mask");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<LocationNumberMaskResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read the current location name and its revision for inline editing.
+        /// </summary>
+        /// <remarks>
+        /// Requires UserNumberFormat1, Bank Read, Location Read and Rename, and whole-bank access.
+        /// <br/>            Deleted locations are excluded. Disabled locations require whole-tenant access. No-store.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<LocationNameValue> GetLocationNameAsync(string locationKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (locationKid == null)
+                throw new System.ArgumentNullException("locationKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/locations/{locationKid}/name"
+                    urlBuilder_.Append("api/v1/locations/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/name");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<LocationNameValue>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Rename a location through Log2 using its current name revision.
+        /// </summary>
+        /// <remarks>
+        /// Same permissions as GetLocationName, rechecked inside the transaction. Only the name changes.
+        /// <br/>            On conflict (409) reload the name before editing again. Never replay an uncertain write.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<LocationNameValue> SetLocationNameAsync(string locationKid, LocationNameRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (locationKid == null)
+                throw new System.ArgumentNullException("locationKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("PUT");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/locations/{locationKid}/name"
+                    urlBuilder_.Append("api/v1/locations/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/name");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<LocationNameValue>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Count accessible active locations for the Locations1 navigation icon.
         /// </summary>
         /// <remarks>
@@ -14492,11 +16152,11 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Requires an active manager, Locations1 (65), Bank Read, Location Read and site/bank/location grants.
         /// <br/>Every page rechecks the current bounded manager snapshot. Location-only grants never reveal sibling locations.
         /// <br/>Reads only the site's Log24; BankId must be at least 1000. Discovery requires Name, Icon, VismaCustNo, Enabled or Deleted.
-        /// <br/>An explicit site-wide grant lists all states, including disabled locations and deletions outside RetentionDays.
-        /// <br/>Limited grants require the location's Enabled value to be exactly 1 (missing/other values are hidden).
-        /// <br/>For limited grants, both bank and location deletion follow RetentionDays: zero or an inclusive window ending now;
-        /// <br/>missing Deleted means zero, malformed/future values are hidden. All filtering precedes paging.
-        /// <br/>Enabled is true only for stored 1. Deleted is null when malformed, otherwise indicates a positive MS2000 value.
+        /// <br/>All grants follow the caller's RetentionDays for deleted locations. Zero hides all deletions.
+        /// <br/>The window includes both endpoints. Missing Deleted means zero, malformed/future values are hidden.
+        /// <br/>Site-wide grants can include disabled locations unless enabledOnly is true. Limited grants require Enabled exactly 1.
+        /// <br/>All grants require a parent bank within retention. Filtering precedes paging and counting.
+        /// <br/>Enabled is true only for stored 1. Deleted indicates a positive MS2000 value.
         /// <br/>DeletedAt is the corresponding UTC timestamp, or null for zero, invalid or unrepresentable values.
         /// <br/>BankKid and Kid are canonical identifiers. Missing names/VismaCustNo are empty, invalid icons use bank_building/house.
         /// <br/>HasAllBanksAccess indicates an explicit site-wide grant. Both activation codes require this grant;
@@ -14526,7 +16186,9 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>It requires Unit Read, uses the current page's authorized locations only, and is not a search or sort field.
         /// <br/>includeBankStatus=true additionally returns each visible location's aggregate icon status for an exact bank with Unit Read.
         /// <br/>Offline units take precedence over online units. Locations with neither receive the green icon.
-        /// <br/>includeBankStatus defaults to false. Keep both options unchanged when using a cursor.
+        /// <br/>includeBankStatus defaults to false. includeInstallerLetter=true also projects address, zip and the
+        /// <br/>individually authorized activation codes without expanding the selected search fields.
+        /// <br/>Keep these options unchanged when using a cursor.
         /// <br/>The response fields array names the requested columns. Keep fields unchanged across cursor requests; order and duplicates do not matter.
         /// <br/>
         /// <br/>Online and LastContactAt read the tenant-bound Alive table only when selected or sorted, for Log24-discovered visible main units (Alive.UnitId = Alive.MainId).
@@ -14539,7 +16201,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Never broadens access or changes all-bank privileges. Repeat it unchanged with cursors; invalid/wrong-tenant KIDs return 400 invalid-bank.
         /// <br/>pageSize: 1–250, default 50. filter: at most 128 characters, literal case/accent-insensitive substring of bank name,
         /// <br/>location name or VismaCustNo. Exact canonical/readable/site-relative bank and location KIDs are supported.
-        /// <br/>Complete bank/location activation codes match only when the caller could view that code; bank codes include tenant,
+        /// <br/>Complete organisation and location codes match only when the caller could view that code; organisation codes include tenant,
         /// <br/>location codes use the trusted site tenant. No cross-tenant reads. Empty filter lists all accessible locations.
         /// <br/>sort: name (default), bankName, vismaCustNo, address, zip, longitude, latitude, teltonikaSms,
         /// <br/>alternativeBankName, mask, timeZone, online, lastContactAt, bankActivationCode or locationActivationCode;
@@ -14563,7 +16225,7 @@ namespace Kombine.Flex.Portal.Client
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<LocationDirectoryResponse> GetLocationsAsync(int? pageSize = null, string? cursor = null, string? filter = null, string? sort = null, string? direction = null, bool? enabledOnly = null, string? fields = null, bool? includeCoordinates = null, string? bankKid = null, bool? includeBankStatus = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<LocationDirectoryResponse> GetLocationsAsync(int? pageSize = null, string? cursor = null, string? filter = null, string? sort = null, string? direction = null, bool? enabledOnly = null, string? fields = null, bool? includeCoordinates = null, string? bankKid = null, bool? includeBankStatus = null, bool? includeInstallerLetter = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -14618,6 +16280,10 @@ namespace Kombine.Flex.Portal.Client
                     if (includeBankStatus != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("includeBankStatus")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeBankStatus, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (includeInstallerLetter != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("includeInstallerLetter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeInstallerLetter, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
                     urlBuilder_.Length--;
 
@@ -20334,6 +22000,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- numberFormat is empty (follow language) or da-DK, en-GB, sv-SE, de-DE, fr-FR, ar-SA. Preferences affect presentation only.
         /// <br/>- retentionDays is the number of days deleted records remain visible within your existing access; 0 hides deleted records. Missing/invalid stored values return 0.
         /// <br/>- emailVerified is proof of this exact current email log version, not an old or manually assigned flag.
+        /// <br/>- activationCodePdfTemplate is null without whole-tenant access, empty for the standard letter, or the selected template ID.
         /// <br/>- No target manager or tenant selector is accepted. Passwords and internal verification data are never returned.
         /// <br/>- Reads use the site's read connection only; no configured write connection or MySQL write privilege is required.
         /// <br/>### Errors
@@ -20398,6 +22065,125 @@ namespace Kombine.Flex.Portal.Client
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Lists confirmed activation-letter templates from all uploaders in this tenant and environment.
+        /// </summary>
+        /// <remarks>
+        /// Requires an active manager with explicit access to all banks. Follow nextCursor even when a page contains no activation letters.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ActivationLetterTemplateOptions> GetMyActivationLetterTemplateOptionsAsync(string? after = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/session/me/activation-letter-templates"
+                    urlBuilder_.Append("api/v1/session/me/activation-letter-templates");
+                    urlBuilder_.Append('?');
+                    if (after != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("after")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(after, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ActivationLetterTemplateOptions>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 503)
@@ -21965,6 +23751,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- LineSpacing requires a JSON number: 0.75, 1, 1.25, 1.5, 1.75 or 2. Default 1 preserves the established table/list spacing.
         /// <br/>- PortalMaxOpenBanks accepts null or any signed 32-bit JSON integer. Only positive values limit workspace banks, closing excess branches from the bottom. Zero, negative, missing or invalid stored values impose no limit and return null.
         /// <br/>- DateFormat and NumberFormat require the finite string choices documented by GetMyManagerProfile; empty strings follow the language.
+        /// <br/>- ActivationCodePdfTemplate accepts an ID from GetMyActivationLetterTemplateOptions, or an empty string for the standard letter. It requires explicit all-banks access on this tenant.
         /// <br/>- IconSet requires the exact JSON string "g" or "line". It selects artwork only, not the IconKid or any permissions. Missing/invalid stored values read as "line"; an explicit saved "g" is preserved.
         /// <br/>- RetentionDays requires a JSON integer from 0 to 2147483647. It controls visibility of otherwise authorized deleted records, not physical deletion. 0 hides deleted records; Tabs, Kids and operation permissions still apply.
         /// <br/>- Saves to your own Log7 history only. Administrative self-edit locks and grants are unchanged.
@@ -22534,6 +24321,534 @@ namespace Kombine.Flex.Portal.Client
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new PortalApiException<ProblemDetails>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// List catalog group names for workspace navigation. Contains no settings or resource identifiers.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<SettingNavigationResponse> GetSettingNavigationAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/settings/navigation"
+                    urlBuilder_.Append("api/v1/settings/navigation");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<SettingNavigationResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Return settings for a bank or location and the available catalog group names.
+        /// </summary>
+        /// <remarks>
+        /// Use Core for the root. Requires Bank1 or Bank2 and the corresponding resource read permission.
+        /// <br/>            Bank settings require a whole-bank grant. Locations accept a matching location grant.
+        /// <br/>            No client-provided setting IDs, hidden fields, secrets or other-scope values are read.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResourceSettingsResponse> GetResourceSettingsAsync(string resourceKid, string group, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (resourceKid == null)
+                throw new System.ArgumentNullException("resourceKid");
+
+            if (group == null)
+                throw new System.ArgumentNullException("group");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/settings/{resourceKid}/{group}"
+                    urlBuilder_.Append("api/v1/settings/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(resourceKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('/');
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(group, System.Globalization.CultureInfo.InvariantCulture)));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResourceSettingsResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read earlier Log2 values for one visible organization or location setting.
+        /// </summary>
+        /// <remarks>
+        /// Same authorization and catalog restrictions as GetResourceSettings. The cursor is exclusive.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<UnitSettingHistoryResponse> GetResourceSettingHistoryAsync(string resourceKid, string group, string setting, long? beforeMs2000 = null, int? limit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (resourceKid == null)
+                throw new System.ArgumentNullException("resourceKid");
+
+            if (group == null)
+                throw new System.ArgumentNullException("group");
+
+            if (setting == null)
+                throw new System.ArgumentNullException("setting");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/settings/{resourceKid}/{group}/{setting}/history"
+                    urlBuilder_.Append("api/v1/settings/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(resourceKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('/');
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(group, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('/');
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(setting, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/history");
+                    urlBuilder_.Append('?');
+                    if (beforeMs2000 != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("beforeMs2000")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(beforeMs2000, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (limit != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("limit")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(limit, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnitSettingHistoryResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save one editable organization or location Core field using the revision from GetResourceSettings.
+        /// </summary>
+        /// <remarks>
+        /// Requires Bank1 or Bank2, a matching grant, and Read and Write for the target scope. Rechecks permissions,
+        /// <br/>            visibility and revision in the Log2 transaction. Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore. Reload after a conflict or uncertain result.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<BankSettingResponse> SetBankSettingAsync(string resourceKid, string group, string setting, UnitSettingRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (resourceKid == null)
+                throw new System.ArgumentNullException("resourceKid");
+
+            if (group == null)
+                throw new System.ArgumentNullException("group");
+
+            if (setting == null)
+                throw new System.ArgumentNullException("setting");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/settings/{resourceKid}/{group}/{setting}"
+                    urlBuilder_.Append("api/v1/settings/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(resourceKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('/');
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(group, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('/');
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(setting, System.Globalization.CultureInfo.InvariantCulture)));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<BankSettingResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 503)
@@ -27367,7 +29682,7 @@ namespace Kombine.Flex.Portal.Client
         /// Requires an active manager, Units1 (50), Bank/Location/Unit Read and current site/bank/location grants.
         /// <br/>Counts distinct Log24 units (BankId at least 1000) with Enabled exactly 1 and Deleted zero;
         /// <br/>missing Deleted means zero, missing/invalid Enabled or malformed Deleted are excluded, including for site-wide grants.
-        /// <br/>Limited grants also require an enabled parent location and Bank/Location deletion visible under RetentionDays.
+        /// <br/>All grants respect parent bank and location retention. Limited grants also require an enabled location.
         /// <br/>No search, paging or client-selected scope is accepted. Returns count and iconKid containing Kid.Count.
         /// <br/>The aggregate is read afresh; permission snapshots live at most 60 seconds. No request can select another tenant.
         /// <br/>401 invalid/revoked session; 403 missing-units-tab, missing-bank-read, missing-location-read,
@@ -27595,8 +29910,8 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         /// <remarks>
         /// Requires Units1 (50), Bank/Location/Unit Read and current resource grants. Every page rechecks the active manager.
-        /// <br/>Reads tenant Log24, BankId &gt;=1000, with optional bounded Alive.MainId terminal hierarchy. Limited grants require an enabled location and bank/location/unit deletion
-        /// <br/>within RetentionDays; missing Deleted means zero, malformed/future values are hidden. Site-wide grants can inspect all states.
+        /// <br/>Reads tenant Log24, BankId &gt;=1000, with optional bounded Alive.MainId terminal hierarchy. All grants require bank/location/unit deletion
+        /// <br/>within RetentionDays; missing Deleted means zero, malformed/future values are hidden. Limited grants also require an enabled location.
         /// <br/>enabledOnly=true requires unit Enabled exactly 1. No request can select another tenant.
         /// <br/>pageSize 1–250 (default 50); filter max 128 characters searches stored names, unit number/type, WashDocId and OutOfOrder,
         /// <br/>or an exact site-relative/canonical bank, location or unit KID. Names use stored text for SQL search/order and localized display.
@@ -27795,6 +30110,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Each row's iconKid is the fixed terminal icon, independent of eSetting.Icon, with UnitId in its Text field.
         /// <br/>Uses the same Log24 unit directory, visibility and RetentionDays as GetUnits. Name is eState.ComputerName, without fallback to eSetting.Name.
         /// <br/>Terminal fields/sorts: versionMinor, bootReason, booted, firmware, storageCardSerialNumber, page, backLight.
+        /// <br/>lastContactAt can be selected or sorted with an exact locationKid and uses the terminal's valid Alive timestamp.
         /// <br/>Booted comes from eSetting.Booted; other terminal columns come from eState. Values are decoded text, null unless selected.
         /// <br/>Only units whose ID appears as a positive MainId in this tenant's Alive table for the same bank and location qualify.
         /// <br/>Repeated Alive references produce one unit; Alive identities absent from Log24 are omitted. This is a read-only classification.
@@ -27988,6 +30304,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Returns confirmed value, source MS2000 and new revision. A successful save means storage accepted it, not that the physical unit has acknowledged it.
         /// <br/>### Errors
         /// <br/>- 400 invalid input; 401 session changed; 403 insufficient rights/read-only field; 404 invisible unit/location/group; 409 value/type changed; 503 storage failure.
+        /// <br/>- Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.
         /// <br/>- On 409 reload before editing again. Never automatically replay after a timeout or lost response: a commit may have succeeded. Read back first.
         /// </remarks>
         /// <returns>OK</returns>
@@ -28318,7 +30635,7 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Suggest the next resident number from the bank's first NumberFormats entry and stored NumberFormatUserIndex (default 1).
+        /// Suggest the next resident number using the primary format and stored NumberFormatUserIndex (default 1). When NumberFormats is absent, use the bank's DatPro2 mask.
         /// </summary>
         /// <remarks>
         /// Requires an active manager, Users2, User Read and Create, and bank-wide scope. Uses FlexOrm conversion, testing up to nine candidates and skipping occupied active numbers. Empty number means no suggestion. Read-only: no reservation or index update. Creation revalidates availability. Errors: 400 invalid bank, 401 session, 403 permission, 503 invalid stored format or unavailable storage.
@@ -28400,7 +30717,7 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Suggest the next resident number after userNumber using the bank's first NumberFormats entry.
+        /// Suggest the next resident number after userNumber using the bank's primary NumberFormats entry or, when absent, its DatPro2 mask.
         /// </summary>
         /// <remarks>
         /// Same access and non-reserving behavior as GetBankUserNumberForNewUser. userNumber is required and must match the configured segment lengths and ranges; otherwise 400 number-format. Tests up to nine candidates; empty number means no suggestion. Missing format returns an empty number; malformed stored settings return 503.
@@ -28595,7 +30912,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Result
         /// <br/>
         /// <br/>- Returns the active resident's activation code, name and number for printing.
-        /// <br/>- `qrCodeDataV1` contains the tenant URL and a FlexCipherLongs fragment with bank code, user code and UTC seconds since 2000-01-01, matching FlexORM GetQRCodeString.
+        /// <br/>- `qrCodeDataV1` contains the tenant URL and a FlexCipherLongs fragment with organisation code, user code and UTC seconds since 2000-01-01, matching FlexORM GetQRCodeString.
         /// <br/>- `qrCodeDataV2` uses the same URL and timestamp, with a fourth value (random noise, 0–1073741823) and a fifth value: 30-bit checksum = (((bankCode * 31 + userCode) * 31 + seconds) * 31 + noise) modulo 1073741824; reduce inputs modulo 1073741824 before arithmetic to avoid overflow. Decode with FlexCipherLongs.Parse(5, fragment) and verify the checksum. It is error detection, not authentication; existing version 1 consumers must explicitly support version 2.
         /// <br/>- Encode the complete string unchanged as a QR code in the client; the API returns no image. Empty means no tenant activation URL is configured.
         /// <br/>- Treat both codes as credentials: do not log, cache or send them to external QR services. Reload to obtain a fresh timestamp; validity is determined by the existing activation consumer.
@@ -28697,7 +31014,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>
         /// <br/>- **Profile:** Rename / RenameExtrenatId for the changed fields.
         /// <br/>- **Rename:** Rename. Send `action: "rename"`, `name` and `revision` to update only the name.
-        /// <br/>- **Renumber:** RenameExtrenatId. Send `action: "renumber"`, `number` and `revision` to update only the number.
+        /// <br/>- **Renumber:** RenameExtrenatId. Send `action: "renumber"`, `number` and `revision`. When the number changes in a renumber or profile edit, User Create and Location Read also allow updating location access from the bank's masks.
         /// <br/>- **Icon / attributes:** Write.
         /// <br/>- **Icon:** send `action: "icon"`, `icon` (an exact eIcon name with eIconSubject.Person metadata) and `revision`.
         /// <br/>  Read `availableIcons` from GetBankUserWorkspace; an existing non-Person icon is display-only.
@@ -28706,12 +31023,13 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- **Delete / restore:** Delete.
         /// <br/>- **Replace:** Delete and Create.
         /// <br/>- **Create / tag / location:** Create.
+        /// <br/>- **Tag:** TagId 9 is reserved for Keyboard. A tag command for this ID returns HTTP 400 with code `reserved-tag`.
         /// <br/>
         /// <br/>### Conflicts and synchronization
         /// <br/>
         /// <br/>- **HTTP 409:** reload and review the current data before retrying.
-        /// <br/>- Locking or unlocking a tag and changing location access append controller updates to Log0 in the same transaction as Log7.
-        /// <br/>  Location access is sent to controllers at the changed location.
+        /// <br/>- Locking, unlocking or assigning a tag, and changing location access, publish the resident's current controller state to Log0
+        /// <br/>  in the same transaction as Log7. This includes all resident tags, per-location access, balance, and controller attributes.
         /// <br/>- Successful changes schedule existing backend synchronization, not instant hardware confirmation.
         /// <br/>- Resident data and synchronization use **Log tables exclusively**. No notification or billing operation is executed.
         /// <br/>- Disabled, unconfigured or nontransactional storage returns **HTTP 503**.
@@ -28819,6 +31137,435 @@ namespace Kombine.Flex.Portal.Client
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new PortalApiException<ProblemDetails>("Service Unavailable", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Preview resident changes and save the bank's most recent redacted draft.
+        /// </summary>
+        /// <remarks>
+        /// Requires bank-wide access, the resident import tab, and User Read, Write and Create. Supply up to 1,500 numbered rows. The number is a string and leading zeroes are significant. Only supplied profile fields are updated. Location access is recalculated from active location number masks for both new and existing residents; explicit access denials take precedence. Access changes appear as the output-only locations field. SMS numbers are normalized to their searchable digits in both preview and storage. The preview lists each change and includes a short-lived token when every row is valid and at least one will change. Changing an existing displayName additionally requires User Rename. A changed location mask also invalidates the preview.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResidentImportResult> PreviewBankResidentImportAsync(string bankKid, ResidentImportRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/users/import/preview"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/users/import/preview");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResidentImportResult>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Commit a reviewed resident import in one bank transaction. A stale preview returns 409.
+        /// </summary>
+        /// <remarks>
+        /// Send the same rows and previewToken, with the same optional source. When source is omitted from both requests, the server reconstructs it from the rows. The server verifies the manager, bank, reviewed source and expiry, then rechecks resident changes. Its history receipt commits in the same transaction. Redacted staged sources may remain after a failed or uncertain commit; identical sources share the same content-addressed object and only a committed receipt publishes an import in history. There is no automatic source-object cleanup. After an uncertain response, check the bank's history and get a new preview.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResidentImportResult> CommitBankResidentImportAsync(string bankKid, ResidentImportRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/users/import/commit"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/users/import/commit");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResidentImportResult>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Reopen the selected bank's most recent redacted preview and column mapping.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResidentImportArchiveDraft> ReadBankResidentImportDraftAsync(string bankKid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/users/import/draft"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/users/import/draft");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResidentImportArchiveDraft>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// List the bank's completed imports, most recent first. Use nextBefore to read the next page.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResidentImportHistoryPage> ListBankResidentImportsAsync(string bankKid, string? before = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/users/import/history"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/users/import/history");
+                    urlBuilder_.Append('?');
+                    if (before != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("before")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(before, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResidentImportHistoryPage>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Reopen the redacted source of a completed import in the selected bank.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResidentImportHistorySource> ReadBankResidentImportSourceAsync(string bankKid, string id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            if (id == null)
+                throw new System.ArgumentNullException("id");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/users/import/history/{id}"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/users/import/history/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResidentImportHistorySource>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
                         }
                         else
                         {
@@ -34518,7 +37265,7 @@ namespace Kombine.Flex.Portal.Client
         /// Public; no login, business lookup or database access. KID fields never grant permissions.
         /// <br/>Supply a URL-encoded canonical Kombine.Flex.Kid.ToString() value. Kid.Icons[0] is the main icon;
         /// <br/>Kid.Icons[1] is the under-icon. A missing second entry or eIcon.none omits the under-icon.
-        /// <br/>On the trusted Nortec site, the line-set check under-icon uses Nortec green (#4AC337).
+        /// <br/>On the trusted Nortec site, legacy line icons use Nortec green (#4AC337) for the check under-icon.
         /// <br/>Additional entries are ignored for rendering. The API also reads Kid.Count, Kid.Color and Kid.Text.
         /// <br/>If KID parsing fails, an exact eIcon name (case-insensitive) uses count zero, black and empty text.
         /// <br/>Numeric enum IDs, substring matches, malformed KIDs and undefined icons are not name fallbacks.
@@ -34528,7 +37275,9 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>Choose iconSet explicitly: line or g. The g set preserves its original multicolor artwork.
         /// <br/>Main and under-icon each try the chosen set, then other packaged sets in ordinal alphabetical order.
         /// <br/>Unknown sets or icons absent from every local set return 404; no external or database fallback.
-        /// <br/>Kid.Color uses the low 24 bits as opaque RGB (0 = black; the high byte is ignored).
+        /// <br/>Legacy Kid.Color uses the low 24 bits as opaque RGB (0 = black; the high byte is ignored).
+        /// <br/>KIDs from the icon designer also carry their own icon set, RGBA palette and under-icon appearance in Kid.Texts.
+        /// <br/>The encoded set and appearance take precedence over the route's set and legacy color for these KIDs.
         /// <br/>Kid.Text is case-sensitive, limited to 128 characters without controls and used by assets with a text box.
         /// <br/>URL-encode path parameters. The canonical KID
         /// <br/>is limited to 2048 characters; other path parameters to 128 characters without controls.
@@ -38513,6 +41262,36 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// Published activation-letter template available for selection.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ActivationLetterTemplateOption
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("fileName")]
+        public string? FileName { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One catalog page of eligible templates from the current site.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ActivationLetterTemplateOptions
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<ActivationLetterTemplateOption>? Items { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextCursor")]
+        public string? NextCursor { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Accessible bank count for Enabled=1 and Deleted=0.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -38650,6 +41429,27 @@ namespace Kombine.Flex.Portal.Client
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ArchiveEntry
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("committedAt")]
+        public System.DateTimeOffset? CommittedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("createCount")]
+        public int? CreateCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("updateCount")]
+        public int? UpdateCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("unchangedCount")]
+        public int? UnchangedCount { get; set; } = default!;
+
+    }
+
     /// <summary>
     /// A portal link derived from an authorized API result, never from generated HTML.
     /// </summary>
@@ -38782,7 +41582,7 @@ namespace Kombine.Flex.Portal.Client
         public System.Collections.Generic.ICollection<string>? Fields { get; set; } = default!;
 
         /// <summary>
-        /// Whether this caller may display, search and sort bank activation codes.
+        /// Whether this caller may display, search and sort organisation codes.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("canReadBankActivationCode")]
         public bool? CanReadBankActivationCode { get; set; } = default!;
@@ -39053,6 +41853,93 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("iconKid")]
         public string? IconKid { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One revision-checked replacement of the primary and secondary formats.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BankNumberFormatsRequest
+    {
+
+        /// <summary>
+        /// Zero, one or two ordered formats, each with at most five parts; decimal bounds remain strings.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("formats")]
+        public System.Collections.Generic.ICollection<System.Collections.Generic.ICollection<ResidentNumberFormatPart>>? Formats { get; set; } = default!;
+
+        /// <summary>
+        /// The revision returned by the latest authorized read.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expectedRevision")]
+        public string? ExpectedRevision { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Bank-bound formats and the revision needed to save a replacement.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BankNumberFormatsResponse
+    {
+
+        /// <summary>
+        /// Canonical same-tenant bank KID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bankKid")]
+        public string? BankKid { get; set; } = default!;
+
+        /// <summary>
+        /// Primary first, then optional secondary.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("formats")]
+        public System.Collections.Generic.ICollection<System.Collections.Generic.ICollection<ResidentNumberFormatPart>>? Formats { get; set; } = default!;
+
+        /// <summary>
+        /// Opaque revision binding the bank and current stored value.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public string? Revision { get; set; } = default!;
+
+        /// <summary>
+        /// Whether the current manager also has Bank Write.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("canWrite")]
+        public bool? CanWrite { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Confirmed organization or location value and its new revision.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BankSettingResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("kid")]
+        public string? Kid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("setting")]
+        public string? Setting { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public string? Value { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ms2000")]
+        public long? Ms2000 { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public string? Revision { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("sync")]
+        public int? Sync { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("changedBy")]
+        public UnitSettingEditorResponse? ChangedBy { get; set; } = default!;
 
     }
 
@@ -40046,6 +42933,18 @@ namespace Kombine.Flex.Portal.Client
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class InstallerActivity
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("placeKid")]
+        public string? PlaceKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("activeAtUtc")]
+        public System.DateTimeOffset? ActiveAtUtc { get; set; } = default!;
+
+    }
+
     /// <summary>
     /// Authorized installer details and display hints for icon editing. Hints never authorize writes.
     /// </summary>
@@ -40070,7 +42969,7 @@ namespace Kombine.Flex.Portal.Client
     /// <summary>
     /// Installer metadata from the site's Log7 with BankId=TenantId. Kid is canonical with type Installer;
     /// <br/>            clients can derive the display UserId from it. Missing Enabled is null. DeletedAt and LastActiveAt are UTC;
-    /// <br/>            LastActiveAt is the Alive krumb's MS2000, not its Text. Passwords are never returned.
+    /// <br/>            LastActiveAt is the Alive krumb's MS2000. Passwords are never returned.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class InstallerDirectoryItem
@@ -40102,6 +43001,42 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("lastActiveAt")]
         public System.DateTimeOffset? LastActiveAt { get; set; } = default!;
+
+        /// <summary>
+        /// Canonical same-tenant location, controller or unit KID from Alive text. Null when the activity has no valid place.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastActivePlaceKid")]
+        public string? LastActivePlaceKid { get; set; } = default!;
+
+        /// <summary>
+        /// Revision of the recorded tag, location and deletion settings for conditional marker edits.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("markerRevision")]
+        public string? MarkerRevision { get; set; } = default!;
+
+        /// <summary>
+        /// Presentation hint for Installer Write on this active record; never authorizes a mutation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("canEditMarkers")]
+        public bool? CanEditMarkers { get; set; } = default!;
+
+        /// <summary>
+        /// Additionally requires Installer Create to assign a new tag.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("canAddTag")]
+        public bool? CanAddTag { get; set; } = default!;
+
+        /// <summary>
+        /// Whether the current manager can rename this installer.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("canRename")]
+        public bool? CanRename { get; set; } = default!;
+
+        /// <summary>
+        /// Opaque revision of the installer name and deletion state.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("nameRevision")]
+        public string? NameRevision { get; set; } = default!;
 
         /// <summary>
         /// User activation code, only when explicitly requested with Installer Create permission.
@@ -40184,6 +43119,66 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("state")]
         public string? State { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One revision-checked installer edit.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class InstallerMarkerRequest
+    {
+
+        /// <summary>
+        /// location toggles location 1; tag toggles one existing tag; add-tag assigns or transfers an unlocked tag and rename changes the name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("action")]
+        public string? Action { get; set; } = default!;
+
+        /// <summary>
+        /// NameRevision for rename or MarkerRevision for tag and location changes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expectedRevision")]
+        public string? ExpectedRevision { get; set; } = default!;
+
+        /// <summary>
+        /// Positive decimal tag number for tag and add-tag. TagId 9 is reserved for Keyboard.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tagId")]
+        public string? TagId { get; set; } = default!;
+
+        /// <summary>
+        /// New display name for rename.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Committed revision; re-read GetInstaller for the latest display.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class InstallerMarkerResponse
+    {
+
+        /// <summary>
+        /// Canonical same-tenant installer KID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("installerKid")]
+        public string? InstallerKid { get; set; } = default!;
+
+        /// <summary>
+        /// Revision after the committed action.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("markerRevision")]
+        public string? MarkerRevision { get; set; } = default!;
+
+        /// <summary>
+        /// Committed name revision, returned only for a rename.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("nameRevision")]
+        public string? NameRevision { get; set; } = default!;
 
     }
 
@@ -40530,6 +43525,39 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// One idempotent request; keep the same ID when reconciling an uncertain response.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LocationCreationRequest
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("requestId")]
+        public System.Guid RequestId { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Only the requesting manager can read this bank-bound operation.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LocationCreationResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("requestId")]
+        public System.Guid? RequestId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("locationKid")]
+        public string? LocationKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Bank and location identifiers are canonical KIDs. Activation codes are null without the required Create permission and scope.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -40760,6 +43788,93 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("items")]
         public System.Collections.Generic.ICollection<LocationIconResponse>? Items { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One location name change on the organisation number-format page.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LocationNameRequest
+    {
+
+        /// <summary>
+        /// Nonempty single-line name, at most 128 characters.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Current name revision for this location.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expectedRevision")]
+        public string? ExpectedRevision { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LocationNameValue
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public string? Revision { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One reviewed replacement of the location Access setting.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LocationNumberMaskRequest
+    {
+
+        /// <summary>
+        /// Semicolon-separated masks or a manual-access sentinel.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mask")]
+        public string? Mask { get; set; } = default!;
+
+        /// <summary>
+        /// Revision returned by the latest authorized read.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expectedRevision")]
+        public string? ExpectedRevision { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Current location-bound mask and permission display data.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LocationNumberMaskResponse
+    {
+
+        /// <summary>
+        /// Canonical same-tenant location KID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("locationKid")]
+        public string? LocationKid { get; set; } = default!;
+
+        /// <summary>
+        /// Current mask text.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mask")]
+        public string? Mask { get; set; } = default!;
+
+        /// <summary>
+        /// Opaque location-and-value revision.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public string? Revision { get; set; } = default!;
+
+        /// <summary>
+        /// Whether the manager has Location Write.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("canWrite")]
+        public bool? CanWrite { get; set; } = default!;
 
     }
 
@@ -42477,6 +45592,12 @@ namespace Kombine.Flex.Portal.Client
         [System.Text.Json.Serialization.JsonPropertyName("portalMaxOpenBanks")]
         public int? PortalMaxOpenBanks { get; set; } = default!;
 
+        /// <summary>
+        /// Selected template ID, empty for the standard letter, or null when the manager cannot choose.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("activationCodePdfTemplate")]
+        public string? ActivationCodePdfTemplate { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -42788,6 +45909,237 @@ namespace Kombine.Flex.Portal.Client
 
     }
 
+    /// <summary>
+    /// The selected bank's most recent saved import preview.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportArchiveDraft
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("savedAt")]
+        public System.DateTimeOffset? SavedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        public ResidentImportArchiveSource? Source { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// A resident list with sensitive columns removed, in its original column order.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportArchiveSource
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string? Text { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("mapping")]
+        public System.Collections.Generic.ICollection<string>? Mapping { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("hasHeader")]
+        public bool? HasHeader { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportChange
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("field")]
+        public string? Field { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("before")]
+        public string? Before { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("after")]
+        public string? After { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportHistoryPage
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<ArchiveEntry>? Items { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextBefore")]
+        public string? NextBefore { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportHistorySource
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("committedAt")]
+        public System.DateTimeOffset? CommittedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("createCount")]
+        public int? CreateCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("updateCount")]
+        public int? UpdateCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("unchangedCount")]
+        public int? UnchangedCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        public ResidentImportArchiveSource? Source { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportLocationIcon
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("iconKid")]
+        public string? IconKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("darkIconKid")]
+        public string? DarkIconKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportPreviewRow
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("line")]
+        public int? Line { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("number")]
+        public string? Number { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("action")]
+        public string? Action { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public string? Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("changes")]
+        public System.Collections.Generic.ICollection<ResidentImportChange>? Changes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("locationIcons")]
+        public System.Collections.Generic.ICollection<ResidentImportLocationIcon>? LocationIcons { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("removedLocationIcons")]
+        public System.Collections.Generic.ICollection<ResidentImportLocationIcon>? RemovedLocationIcons { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Normalized resident rows. A commit must contain the same rows and the token from the preview.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportRequest
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("rows")]
+        public System.Collections.Generic.ICollection<ResidentImportRow>? Rows { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("previewToken")]
+        public string? PreviewToken { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        public ResidentImportArchiveSource? Source { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportResult
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("rows")]
+        public System.Collections.Generic.ICollection<ResidentImportPreviewRow>? Rows { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("createCount")]
+        public int? CreateCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("updateCount")]
+        public int? UpdateCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("unchangedCount")]
+        public int? UnchangedCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("errorCount")]
+        public int? ErrorCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("previewToken")]
+        public string? PreviewToken { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("archiveStatus")]
+        public string? ArchiveStatus { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentImportRow
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("line")]
+        public int? Line { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("number")]
+        public string? Number { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("fields")]
+        public System.Collections.Generic.IDictionary<string, string>? Fields { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentNumberFormatPart
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("length")]
+        public int? Length { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("minimum")]
+        public string? Minimum { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("maximum")]
+        public string? Maximum { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("step")]
+        public int? Step { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Catalog groups and current settings for a single authorized bank or location.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResourceSettingsResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("kid")]
+        public string? Kid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("location")]
+        public BankLocationResponse? Location { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("groups")]
+        public System.Collections.Generic.ICollection<string>? Groups { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<UnitGroupFieldResponse>? Items { get; set; } = default!;
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ResumeWallboardSession
     {
@@ -43046,6 +46398,24 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("expectedRevision")]
         public string? ExpectedRevision { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Catalog group names by resource level and unit type.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SettingNavigationResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("bank")]
+        public System.Collections.Generic.ICollection<string>? Bank { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("location")]
+        public System.Collections.Generic.ICollection<string>? Location { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("units")]
+        public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<string>>? Units { get; set; } = default!;
 
     }
 
@@ -43757,6 +47127,12 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("backLight")]
         public string? BackLight { get; set; } = default!;
+
+        /// <summary>
+        /// The terminal's last recorded contact in UTC when selected for the exact location.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastContactAt")]
+        public System.DateTimeOffset? LastContactAt { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("terminal")]
         public UnitTerminalResponse? Terminal { get; set; } = default!;
@@ -44751,6 +48127,12 @@ namespace Kombine.Flex.Portal.Client
         [System.Text.Json.Serialization.JsonPropertyName("changedByIconKid")]
         public string? ChangedByIconKid { get; set; } = default!;
 
+        /// <summary>
+        /// Acknowledgement state for the recorded access change in Log0.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("terminalDelivery")]
+        public string? TerminalDelivery { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -44943,6 +48325,12 @@ namespace Kombine.Flex.Portal.Client
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("previousOwners")]
         public System.Collections.Generic.ICollection<UserTagPreviousOwnerResponse>? PreviousOwners { get; set; } = default!;
+
+        /// <summary>
+        /// Acknowledgement state for the tag change in the authorized locations.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("terminalDelivery")]
+        public string? TerminalDelivery { get; set; } = default!;
 
     }
 

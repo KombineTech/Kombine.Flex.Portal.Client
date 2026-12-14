@@ -1,6 +1,6 @@
 # Portal Dart operations
 
-245 operations. OpenAPI SHA-256: `251658528110e47c1178e37c7ffb781e1c64b0de1dec19e546a704e8ce291530`.
+265 operations. OpenAPI SHA-256: `9f01c9d3d4afacd949324dee2ca5818e107d00d3e509f5476925344d86b1eca4`.
 
 | Stable operation ID | Dart method | HTTP | Path |
 | --- | --- | --- | --- |
@@ -28,6 +28,8 @@
 | `GetLocationDocumentsCount` | `getLocationDocumentsCount` | GET | `/api/v1/locations/{locationKid}/documents/count` |
 | `GetBankIcons` | `getBankIcons` | GET | `/api/v1/banks/icons` |
 | `GetBankLocations` | `getBankLocations` | GET | `/api/v1/banks/{bankKid}/locations` |
+| `GetBankResidentNumberFormats` | `getBankResidentNumberFormats` | GET | `/api/v1/banks/{bankKid}/resident-number-formats` |
+| `SetBankResidentNumberFormats` | `setBankResidentNumberFormats` | PUT | `/api/v1/banks/{bankKid}/resident-number-formats` |
 | `SearchBanks` | `searchBanks` | GET | `/api/v1/search/banks` |
 | `SearchBankActivation` | `searchBankActivation` | GET | `/api/v1/search/bank-activation` |
 | `GetSearchBank` | `getSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
@@ -62,10 +64,18 @@
 | `GetHostingLogs` | `getHostingLogs` | GET | `/api/v1/hosting/logs` |
 | `GetHostingMetrics` | `getHostingMetrics` | GET | `/api/v1/hosting/metrics` |
 | `SetInstallerIcon` | `setInstallerIcon` | POST | `/api/v1/installers/{installerKid}/icon` |
+| `ChangeInstallerMarker` | `changeInstallerMarker` | POST | `/api/v1/installers/{installerKid}/markers` |
 | `GetInstallerExportCount` | `getInstallerExportCount` | GET | `/api/v1/installers/export-count` |
 | `GetInstallers` | `getInstallers` | GET | `/api/v1/installers` |
+| `GetInstallerActivity` | `getInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` |
 | `GetInstaller` | `getInstaller` | GET | `/api/v1/installers/{installerKid}` |
 | `GetLiveLogs` | `getLiveLogs` | GET | `/api/v1/diagnostics/live-logs` |
+| `CreateBankLocation` | `createBankLocation` | POST | `/api/v1/banks/{bankKid}/location-creation` |
+| `GetBankLocationCreation` | `getBankLocationCreation` | GET | `/api/v1/banks/{bankKid}/location-creation` |
+| `GetLocationResidentNumberMask` | `getLocationResidentNumberMask` | GET | `/api/v1/locations/{locationKid}/resident-number-mask` |
+| `SetLocationResidentNumberMask` | `setLocationResidentNumberMask` | PUT | `/api/v1/locations/{locationKid}/resident-number-mask` |
+| `GetLocationName` | `getLocationName` | GET | `/api/v1/locations/{locationKid}/name` |
+| `SetLocationName` | `setLocationName` | PUT | `/api/v1/locations/{locationKid}/name` |
 | `GetActiveLocationCount` | `getActiveLocationCount` | GET | `/api/v1/locations/active-count` |
 | `GetLocations` | `getLocations` | GET | `/api/v1/locations` |
 | `GetLocationCount` | `getLocationCount` | GET | `/api/v1/locations/count` |
@@ -108,6 +118,7 @@
 | `GetManagerCount` | `getManagerCount` | GET | `/api/v1/managers/count` |
 | `GetInstallerCount` | `getInstallerCount` | GET | `/api/v1/installers/count` |
 | `GetMyManagerProfile` | `getMyManagerProfile` | GET | `/api/v1/session/me/profile` |
+| `GetMyActivationLetterTemplateOptions` | `getMyActivationLetterTemplateOptions` | GET | `/api/v1/session/me/activation-letter-templates` |
 | `AddMyManagerWallboard` | `addMyManagerWallboard` | POST | `/api/v1/session/me/wallboards` |
 | `GetMyManagerWallboards` | `getMyManagerWallboards` | GET | `/api/v1/session/me/wallboards` |
 | `SaveMyManagerWallboards` | `saveMyManagerWallboards` | PUT | `/api/v1/session/me/wallboards` |
@@ -125,6 +136,10 @@
 | `ConfirmMyManagerEmail` | `confirmMyManagerEmail` | POST | `/api/v1/session/me/email-confirmation` |
 | `ChangeMyManagerPassword` | `changeMyManagerPassword` | POST | `/api/v1/session/me/password` |
 | `GetPublicWallboard` | `getPublicWallboard` | GET | `/api/v1/public/wallboard` |
+| `GetSettingNavigation` | `getSettingNavigation` | GET | `/api/v1/settings/navigation` |
+| `GetResourceSettings` | `getResourceSettings` | GET | `/api/v1/settings/{resourceKid}/{group}` |
+| `GetResourceSettingHistory` | `getResourceSettingHistory` | GET | `/api/v1/settings/{resourceKid}/{group}/{setting}/history` |
+| `SetBankSetting` | `setBankSetting` | POST | `/api/v1/settings/{resourceKid}/{group}/{setting}` |
 | `GetServiceExportCount` | `getServiceExportCount` | GET | `/api/v1/services/export-count` |
 | `GetServices` | `getServices` | GET | `/api/v1/services` |
 | `GetServiceCount` | `getServiceCount` | GET | `/api/v1/services/count` |
@@ -168,6 +183,11 @@
 | `GetBankUserWorkspace` | `getBankUserWorkspace` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/workspace` |
 | `GetBankUserActivation` | `getBankUserActivation` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/activation` |
 | `ExecuteBankUserCommand` | `executeBankUserCommand` | POST | `/api/v1/banks/{bankKid}/users/{userKid}/commands` |
+| `PreviewBankResidentImport` | `previewBankResidentImport` | POST | `/api/v1/banks/{bankKid}/users/import/preview` |
+| `CommitBankResidentImport` | `commitBankResidentImport` | POST | `/api/v1/banks/{bankKid}/users/import/commit` |
+| `ReadBankResidentImportDraft` | `readBankResidentImportDraft` | GET | `/api/v1/banks/{bankKid}/users/import/draft` |
+| `ListBankResidentImports` | `listBankResidentImports` | GET | `/api/v1/banks/{bankKid}/users/import/history` |
+| `ReadBankResidentImportSource` | `readBankResidentImportSource` | GET | `/api/v1/banks/{bankKid}/users/import/history/{id}` |
 | `GetUserExportCount` | `getUserExportCount` | GET | `/api/v1/users/export-count` |
 | `GetUsers` | `getUsers` | GET | `/api/v1/users` |
 | `GetUserCount` | `getUserCount` | GET | `/api/v1/users/count` |

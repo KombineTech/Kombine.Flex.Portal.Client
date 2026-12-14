@@ -86,6 +86,18 @@ array{'locationKid'?: string|null, 'unitKid'?: string|null, 'locationName'?: str
 array{'expectedRevision': string|null}
 ```
 
+### ActivationLetterTemplateOption
+
+```php
+array{'id'?: string|null, 'fileName'?: string|null}
+```
+
+### ActivationLetterTemplateOptions
+
+```php
+array{'items'?: list<ActivationLetterTemplateOption>|null, 'nextCursor'?: string|null}
+```
+
 ### ActiveBankCountResponse
 
 ```php
@@ -126,6 +138,12 @@ array{'points'?: list<HostingPoint>|null, 'region'?: string|null}
 
 ```php
 array{'location'?: WallboardScanLocation}
+```
+
+### ArchiveEntry
+
+```php
+array{'id'?: string|null, 'committedAt'?: string, 'createCount'?: int, 'updateCount'?: int, 'unchangedCount'?: int}
 ```
 
 ### AssistantLink
@@ -197,7 +215,7 @@ array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
 ### BankLocationStatusResponse
 
 ```php
-array{'kid'?: string|null, 'name'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'iconKid'?: string|null}
+array{'kid'?: string|null, 'name'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'accessMask'?: string|null, 'iconKid'?: string|null}
 ```
 
 ### BankLocationUnitStatus
@@ -210,6 +228,24 @@ array{'state'?: string|null, 'iconKid'?: string|null}
 
 ```php
 array{'kid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null}
+```
+
+### BankNumberFormatsRequest
+
+```php
+array{'formats': list<list<ResidentNumberFormatPart>>|null, 'expectedRevision': string|null}
+```
+
+### BankNumberFormatsResponse
+
+```php
+array{'bankKid'?: string|null, 'formats'?: list<list<ResidentNumberFormatPart>>|null, 'revision'?: string|null, 'canWrite'?: bool}
+```
+
+### BankSettingResponse
+
+```php
+array{'kid'?: string|null, 'group'?: string|null, 'setting'?: string|null, 'value'?: string|null, 'ms2000'?: int, 'revision'?: string|null, 'sync'?: int|null, 'changedBy'?: UnitSettingEditorResponse}
 ```
 
 ### BankUserResponse
@@ -446,6 +482,12 @@ array{'timestampUtc'?: string, 'value'?: int|float|null}
 array{'component'?: string|null, 'instance'?: string|null, 'points'?: list<HostingPoint>|null}
 ```
 
+### InstallerActivity
+
+```php
+array{'placeKid'?: string|null, 'activeAtUtc'?: string}
+```
+
 ### InstallerDetailsResponse
 
 ```php
@@ -455,7 +497,7 @@ array{'installer'?: InstallerDirectoryItem, 'canEditIcon'?: bool, 'iconRevision'
 ### InstallerDirectoryItem
 
 ```php
-array{'kid'?: string|null, 'name'?: string|null, 'email'?: string|null, 'locations'?: list<InstallerLocationResponse>|null, 'tags'?: list<InstallerTagResponse>|null, 'deleted'?: bool, 'deletedAt'?: string|null, 'enabled'?: bool|null, 'lastActiveAt'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
+array{'kid'?: string|null, 'name'?: string|null, 'email'?: string|null, 'locations'?: list<InstallerLocationResponse>|null, 'tags'?: list<InstallerTagResponse>|null, 'deleted'?: bool, 'deletedAt'?: string|null, 'enabled'?: bool|null, 'lastActiveAt'?: string|null, 'lastActivePlaceKid'?: string|null, 'markerRevision'?: string|null, 'canEditMarkers'?: bool, 'canAddTag'?: bool, 'canRename'?: bool, 'nameRevision'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
 ```
 
 ### InstallerDirectoryResponse
@@ -480,6 +522,18 @@ array{'kid'?: string|null, 'iconRevision'?: string|null, 'availableIcons'?: list
 
 ```php
 array{'kid'?: string|null, 'state'?: string|null}
+```
+
+### InstallerMarkerRequest
+
+```php
+array{'action': string|null, 'expectedRevision': string|null, 'tagId'?: string|null, 'name'?: string|null}
+```
+
+### InstallerMarkerResponse
+
+```php
+array{'installerKid'?: string|null, 'markerRevision'?: string|null, 'nameRevision'?: string|null}
 ```
 
 ### InstallerTagResponse
@@ -566,6 +620,18 @@ array{'locationKid'?: string|null, 'calculatedAt'?: string, 'groups'?: list<Loca
 array{'count'?: int}
 ```
 
+### LocationCreationRequest
+
+```php
+array{'requestId': string}
+```
+
+### LocationCreationResponse
+
+```php
+array{'requestId'?: string, 'state'?: string|null, 'locationKid'?: string|null, 'name'?: string|null}
+```
+
 ### LocationDirectoryItem
 
 ```php
@@ -594,6 +660,30 @@ array{'kid'?: string|null, 'iconKid'?: string|null, 'offline'?: bool|null, 'stat
 
 ```php
 array{'items'?: list<LocationIconResponse>|null}
+```
+
+### LocationNameRequest
+
+```php
+array{'name': string|null, 'expectedRevision': string|null}
+```
+
+### LocationNameValue
+
+```php
+array{'name'?: string|null, 'revision'?: string|null}
+```
+
+### LocationNumberMaskRequest
+
+```php
+array{'mask': string|null, 'expectedRevision': string|null}
+```
+
+### LocationNumberMaskResponse
+
+```php
+array{'locationKid'?: string|null, 'mask'?: string|null, 'revision'?: string|null, 'canWrite'?: bool}
 ```
 
 ### LocationOpeningHoursResponse
@@ -935,7 +1025,7 @@ array{'hasApiKey'?: bool, 'revision'?: string|null}
 ### PersonalManagerProfile
 
 ```php
-array{'kid'?: string|null, 'name'?: string|null, 'organisation'?: string|null, 'iconKid'?: string|null, 'email'?: string|null, 'emailVerified'?: bool, 'themeMode'?: eThemeMode, 'revision'?: string|null, 'availableIcons'?: list<string>|null, 'retentionDays'?: int, 'iconSet'?: string|null, 'language'?: int|null, 'dateFormat'?: string|null, 'numberFormat'?: string|null, 'lineSpacing'?: int|float, 'portalMaxOpenBanks'?: int|null}
+array{'kid'?: string|null, 'name'?: string|null, 'organisation'?: string|null, 'iconKid'?: string|null, 'email'?: string|null, 'emailVerified'?: bool, 'themeMode'?: eThemeMode, 'revision'?: string|null, 'availableIcons'?: list<string>|null, 'retentionDays'?: int, 'iconSet'?: string|null, 'language'?: int|null, 'dateFormat'?: string|null, 'numberFormat'?: string|null, 'lineSpacing'?: int|float, 'portalMaxOpenBanks'?: int|null, 'activationCodePdfTemplate'?: string|null}
 ```
 
 ### PersonalManagerTab
@@ -1028,6 +1118,78 @@ array{'wallboard'?: Wallboard, 'revision'?: string|null, 'storageUsedCharacters'
 array{'deviceCode'?: string|null}
 ```
 
+### ResidentImportArchiveDraft
+
+```php
+array{'savedAt'?: string, 'source'?: ResidentImportArchiveSource}
+```
+
+### ResidentImportArchiveSource
+
+```php
+array{'text'?: string|null, 'mapping'?: list<string>|null, 'hasHeader'?: bool|null}
+```
+
+### ResidentImportChange
+
+```php
+array{'field'?: string|null, 'before'?: string|null, 'after'?: string|null}
+```
+
+### ResidentImportHistoryPage
+
+```php
+array{'items'?: list<ArchiveEntry>|null, 'nextBefore'?: string|null}
+```
+
+### ResidentImportHistorySource
+
+```php
+array{'id'?: string|null, 'committedAt'?: string, 'createCount'?: int, 'updateCount'?: int, 'unchangedCount'?: int, 'source'?: ResidentImportArchiveSource}
+```
+
+### ResidentImportLocationIcon
+
+```php
+array{'name'?: string|null, 'iconKid'?: string|null, 'darkIconKid'?: string|null, 'state'?: string|null}
+```
+
+### ResidentImportPreviewRow
+
+```php
+array{'line'?: int, 'number'?: string|null, 'action'?: string|null, 'code'?: string|null, 'changes'?: list<ResidentImportChange>|null, 'locationIcons'?: list<ResidentImportLocationIcon>|null, 'removedLocationIcons'?: list<ResidentImportLocationIcon>|null}
+```
+
+### ResidentImportRequest
+
+```php
+array{'rows'?: list<ResidentImportRow>|null, 'previewToken'?: string|null, 'source'?: ResidentImportArchiveSource}
+```
+
+### ResidentImportResult
+
+```php
+array{'rows'?: list<ResidentImportPreviewRow>|null, 'createCount'?: int, 'updateCount'?: int, 'unchangedCount'?: int, 'errorCount'?: int, 'previewToken'?: string|null, 'archiveStatus'?: string|null}
+```
+
+### ResidentImportRow
+
+```php
+array{'line'?: int, 'number'?: string|null, 'fields'?: array<string,mixed>|null}
+```
+
+### ResidentNumberFormatPart
+
+```php
+array{'length'?: int, 'minimum'?: string|null, 'maximum'?: string|null, 'step'?: int}
+```
+
+### ResourceSettingsResponse
+
+```php
+array{'kid'?: string|null, 'location'?: BankLocationResponse, 'groups'?: list<string>|null, 'group'?: string|null, 'items'?: list<UnitGroupFieldResponse>|null}
+```
+
 ### ResumeWallboardSession
 
 ```php
@@ -1104,6 +1266,12 @@ array{'value': int, 'expectedRevision': string|null}
 
 ```php
 array{'latitude': int, 'longitude': int, 'expectedRevision': string|null}
+```
+
+### SettingNavigationResponse
+
+```php
+array{'bank'?: list<string>|null, 'location'?: list<string>|null, 'units'?: array<string,mixed>|null}
 ```
 
 ### SettlementDetailResponse
@@ -1235,7 +1403,7 @@ array{'location'?: BankLocationResponse, 'unit'?: UnitOverviewResponse, 'descrip
 ### UnitDirectoryItem
 
 ```php
-array{'kid'?: string|null, 'bankKid'?: string|null, 'locationKid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null, 'bankName'?: string|null, 'bankIconKid'?: string|null, 'locationName'?: string|null, 'locationIconKid'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'unitType'?: string|null, 'washDocId'?: string|null, 'outOfOrder'?: string|null, 'latitude'?: int|float|null, 'longitude'?: int|float|null, 'machineType'?: string|null, 'machineProgramSet'?: string|null, 'currentVersion'?: string|null, 'errorUnit'?: string|null, 'autoOutOfOrder'?: string|null, 'versionMinor'?: string|null, 'bootReason'?: string|null, 'booted'?: string|null, 'firmware'?: string|null, 'storageCardSerialNumber'?: string|null, 'page'?: string|null, 'backLight'?: string|null, 'terminal'?: UnitTerminalResponse, 'progress'?: UnitProgressResponse}
+array{'kid'?: string|null, 'bankKid'?: string|null, 'locationKid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null, 'bankName'?: string|null, 'bankIconKid'?: string|null, 'locationName'?: string|null, 'locationIconKid'?: string|null, 'enabled'?: bool, 'deleted'?: bool|null, 'deletedAt'?: string|null, 'unitType'?: string|null, 'washDocId'?: string|null, 'outOfOrder'?: string|null, 'latitude'?: int|float|null, 'longitude'?: int|float|null, 'machineType'?: string|null, 'machineProgramSet'?: string|null, 'currentVersion'?: string|null, 'errorUnit'?: string|null, 'autoOutOfOrder'?: string|null, 'versionMinor'?: string|null, 'bootReason'?: string|null, 'booted'?: string|null, 'firmware'?: string|null, 'storageCardSerialNumber'?: string|null, 'page'?: string|null, 'backLight'?: string|null, 'lastContactAt'?: string|null, 'terminal'?: UnitTerminalResponse, 'progress'?: UnitProgressResponse}
 ```
 
 ### UnitDirectoryResponse
@@ -1445,7 +1613,7 @@ array{'kid'?: string|null, 'url'?: string|null, 'expiresAtUtc'?: string}
 ### UserLocationAccessLastChangeResponse
 
 ```php
-array{'state'?: string|null, 'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'changedByIconKid'?: string|null}
+array{'state'?: string|null, 'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'changedByIconKid'?: string|null, 'terminalDelivery'?: string|null}
 ```
 
 ### UserLocationResponse
@@ -1487,7 +1655,7 @@ array{'kid'?: string|null, 'state'?: string|null}
 ### UserTagLastChangeResponse
 
 ```php
-array{'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'addedAtUtc'?: string|null, 'addedBy'?: string|null, 'latestPurchase'?: UserTagPurchaseResponse, 'state'?: string|null, 'changedByIconKid'?: string|null, 'previousOwners'?: list<UserTagPreviousOwnerResponse>|null}
+array{'changedAtUtc'?: string|null, 'changedBy'?: string|null, 'addedAtUtc'?: string|null, 'addedBy'?: string|null, 'latestPurchase'?: UserTagPurchaseResponse, 'state'?: string|null, 'changedByIconKid'?: string|null, 'previousOwners'?: list<UserTagPreviousOwnerResponse>|null, 'terminalDelivery'?: string|null}
 ```
 
 ### UserTagPreviousOwnerResponse
