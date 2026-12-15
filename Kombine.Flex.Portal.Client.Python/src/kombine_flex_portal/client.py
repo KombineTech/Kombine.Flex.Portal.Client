@@ -259,6 +259,10 @@ class PortalClient(BaseClient):
         'List installers with locations, tags, account state and last activity.'
         return self._request('GetInstallers', {'pageSize': page_size, 'cursor': cursor, 'filter': filter, 'sort': sort, 'direction': direction, 'includeActivationCode': include_activation_code}, None)
 
+    def get_installer_tag_review(self) -> list[InstallerTagReviewResponse]:
+        'Up to ten unlocked installer tags with no recorded use or the oldest use in the permitted history.'
+        return self._request('GetInstallerTagReview', {}, None)
+
     def get_installer_activity(self, installer_kid: str) -> list[InstallerActivity]:
         'Latest activity at up to ten distinct places for a visible installer, newest first.'
         return self._request('GetInstallerActivity', {'installerKid': installer_kid}, None)

@@ -1,3 +1,5 @@
+Version 0.38.8 tilføjer opslag af installatørbrikker med adgangskontrol.
+
 Version 0.38.7 opdaterer .NET Standard-afhængigheden til den sikkerhedsrettede System.Text.Json 10.0.16.
 
 Version 0.38.4 tilføjer opslag af enkeltposteringer og brikker, seneste køb, personlig Wallboard-visning og SVG-gradienter med placerbart centrum.

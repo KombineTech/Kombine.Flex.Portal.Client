@@ -1,6 +1,6 @@
 # Portal Dart operations
 
-265 operations. OpenAPI SHA-256: `9f01c9d3d4afacd949324dee2ca5818e107d00d3e509f5476925344d86b1eca4`.
+266 operations. OpenAPI SHA-256: `c3925d24b58f8ad3e14f1e6b86ada6654742270b88d3d2c714931f2e0c8bf4ca`.
 
 | Stable operation ID | Dart method | HTTP | Path |
 | --- | --- | --- | --- |
@@ -67,6 +67,7 @@
 | `ChangeInstallerMarker` | `changeInstallerMarker` | POST | `/api/v1/installers/{installerKid}/markers` |
 | `GetInstallerExportCount` | `getInstallerExportCount` | GET | `/api/v1/installers/export-count` |
 | `GetInstallers` | `getInstallers` | GET | `/api/v1/installers` |
+| `GetInstallerTagReview` | `getInstallerTagReview` | GET | `/api/v1/installers/tag-review` |
 | `GetInstallerActivity` | `getInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` |
 | `GetInstaller` | `getInstaller` | GET | `/api/v1/installers/{installerKid}` |
 | `GetLiveLogs` | `getLiveLogs` | GET | `/api/v1/diagnostics/live-logs` |

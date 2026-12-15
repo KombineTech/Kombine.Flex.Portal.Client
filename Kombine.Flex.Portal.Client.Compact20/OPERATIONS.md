@@ -90,6 +90,7 @@
 | `GetInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` |
 | `GetInstallerCount` | GET | `/api/v1/installers/count` |
 | `GetInstallerExportCount` | GET | `/api/v1/installers/export-count` |
+| `GetInstallerTagReview` | GET | `/api/v1/installers/tag-review` |
 | `GetInstaller` | GET | `/api/v1/installers/{installerKid}` |
 | `GetInstallers` | GET | `/api/v1/installers` |
 | `GetKombineLogoPartsSized` | GET | `/api/v1/logos/kombine/{parts}/{color}/{width}.svg` |

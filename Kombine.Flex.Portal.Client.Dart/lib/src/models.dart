@@ -90,6 +90,7 @@ typedef InstallerLocationResponse = Map<String, Object?>;
 typedef InstallerMarkerRequest = Map<String, Object?>;
 typedef InstallerMarkerResponse = Map<String, Object?>;
 typedef InstallerTagResponse = Map<String, Object?>;
+typedef InstallerTagReviewResponse = Map<String, Object?>;
 typedef LiveLogCard = Map<String, Object?>;
 typedef LiveLogEvent = Map<String, Object?>;
 typedef LiveLogsResponse = Map<String, Object?>;

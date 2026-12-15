@@ -2514,6 +2514,36 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Unlocked installer tag and current owner. Null means no recorded scan in the permitted history.</summary>
+    public sealed class InstallerTagReviewResponse
+    {
+        /// <summary>installerKid</summary>
+        [JsonField("installerKid")]
+        public string InstallerKid { get { return _InstallerKid; } set { _InstallerKid = value; } }
+        private string _InstallerKid;
+
+        /// <summary>name</summary>
+        [JsonField("name")]
+        public string Name { get { return _Name; } set { _Name = value; } }
+        private string _Name;
+
+        /// <summary>iconKid</summary>
+        [JsonField("iconKid")]
+        public string IconKid { get { return _IconKid; } set { _IconKid = value; } }
+        private string _IconKid;
+
+        /// <summary>tagKid</summary>
+        [JsonField("tagKid")]
+        public string TagKid { get { return _TagKid; } set { _TagKid = value; } }
+        private string _TagKid;
+
+        /// <summary>lastUsedAt ISO 8601 text, sent unchanged.</summary>
+        [JsonField("lastUsedAt")]
+        public string LastUsedAt { get { return _LastUsedAt; } set { _LastUsedAt = value; } }
+        private string _LastUsedAt;
+
+    }
+
     /// <summary>One server card; errors contain no transport details.</summary>
     public sealed class LiveLogCard
     {
@@ -6172,7 +6202,7 @@ namespace Kombine.Flex.Portal.Client.Net20
     /// <summary>Confirms only that the fixed test message was queued.</summary>
     public sealed class ToolTestMailResponse
     {
-        /// <summary>Effective recipient after applying the existing domain restriction.</summary>
+        /// <summary>Effective recipient after applying the tenant’s recipient policy.</summary>
         [JsonField("recipient")]
         public string Recipient { get { return _Recipient; } set { _Recipient = value; } }
         private string _Recipient;

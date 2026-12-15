@@ -65,6 +65,7 @@
 | `ChangeInstallerMarker` | `change_installer_marker` | `changeInstallerMarker` | POST | `/api/v1/installers/{installerKid}/markers` |
 | `GetInstallerExportCount` | `get_installer_export_count` | `getInstallerExportCount` | GET | `/api/v1/installers/export-count` |
 | `GetInstallers` | `get_installers` | `getInstallers` | GET | `/api/v1/installers` |
+| `GetInstallerTagReview` | `get_installer_tag_review` | `getInstallerTagReview` | GET | `/api/v1/installers/tag-review` |
 | `GetInstallerActivity` | `get_installer_activity` | `getInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` |
 | `GetInstaller` | `get_installer` | `getInstaller` | GET | `/api/v1/installers/{installerKid}` |
 | `GetLiveLogs` | `get_live_logs` | `getLiveLogs` | GET | `/api/v1/diagnostics/live-logs` |

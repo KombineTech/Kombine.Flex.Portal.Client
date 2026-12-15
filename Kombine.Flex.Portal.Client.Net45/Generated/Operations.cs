@@ -1108,6 +1108,14 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (InstallerDirectoryResponse)SendJson("GET", path, null, headers, 200, typeof(InstallerDirectoryResponse));
         }
 
+        /// <summary>Up to ten unlocked installer tags with no recorded use or the oldest use in the permitted history.</summary>
+        public InstallerTagReviewResponse[] GetInstallerTagReview()
+        {
+            string path = "api/v1/installers/tag-review";
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (InstallerTagReviewResponse[])SendJson("GET", path, null, headers, 200, typeof(InstallerTagReviewResponse[]));
+        }
+
         /// <summary>Latest activity at up to ten distinct places for a visible installer, newest first.</summary>
         public InstallerActivity[] GetInstallerActivity(string @installerKid)
         {

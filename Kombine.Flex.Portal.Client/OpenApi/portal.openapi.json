@@ -10935,6 +10935,95 @@
         ]
       }
     },
+    "/api/v1/installers/tag-review": {
+      "get": {
+        "tags": [
+          "Installers"
+        ],
+        "summary": "Up to ten unlocked installer tags with no recorded use or the oldest use in the permitted history.",
+        "description": "Requires Installers1, Installer Read and whole-tenant access. Excludes deleted and system owners.",
+        "operationId": "GetInstallerTagReview",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstallerTagReviewResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstallerTagReviewResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstallerTagReviewResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/installers/{installerKid}/activity": {
       "get": {
         "tags": [
@@ -15748,7 +15837,7 @@
           "ManagerInvitations"
         ],
         "summary": "Send an invitation allowing an existing manager to choose a password.",
-        "description": "### Access and target\r\n- Requires an active manager, Managers1 (28), Managers Read and Write and tenant-wide access.\r\n- The same own-profile lock and sole active tenant-wide manager exception apply as for profile editing.\r\n- Current actor credentials/permissions and target visibility are rechecked under transaction locks.\r\n- The target must be enabled, not deleted and have a valid saved email. Send the confirmed profileRevision; recipients cannot be supplied by the caller.\r\n### Invitation\r\n- HTTP 202 with code `invitation-queued` means the mail queue transaction committed; it is not a delivery receipt.\r\n- Temporary delivery restriction: exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared in every environment.\r\n- A single-use link to the configured portal expires after 10 days and uses ResetManagerPassword. No password, Enabled, Tabs, Kids or rights change when sending.\r\n- The mail includes the target's readable API username, trusted PortalApi:BaseUrl links, and instructions for generating a personal API key and logging in through Swagger. No API key is generated or included in the mail.\r\n- Language is en (default), da or es. Do not automatically retry an uncertain response: the mail may already be queued.\r\n### Errors\r\n- 400 invalid-manager-kid/invalid-invitation; 401 expired credentials; 403 missing rights/own-manager-permissions; 404 manager-not-found (including retention-hidden targets).\r\n- 409 profile-conflict: reload after a concurrent edit. 409 manager-invitation-invalid: enable the target, restore it or save a valid email first.\r\n- 429 invitation-rate: at most two invitations per target per 15 minutes per instance, separate from anonymous recovery. Follow Retry-After.\r\n- 503 manager-invitation-unavailable: storage/configuration failure. Request bodies and link tokens must never be logged.",
+        "description": "### Access and target\r\n- Requires an active manager, Managers1 (28), Managers Read and Write and tenant-wide access.\r\n- The same own-profile lock and sole active tenant-wide manager exception apply as for profile editing.\r\n- Current actor credentials/permissions and target visibility are rechecked under transaction locks.\r\n- The target must be enabled, not deleted and have a valid saved email. Send the confirmed profileRevision; recipients cannot be supplied by the caller.\r\n### Invitation\r\n- HTTP 202 with code `invitation-queued` means the mail queue transaction committed; it is not a delivery receipt.\r\n- Electrolux delivers to any valid address. For other tenants, exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared in every environment.\r\n- A single-use link to the configured portal expires after 10 days and uses ResetManagerPassword. No password, Enabled, Tabs, Kids or rights change when sending.\r\n- The mail includes the target's readable API username, trusted PortalApi:BaseUrl links, and instructions for generating a personal API key and logging in through Swagger. No API key is generated or included in the mail.\r\n- Language is en (default), da or es. Do not automatically retry an uncertain response: the mail may already be queued.\r\n### Errors\r\n- 400 invalid-manager-kid/invalid-invitation; 401 expired credentials; 403 missing rights/own-manager-permissions; 404 manager-not-found (including retention-hidden targets).\r\n- 409 profile-conflict: reload after a concurrent edit. 409 manager-invitation-invalid: enable the target, restore it or save a valid email first.\r\n- 429 invitation-rate: at most two invitations per target per 15 minutes per instance, separate from anonymous recovery. Follow Retry-After.\r\n- 503 manager-invitation-unavailable: storage/configuration failure. Request bodies and link tokens must never be logged.",
         "operationId": "InviteManager",
         "parameters": [
           {
@@ -16160,7 +16249,7 @@
           "ManagerPasswordRecovery"
         ],
         "summary": "Request a manager password reset email.",
-        "description": "### Recovery\r\n- Send the existing login email and optionally language `en`, `da` or `es`.\r\n- HTTP 202 with `code: accepted` is identical for unknown, ambiguous, disabled, deleted and throttled accounts.\r\n- The link expires after 30 minutes, is tenant/environment-bound and cannot be reused after a reset.\r\n- The API uses its configured PortalWeb:BaseUrl; callers cannot supply a redirect URL.\r\n### Temporary delivery lock\r\n- Exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared. The submitted address still identifies the account.\r\n- Delivery is asynchronous through the existing Mails worker. A 202 does not guarantee delivery.\r\n### Errors\r\n- 400 invalid input; 429 IP limit (Retry-After); 503 unavailable configuration/storage. Never log request bodies or reset tokens.",
+        "description": "### Recovery\r\n- Send the existing login email and optionally language `en`, `da` or `es`.\r\n- HTTP 202 with `code: accepted` is identical for unknown, ambiguous, disabled, deleted and throttled accounts.\r\n- The link expires after 30 minutes, is tenant/environment-bound and cannot be reused after a reset.\r\n- The API uses its configured PortalWeb:BaseUrl; callers cannot supply a redirect URL.\r\n### Temporary delivery lock\r\n- Electrolux delivers to any valid address. For other tenants, exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared. The submitted address still identifies the account.\r\n- Delivery is asynchronous through the existing Mails worker. A 202 does not guarantee delivery.\r\n### Errors\r\n- 400 invalid input; 429 IP limit (Retry-After); 503 unavailable configuration/storage. Never log request bodies or reset tokens.",
         "operationId": "RequestManagerPasswordReset",
         "requestBody": {
           "content": {
@@ -16254,7 +16343,7 @@
           "ManagerPasswordRecovery"
         ],
         "summary": "Replace a manager password using the emailed recovery token.",
-        "description": "### Reset\r\n- Send token, password and confirmPassword. Use 12–128 printable ASCII characters with no leading/trailing spaces.\r\n- The new password must differ from the existing password; the shared legacy password hash is retained for login compatibility.\r\n- HTTP 200 `code: password-reset` means Log7 and a notification mail were committed together. Sign in normally afterwards.\r\n- Changing the password invalidates existing manager sessions when rechecked (other API instances may cache them for up to one minute).\r\n### Errors\r\n- 400 `invalid-password` for the password policy; 400 `invalid-reset` for expired, used, wrong-site or stale tokens, inactive accounts or an unchanged password.\r\n- 429 IP limit; 503 storage unavailable. Never automatically retry a reset with an uncertain outcome; try normal login or request a new link.\r\n- The temporary delivery restriction also applies to the notification: only nortec.dk, kombinetech.com and arendt.dk receive directly; everything else goes to jens@arendt.dk, without Cc/Bcc.",
+        "description": "### Reset\r\n- Send token, password and confirmPassword. Use 12–128 printable ASCII characters with no leading/trailing spaces.\r\n- The new password must differ from the existing password; the shared legacy password hash is retained for login compatibility.\r\n- HTTP 200 `code: password-reset` means Log7 and a notification mail were committed together. Sign in normally afterwards.\r\n- Changing the password invalidates existing manager sessions when rechecked (other API instances may cache them for up to one minute).\r\n### Errors\r\n- 400 `invalid-password` for the password policy; 400 `invalid-reset` for expired, used, wrong-site or stale tokens, inactive accounts or an unchanged password.\r\n- 429 IP limit; 503 storage unavailable. Never automatically retry a reset with an uncertain outcome; try normal login or request a new link.\r\n- Outside Electrolux the temporary delivery restriction also applies to the notification: only nortec.dk, kombinetech.com and arendt.dk receive directly; everything else goes to jens@arendt.dk, without Cc/Bcc.",
         "operationId": "ResetManagerPassword",
         "requestBody": {
           "content": {
@@ -18885,7 +18974,7 @@
           "ManagerSignUp"
         ],
         "summary": "Create a pending manager with a password and queue a manager-bound verification email.",
-        "description": "Name/organisation are required, max 200 characters without controls. Password and confirmPassword must match,\r\n            with 12–128 printable ASCII characters and no leading/trailing spaces. No tenant or permission selectors are accepted.\r\n            Stores the profile, password hash, pending marker, Enabled=0 and all operation masks=0 in Log7, then queues a Mails row\r\n            with the allocated manager UserId in the same transaction under the tenant manager-create lock. Mail failure rolls back creation.\r\n            Resubmission for an untouched pending account with the same password refreshes its proof and mail without allocating another ID.\r\n            Existing active/disabled non-signup accounts and wrong passwords get the same silent 202 accepted response without changes/mail.\r\n            The proof expires in 30 minutes. Allowed delivery domains: nortec.dk, kombinetech.com and arendt.dk; others: 400 email-delivery-restricted.\r\n            202 accepted confirms processing, not delivery. Email throttling is silent.\r\n            Language must be exactly lowercase en, da or es when supplied; omitted/null uses English.\r\n            Empty strings, whitespace, regional tags, uppercase and other values return 400 ValidationProblemDetails with errors.Language before account creation or mail queueing.\r\n            Never log request bodies, passwords or tokens; never retry an uncertain storage outcome automatically.",
+        "description": "Name/organisation are required, max 200 characters without controls. Password and confirmPassword must match,\r\n            with 12–128 printable ASCII characters and no leading/trailing spaces. No tenant or permission selectors are accepted.\r\n            Stores the profile, password hash, pending marker, Enabled=0 and all operation masks=0 in Log7, then queues a Mails row\r\n            with the allocated manager UserId in the same transaction under the tenant manager-create lock. Mail failure rolls back creation.\r\n            Resubmission for an untouched pending account with the same password refreshes its proof and mail without allocating another ID.\r\n            Existing active/disabled non-signup accounts and wrong passwords get the same silent 202 accepted response without changes/mail.\r\n            The proof expires in 30 minutes. Electrolux supports all valid recipient domains. Allowed delivery domains for other tenants: nortec.dk, kombinetech.com and arendt.dk; others: 400 email-delivery-restricted.\r\n            202 accepted confirms processing, not delivery. Email throttling is silent.\r\n            Language must be exactly lowercase en, da or es when supplied; omitted/null uses English.\r\n            Empty strings, whitespace, regional tags, uppercase and other values return 400 ValidationProblemDetails with errors.Language before account creation or mail queueing.\r\n            Never log request bodies, passwords or tokens; never retry an uncertain storage outcome automatically.",
         "operationId": "RequestManagerSignUp",
         "requestBody": {
           "content": {
@@ -21511,7 +21600,7 @@
           "PersonalManager"
         ],
         "summary": "Send a verification link to your new email address.",
-        "description": "### Verification\r\n- Send email, currentPassword and optional language en/da/es. The current password is required even for a local development session.\r\n- 202 email-verification-queued means the mail is queued, not delivered; the existing address stays unchanged.\r\n- The trusted portal link expires after 30 minutes. Confirm it explicitly using ConfirmMyManagerEmail; a GET never changes an account.\r\n- The link is bound to this tenant/environment and the current email, password and verification log revisions. Changing any of these invalidates it.\r\n### Temporary delivery policy and errors\r\n- Verification is currently available only for exact domains nortec.dk, kombinetech.com and arendt.dk.\r\n- 400 email-delivery-restricted for other domains: redirected development mail cannot prove ownership of the requested address. The central mail restriction is not bypassed.\r\n- Other 400 codes: invalid-email, current-password-invalid, email-already-verified. 401 invalid session; 429 rate-limited (two requests/15 minutes per account, plus IP limit); 503 unavailable.\r\n- Never log currentPassword, request bodies or verification tokens. No caller-provided redirect URL is accepted.",
+        "description": "### Verification\r\n- Send email, currentPassword and optional language en/da/es. The current password is required even for a local development session.\r\n- 202 email-verification-queued means the mail is queued, not delivered; the existing address stays unchanged.\r\n- The trusted portal link expires after 30 minutes. Confirm it explicitly using ConfirmMyManagerEmail; a GET never changes an account.\r\n- The link is bound to this tenant/environment and the current email, password and verification log revisions. Changing any of these invalidates it.\r\n### Temporary delivery policy and errors\r\n- Electrolux accepts any valid email domain. Other tenants allow verification only for exact domains nortec.dk, kombinetech.com and arendt.dk.\r\n- Outside Electrolux, 400 email-delivery-restricted for other domains: redirected development mail cannot prove ownership of the requested address. The central mail restriction is not bypassed.\r\n- Other 400 codes: invalid-email, current-password-invalid, email-already-verified. 401 invalid session; 429 rate-limited (two requests/15 minutes per account, plus IP limit); 503 unavailable.\r\n- Never log currentPassword, request bodies or verification tokens. No caller-provided redirect URL is accepted.",
         "operationId": "RequestMyManagerEmailVerification",
         "requestBody": {
           "content": {
@@ -24274,7 +24363,7 @@
           "Tools"
         ],
         "summary": "Queue one fixed test email to the signed-in manager's current registered address.",
-        "description": "Requires a freshly checked active manager, More1, Bank Read and a same-site resource grant.\r\n            Send an empty JSON object. Recipient, message, sender and tenant cannot be selected by the client.\r\n            At most one request per manager/tenant per minute. The existing exact-domain recipient restriction applies;\r\n            other valid domains are redirected to the development inbox. The response reports the effective recipient.\r\n            202 confirms enqueue only, never provider delivery. Do not automatically retry an uncertain response.\r\n            Business tenants use Jobs lane Mails (5); Host retains its separate existing outbox.",
+        "description": "Requires a freshly checked active manager, More1, Bank Read and a same-site resource grant.\r\n            Send an empty JSON object. Recipient, message, sender and tenant cannot be selected by the client.\r\n            At most one request per manager/tenant per minute. Electrolux permits any valid recipient domain. Other tenants apply the exact-domain restriction and\r\n            redirect other valid domains to the development inbox. The response reports the effective recipient.\r\n            202 confirms enqueue only, never provider delivery. Do not automatically retry an uncertain response.\r\n            Business tenants use Jobs lane Mails (5); Host retains its separate existing outbox.",
         "operationId": "QueueMyTestMail",
         "requestBody": {
           "content": {
@@ -38725,6 +38814,34 @@
         "additionalProperties": false,
         "description": "Stored tag association, including locked/deleted/history states; state is the eTagState name."
       },
+      "InstallerTagReviewResponse": {
+        "type": "object",
+        "properties": {
+          "installerKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "iconKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "tagKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Unlocked installer tag and current owner. Null means no recorded scan in the permitted history."
+      },
       "LiveLogCard": {
         "type": "object",
         "properties": {
@@ -42566,7 +42683,7 @@
         "properties": {
           "recipient": {
             "type": "string",
-            "description": "Effective recipient after applying the existing domain restriction.",
+            "description": "Effective recipient after applying the tenant’s recipient policy.",
             "nullable": true
           }
         },

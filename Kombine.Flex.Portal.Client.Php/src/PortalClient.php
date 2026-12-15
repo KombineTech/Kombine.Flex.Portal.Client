@@ -95,6 +95,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type InstallerMarkerRequest array{'action': string|null, 'expectedRevision': string|null, 'tagId'?: string|null, 'name'?: string|null}
  * @phpstan-type InstallerMarkerResponse array{'installerKid'?: string|null, 'markerRevision'?: string|null, 'nameRevision'?: string|null}
  * @phpstan-type InstallerTagResponse array{'kid'?: string|null, 'state'?: string|null}
+ * @phpstan-type InstallerTagReviewResponse array{'installerKid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null, 'tagKid'?: string|null, 'lastUsedAt'?: string|null}
  * @phpstan-type LiveLogCard array{'server'?: string|null, 'errorCode'?: string|null, 'events'?: list<LiveLogEvent>|null}
  * @phpstan-type LiveLogEvent array{'timestamp'?: string, 'level'?: string|null, 'message'?: string|null, 'category'?: string|null, 'statusCode'?: int|null, 'elapsedMilliseconds'?: int|null, 'bankId'?: int|null, 'userIds'?: list<int>|null, 'traceId'?: string|null, 'question'?: string|null, 'fields'?: array<string,mixed>|null}
  * @phpstan-type LiveLogsResponse array{'tenantKid'?: string|null, 'fetchedAtUtc'?: string, 'refreshAfterSeconds'?: int, 'servers'?: list<LiveLogCard>|null}
@@ -1027,6 +1028,15 @@ final class PortalClient extends BaseClient
     public function getInstallers(array $options = []): mixed
     {
         return $this->request('GetInstallers', [] + $options, null);
+    }
+
+    /**
+     * Up to ten unlocked installer tags with no recorded use or the oldest use in the permitted history.
+     * @return list<InstallerTagReviewResponse>
+     */
+    public function getInstallerTagReview(): mixed
+    {
+        return $this->request('GetInstallerTagReview', [], null);
     }
 
     /**

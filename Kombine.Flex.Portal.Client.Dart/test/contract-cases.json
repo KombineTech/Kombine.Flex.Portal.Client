@@ -3648,6 +3648,28 @@
     "binary": false
   },
   {
+    "operation": "GetInstallerTagReview",
+    "dartMethod": "getInstallerTagReview",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/installers/tag-review",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/InstallerTagReviewResponse"
+      }
+    },
+    "binary": false
+  },
+  {
     "operation": "GetInstallerActivity",
     "dartMethod": "getInstallerActivity",
     "example": null,

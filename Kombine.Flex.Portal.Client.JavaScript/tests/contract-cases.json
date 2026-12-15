@@ -3960,6 +3960,29 @@
     }
   },
   {
+    "operation": "GetInstallerTagReview",
+    "python": "get_installer_tag_review",
+    "javascript": "getInstallerTagReview",
+    "method": "GET",
+    "path": "api/v1/installers/tag-review",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/InstallerTagReviewResponse"
+      }
+    },
+    "binary": false,
+    "example": []
+  },
+  {
     "operation": "GetInstallerActivity",
     "python": "get_installer_activity",
     "javascript": "getInstallerActivity",

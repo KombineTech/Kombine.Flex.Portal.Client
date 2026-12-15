@@ -542,6 +542,12 @@ array{'installerKid'?: string|null, 'markerRevision'?: string|null, 'nameRevisio
 array{'kid'?: string|null, 'state'?: string|null}
 ```
 
+### InstallerTagReviewResponse
+
+```php
+array{'installerKid'?: string|null, 'name'?: string|null, 'iconKid'?: string|null, 'tagKid'?: string|null, 'lastUsedAt'?: string|null}
+```
+
 ### LiveLogCard
 
 ```php

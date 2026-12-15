@@ -94,6 +94,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetInstallerCountAsync` | GET | `/api/v1/installers/count` |
 | `GetInstallerExportCountAsync` | GET | `/api/v1/installers/export-count` |
 | `GetInstallersAsync` | GET | `/api/v1/installers` |
+| `GetInstallerTagReviewAsync` | GET | `/api/v1/installers/tag-review` |
 | `GetKombineLogoAsync` | GET | `/api/v1/logos/kombine/{color}.svg` |
 | `GetKombineLogoPartsAsync` | GET | `/api/v1/logos/kombine/{parts}/{color}.svg` |
 | `GetKombineLogoPartsSizedAsync` | GET | `/api/v1/logos/kombine/{parts}/{color}/{width}.svg` |

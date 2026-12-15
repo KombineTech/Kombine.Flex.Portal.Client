@@ -2326,6 +2326,33 @@
       },
       "additionalProperties": false
     },
+    "InstallerTagReviewResponse": {
+      "type": "object",
+      "properties": {
+        "installerKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "iconKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "tagKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "lastUsedAt": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "LiveLogCard": {
       "type": "object",
       "properties": {
@@ -12049,6 +12076,24 @@
       "multipart": null,
       "response": {
         "$ref": "#/components/schemas/InstallerDirectoryResponse"
+      },
+      "binary": false
+    },
+    "GetInstallerTagReview": {
+      "method": "GET",
+      "path": "api/v1/installers/tag-review",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/InstallerTagReviewResponse"
+        }
       },
       "binary": false
     },

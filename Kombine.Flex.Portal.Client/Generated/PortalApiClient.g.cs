@@ -1362,6 +1362,17 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Up to ten unlocked installer tags with no recorded use or the oldest use in the permitted history.
+        /// </summary>
+        /// <remarks>
+        /// Requires Installers1, Installer Read and whole-tenant access. Excludes deleted and system owners.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<InstallerTagReviewResponse>> GetInstallerTagReviewAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Latest activity at up to ten distinct places for a visible installer, newest first.
         /// </summary>
         /// <remarks>
@@ -2070,7 +2081,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- The target must be enabled, not deleted and have a valid saved email. Send the confirmed profileRevision; recipients cannot be supplied by the caller.
         /// <br/>### Invitation
         /// <br/>- HTTP 202 with code `invitation-queued` means the mail queue transaction committed; it is not a delivery receipt.
-        /// <br/>- Temporary delivery restriction: exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared in every environment.
+        /// <br/>- Electrolux delivers to any valid address. For other tenants, exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared in every environment.
         /// <br/>- A single-use link to the configured portal expires after 10 days and uses ResetManagerPassword. No password, Enabled, Tabs, Kids or rights change when sending.
         /// <br/>- The mail includes the target's readable API username, trusted PortalApi:BaseUrl links, and instructions for generating a personal API key and logging in through Swagger. No API key is generated or included in the mail.
         /// <br/>- Language is en (default), da or es. Do not automatically retry an uncertain response: the mail may already be queued.
@@ -2135,7 +2146,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- The link expires after 30 minutes, is tenant/environment-bound and cannot be reused after a reset.
         /// <br/>- The API uses its configured PortalWeb:BaseUrl; callers cannot supply a redirect URL.
         /// <br/>### Temporary delivery lock
-        /// <br/>- Exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared. The submitted address still identifies the account.
+        /// <br/>- Electrolux delivers to any valid address. For other tenants, exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared. The submitted address still identifies the account.
         /// <br/>- Delivery is asynchronous through the existing Mails worker. A 202 does not guarantee delivery.
         /// <br/>### Errors
         /// <br/>- 400 invalid input; 429 IP limit (Retry-After); 503 unavailable configuration/storage. Never log request bodies or reset tokens.
@@ -2157,7 +2168,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Errors
         /// <br/>- 400 `invalid-password` for the password policy; 400 `invalid-reset` for expired, used, wrong-site or stale tokens, inactive accounts or an unchanged password.
         /// <br/>- 429 IP limit; 503 storage unavailable. Never automatically retry a reset with an uncertain outcome; try normal login or request a new link.
-        /// <br/>- The temporary delivery restriction also applies to the notification: only nortec.dk, kombinetech.com and arendt.dk receive directly; everything else goes to jens@arendt.dk, without Cc/Bcc.
+        /// <br/>- Outside Electrolux the temporary delivery restriction also applies to the notification: only nortec.dk, kombinetech.com and arendt.dk receive directly; everything else goes to jens@arendt.dk, without Cc/Bcc.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -2430,7 +2441,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>            with the allocated manager UserId in the same transaction under the tenant manager-create lock. Mail failure rolls back creation.
         /// <br/>            Resubmission for an untouched pending account with the same password refreshes its proof and mail without allocating another ID.
         /// <br/>            Existing active/disabled non-signup accounts and wrong passwords get the same silent 202 accepted response without changes/mail.
-        /// <br/>            The proof expires in 30 minutes. Allowed delivery domains: nortec.dk, kombinetech.com and arendt.dk; others: 400 email-delivery-restricted.
+        /// <br/>            The proof expires in 30 minutes. Electrolux supports all valid recipient domains. Allowed delivery domains for other tenants: nortec.dk, kombinetech.com and arendt.dk; others: 400 email-delivery-restricted.
         /// <br/>            202 accepted confirms processing, not delivery. Email throttling is silent.
         /// <br/>            Language must be exactly lowercase en, da or es when supplied; omitted/null uses English.
         /// <br/>            Empty strings, whitespace, regional tags, uppercase and other values return 400 ValidationProblemDetails with errors.Language before account creation or mail queueing.
@@ -2818,8 +2829,8 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- The trusted portal link expires after 30 minutes. Confirm it explicitly using ConfirmMyManagerEmail; a GET never changes an account.
         /// <br/>- The link is bound to this tenant/environment and the current email, password and verification log revisions. Changing any of these invalidates it.
         /// <br/>### Temporary delivery policy and errors
-        /// <br/>- Verification is currently available only for exact domains nortec.dk, kombinetech.com and arendt.dk.
-        /// <br/>- 400 email-delivery-restricted for other domains: redirected development mail cannot prove ownership of the requested address. The central mail restriction is not bypassed.
+        /// <br/>- Electrolux accepts any valid email domain. Other tenants allow verification only for exact domains nortec.dk, kombinetech.com and arendt.dk.
+        /// <br/>- Outside Electrolux, 400 email-delivery-restricted for other domains: redirected development mail cannot prove ownership of the requested address. The central mail restriction is not bypassed.
         /// <br/>- Other 400 codes: invalid-email, current-password-invalid, email-already-verified. 401 invalid session; 429 rate-limited (two requests/15 minutes per account, plus IP limit); 503 unavailable.
         /// <br/>- Never log currentPassword, request bodies or verification tokens. No caller-provided redirect URL is accepted.
         /// </remarks>
@@ -3181,8 +3192,8 @@ namespace Kombine.Flex.Portal.Client
         /// <remarks>
         /// Requires a freshly checked active manager, More1, Bank Read and a same-site resource grant.
         /// <br/>            Send an empty JSON object. Recipient, message, sender and tenant cannot be selected by the client.
-        /// <br/>            At most one request per manager/tenant per minute. The existing exact-domain recipient restriction applies;
-        /// <br/>            other valid domains are redirected to the development inbox. The response reports the effective recipient.
+        /// <br/>            At most one request per manager/tenant per minute. Electrolux permits any valid recipient domain. Other tenants apply the exact-domain restriction and
+        /// <br/>            redirect other valid domains to the development inbox. The response reports the effective recipient.
         /// <br/>            202 confirms enqueue only, never provider delivery. Do not automatically retry an uncertain response.
         /// <br/>            Business tenants use Jobs lane Mails (5); Host retains its separate existing outbox.
         /// </remarks>
@@ -14812,6 +14823,109 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Up to ten unlocked installer tags with no recorded use or the oldest use in the permitted history.
+        /// </summary>
+        /// <remarks>
+        /// Requires Installers1, Installer Read and whole-tenant access. Excludes deleted and system owners.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<InstallerTagReviewResponse>> GetInstallerTagReviewAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/installers/tag-review"
+                    urlBuilder_.Append("api/v1/installers/tag-review");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<InstallerTagReviewResponse>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Latest activity at up to ten distinct places for a visible installer, newest first.
         /// </summary>
         /// <remarks>
@@ -19192,7 +19306,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- The target must be enabled, not deleted and have a valid saved email. Send the confirmed profileRevision; recipients cannot be supplied by the caller.
         /// <br/>### Invitation
         /// <br/>- HTTP 202 with code `invitation-queued` means the mail queue transaction committed; it is not a delivery receipt.
-        /// <br/>- Temporary delivery restriction: exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared in every environment.
+        /// <br/>- Electrolux delivers to any valid address. For other tenants, exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared in every environment.
         /// <br/>- A single-use link to the configured portal expires after 10 days and uses ResetManagerPassword. No password, Enabled, Tabs, Kids or rights change when sending.
         /// <br/>- The mail includes the target's readable API username, trusted PortalApi:BaseUrl links, and instructions for generating a personal API key and logging in through Swagger. No API key is generated or included in the mail.
         /// <br/>- Language is en (default), da or es. Do not automatically retry an uncertain response: the mail may already be queued.
@@ -19537,7 +19651,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- The link expires after 30 minutes, is tenant/environment-bound and cannot be reused after a reset.
         /// <br/>- The API uses its configured PortalWeb:BaseUrl; callers cannot supply a redirect URL.
         /// <br/>### Temporary delivery lock
-        /// <br/>- Exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared. The submitted address still identifies the account.
+        /// <br/>- Electrolux delivers to any valid address. For other tenants, exact domains nortec.dk, kombinetech.com and arendt.dk receive directly; every other recipient goes to jens@arendt.dk. Cc/Bcc are cleared. The submitted address still identifies the account.
         /// <br/>- Delivery is asynchronous through the existing Mails worker. A 202 does not guarantee delivery.
         /// <br/>### Errors
         /// <br/>- 400 invalid input; 429 IP limit (Retry-After); 503 unavailable configuration/storage. Never log request bodies or reset tokens.
@@ -19655,7 +19769,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Errors
         /// <br/>- 400 `invalid-password` for the password policy; 400 `invalid-reset` for expired, used, wrong-site or stale tokens, inactive accounts or an unchanged password.
         /// <br/>- 429 IP limit; 503 storage unavailable. Never automatically retry a reset with an uncertain outcome; try normal login or request a new link.
-        /// <br/>- The temporary delivery restriction also applies to the notification: only nortec.dk, kombinetech.com and arendt.dk receive directly; everything else goes to jens@arendt.dk, without Cc/Bcc.
+        /// <br/>- Outside Electrolux the temporary delivery restriction also applies to the notification: only nortec.dk, kombinetech.com and arendt.dk receive directly; everything else goes to jens@arendt.dk, without Cc/Bcc.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -21130,7 +21244,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>            with the allocated manager UserId in the same transaction under the tenant manager-create lock. Mail failure rolls back creation.
         /// <br/>            Resubmission for an untouched pending account with the same password refreshes its proof and mail without allocating another ID.
         /// <br/>            Existing active/disabled non-signup accounts and wrong passwords get the same silent 202 accepted response without changes/mail.
-        /// <br/>            The proof expires in 30 minutes. Allowed delivery domains: nortec.dk, kombinetech.com and arendt.dk; others: 400 email-delivery-restricted.
+        /// <br/>            The proof expires in 30 minutes. Electrolux supports all valid recipient domains. Allowed delivery domains for other tenants: nortec.dk, kombinetech.com and arendt.dk; others: 400 email-delivery-restricted.
         /// <br/>            202 accepted confirms processing, not delivery. Email throttling is silent.
         /// <br/>            Language must be exactly lowercase en, da or es when supplied; omitted/null uses English.
         /// <br/>            Empty strings, whitespace, regional tags, uppercase and other values return 400 ValidationProblemDetails with errors.Language before account creation or mail queueing.
@@ -23885,8 +23999,8 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- The trusted portal link expires after 30 minutes. Confirm it explicitly using ConfirmMyManagerEmail; a GET never changes an account.
         /// <br/>- The link is bound to this tenant/environment and the current email, password and verification log revisions. Changing any of these invalidates it.
         /// <br/>### Temporary delivery policy and errors
-        /// <br/>- Verification is currently available only for exact domains nortec.dk, kombinetech.com and arendt.dk.
-        /// <br/>- 400 email-delivery-restricted for other domains: redirected development mail cannot prove ownership of the requested address. The central mail restriction is not bypassed.
+        /// <br/>- Electrolux accepts any valid email domain. Other tenants allow verification only for exact domains nortec.dk, kombinetech.com and arendt.dk.
+        /// <br/>- Outside Electrolux, 400 email-delivery-restricted for other domains: redirected development mail cannot prove ownership of the requested address. The central mail restriction is not bypassed.
         /// <br/>- Other 400 codes: invalid-email, current-password-invalid, email-already-verified. 401 invalid session; 429 rate-limited (two requests/15 minutes per account, plus IP limit); 503 unavailable.
         /// <br/>- Never log currentPassword, request bodies or verification tokens. No caller-provided redirect URL is accepted.
         /// </remarks>
@@ -26566,8 +26680,8 @@ namespace Kombine.Flex.Portal.Client
         /// <remarks>
         /// Requires a freshly checked active manager, More1, Bank Read and a same-site resource grant.
         /// <br/>            Send an empty JSON object. Recipient, message, sender and tenant cannot be selected by the client.
-        /// <br/>            At most one request per manager/tenant per minute. The existing exact-domain recipient restriction applies;
-        /// <br/>            other valid domains are redirected to the development inbox. The response reports the effective recipient.
+        /// <br/>            At most one request per manager/tenant per minute. Electrolux permits any valid recipient domain. Other tenants apply the exact-domain restriction and
+        /// <br/>            redirect other valid domains to the development inbox. The response reports the effective recipient.
         /// <br/>            202 confirms enqueue only, never provider delivery. Do not automatically retry an uncertain response.
         /// <br/>            Business tenants use Jobs lane Mails (5); Host retains its separate existing outbox.
         /// </remarks>
@@ -43198,6 +43312,30 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// Unlocked installer tag and current owner. Null means no recorded scan in the permitted history.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class InstallerTagReviewResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("installerKid")]
+        public string? InstallerKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("iconKid")]
+        public string? IconKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("tagKid")]
+        public string? TagKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("lastUsedAt")]
+        public System.DateTimeOffset? LastUsedAt { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// One server card; errors contain no transport details.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -46817,7 +46955,7 @@ namespace Kombine.Flex.Portal.Client
     {
 
         /// <summary>
-        /// Effective recipient after applying the existing domain restriction.
+        /// Effective recipient after applying the tenant’s recipient policy.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recipient")]
         public string? Recipient { get; set; } = default!;

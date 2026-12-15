@@ -684,6 +684,14 @@ InstallerTagResponse = TypedDict('InstallerTagResponse', {
     'state': 'str | None',
 }, total=False)
 
+InstallerTagReviewResponse = TypedDict('InstallerTagReviewResponse', {
+    'installerKid': 'str | None',
+    'name': 'str | None',
+    'iconKid': 'str | None',
+    'tagKid': 'str | None',
+    'lastUsedAt': 'str | None',
+}, total=False)
+
 LiveLogCard = TypedDict('LiveLogCard', {
     'server': 'str | None',
     'errorCode': 'str | None',

@@ -1306,6 +1306,24 @@ void main() {
     expect(sends, 1);
   });
 
+  test("wire GetInstallerTagReview", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/installers/tag-review");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+
+      return http.Response(encodeApiJson(<Object?>[<String, Object?>{"installerKid": null, "name": null, "iconKid": null, "tagKid": null, "lastUsedAt": null}]), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getInstallerTagReview();
+    expect(encodeApiJson(result), encodeApiJson(<Object?>[<String, Object?>{"installerKid": null, "name": null, "iconKid": null, "tagKid": null, "lastUsedAt": null}]));
+    expect(sends, 1);
+  });
+
   test("wire GetInstallerActivity", () async {
     var sends = 0;
     final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {

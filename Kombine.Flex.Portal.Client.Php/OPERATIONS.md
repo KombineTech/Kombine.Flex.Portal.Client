@@ -1,7 +1,7 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `fc1f9ad5caed94024caad9ffc409d1c413a3b5caa54da207073b4b3f87a7cce3`).
-265 operations. Business permissions are enforced by the API.
+Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b14192236d2e914e25dddb9d759a638600c4be232a2c2f`).
+266 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
 | --- | --- | --- | --- | --- |
@@ -93,6 +93,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `fc1f9ad5caed94024ca
 | `getInstallerActivity` | `GetInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` | Bearer |
 | `getInstallerCount` | `GetInstallerCount` | GET | `/api/v1/installers/count` | Bearer |
 | `getInstallerExportCount` | `GetInstallerExportCount` | GET | `/api/v1/installers/export-count` | Bearer |
+| `getInstallerTagReview` | `GetInstallerTagReview` | GET | `/api/v1/installers/tag-review` | Bearer |
 | `getInstaller` | `GetInstaller` | GET | `/api/v1/installers/{installerKid}` | Bearer |
 | `getInstallers` | `GetInstallers` | GET | `/api/v1/installers` | Bearer |
 | `getKombineLogoPartsSized` | `GetKombineLogoPartsSized` | GET | `/api/v1/logos/kombine/{parts}/{color}/{width}.svg` | Anonymous |

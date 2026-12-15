@@ -318,6 +318,11 @@ export class PortalClient extends BaseClient {
     return this.send("GetInstallers", {"pageSize": options.pageSize, "cursor": options.cursor, "filter": options.filter, "sort": options.sort, "direction": options.direction, "includeActivationCode": options.includeActivationCode}, undefined, request) as Promise<Models.InstallerDirectoryResponse>;
   }
 
+  /** Up to ten unlocked installer tags with no recorded use or the oldest use in the permitted history. */
+  getInstallerTagReview(request: RequestOptions = {}): Promise<Models.InstallerTagReviewResponse[]> {
+    return this.send("GetInstallerTagReview", {}, undefined, request) as Promise<Models.InstallerTagReviewResponse[]>;
+  }
+
   /** Latest activity at up to ten distinct places for a visible installer, newest first. */
   getInstallerActivity(installerKid: string, request: RequestOptions = {}): Promise<Models.InstallerActivity[]> {
     return this.send("GetInstallerActivity", {"installerKid": installerKid}, undefined, request) as Promise<Models.InstallerActivity[]>;

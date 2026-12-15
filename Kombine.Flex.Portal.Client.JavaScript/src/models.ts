@@ -1183,6 +1183,20 @@ export interface InstallerTagResponse {
   "state"?: string | null;
 }
 
+/** Unlocked installer tag and current owner. Null means no recorded scan in the permitted history. */
+export interface InstallerTagReviewResponse {
+  /** installerKid */
+  "installerKid"?: string | null;
+  /** name */
+  "name"?: string | null;
+  /** iconKid */
+  "iconKid"?: string | null;
+  /** tagKid */
+  "tagKid"?: string | null;
+  /** lastUsedAt */
+  "lastUsedAt"?: string | null;
+}
+
 /** One server card; errors contain no transport details. */
 export interface LiveLogCard {
   /** Fixed server selector. */
@@ -2917,7 +2931,7 @@ export interface ToolTestMailRequest {
 
 /** Confirms only that the fixed test message was queued. */
 export interface ToolTestMailResponse {
-  /** Effective recipient after applying the existing domain restriction. */
+  /** Effective recipient after applying the tenant’s recipient policy. */
   "recipient"?: string | null;
 }
 
