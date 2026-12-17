@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | `AcknowledgeError` | POST | `/api/v1/errors/{errorKid}/acknowledge` |
 | `AddMyManagerWallboard` | POST | `/api/v1/session/me/wallboards` |
+| `AddResourceNote` | POST | `/api/v1/notes/{kid}` |
 | `ApproveWallboardPairing` | POST | `/api/v1/wallboard/pairings/{pairingId}/approve` |
 | `AskPortalAssistant` | POST | `/api/v1/assistant/query` |
 | `ChallengeWallboardDevice` | POST | `/api/v1/wallboard/devices/{deviceId}/challenge` |
@@ -23,6 +24,7 @@
 | `DownloadPortalWindowsPackage` | GET | `/download/windows/{architecture}/{fileName}` |
 | `DownloadUnitDocumentCsv` | GET | `/api/v1/documents/{cycleKid}/table.csv` |
 | `DownloadUnitDocumentXls` | GET | `/api/v1/documents/{cycleKid}/table.xls` |
+| `EditResourceNote` | POST | `/api/v1/notes/{kid}/edit` |
 | `ExecuteBankBookingCommand` | POST | `/api/v1/banks/{bankKid}/bookings/{bookingKid}/commands` |
 | `ExecuteBankUserCommand` | POST | `/api/v1/banks/{bankKid}/users/{userKid}/commands` |
 | `ExportBankAccount` | GET | `/api/v1/banks/{bankKid}/account/export` |
@@ -52,6 +54,7 @@
 | `GetBankLocations` | GET | `/api/v1/banks/{bankKid}/locations` |
 | `GetBankNextUserNumber` | GET | `/api/v1/banks/{bankKid}/users/next-number-after` |
 | `GetBankResidentNumberFormats` | GET | `/api/v1/banks/{bankKid}/resident-number-formats` |
+| `GetBankResidentNumberMismatches` | GET | `/api/v1/banks/{bankKid}/resident-number-formats/mismatches` |
 | `GetBankSettlementPeriod` | GET | `/api/v1/banks/{bankKid}/settlements/{period}` |
 | `GetBankSettlements` | GET | `/api/v1/banks/{bankKid}/settlements` |
 | `GetBankUserActivation` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/activation` |
@@ -65,6 +68,7 @@
 | `GetCameraCaptureContent` | GET | `/api/v1/camera/{id}/content` |
 | `GetCameraCaptures` | GET | `/api/v1/camera` |
 | `GetCameraNearestLocation` | GET | `/api/v1/camera/nearest-location` |
+| `GetCameraNote` | GET | `/api/v1/camera/notes/{media}` |
 | `GetCameraResource` | GET | `/api/v1/camera/resource` |
 | `GetChecklistPeriod` | GET | `/api/v1/settlement-checklist/{periodKid}` |
 | `GetChecklist` | GET | `/api/v1/settlement-checklist` |
@@ -88,6 +92,8 @@
 | `GetIconImageWithBackgroundFromSet` | GET | `/api/v1/icon/{iconSet}/{kid}/{backColor}/{size}.{format}` |
 | `GetIconPresentation` | GET | `/api/v1/icon/presentation` |
 | `GetInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` |
+| `GetInstallerChangeHistory` | GET | `/api/v1/installers/{installerKid}/changes/{locationKid}/history` |
+| `GetInstallerChanges` | GET | `/api/v1/installers/{installerKid}/changes/{locationKid}` |
 | `GetInstallerCount` | GET | `/api/v1/installers/count` |
 | `GetInstallerExportCount` | GET | `/api/v1/installers/export-count` |
 | `GetInstallerTagReview` | GET | `/api/v1/installers/tag-review` |
@@ -167,6 +173,8 @@
 | `GetRecentCameraPhotoMetadata` | GET | `/api/v1/camera/recent/{id}/metadata` |
 | `GetResidentLocationAccessLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` |
 | `GetResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
+| `GetResourceNotePresence` | GET | `/api/v1/notes/presence` |
+| `GetResourceNotes` | GET | `/api/v1/notes/{kid}` |
 | `GetResourceSettingHistory` | GET | `/api/v1/settings/{resourceKid}/{group}/{setting}/history` |
 | `GetResourceSettings` | GET | `/api/v1/settings/{resourceKid}/{group}` |
 | `GetSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
@@ -197,6 +205,7 @@
 | `GetUnitIcons` | GET | `/api/v1/units/icons` |
 | `GetUnitOverview` | GET | `/api/v1/units/{unitKid}` |
 | `GetUnitSettingHistory` | GET | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}/history` |
+| `GetUnitStateHistory` | GET | `/api/v1/units/{unitKid}/groups/states/{group}/{state}/history` |
 | `GetUnitTimelineFields` | GET | `/api/v1/units/{unitKid}/timeline/fields` |
 | `GetUnitTimeline` | GET | `/api/v1/units/{unitKid}/timeline` |
 | `GetUnits` | GET | `/api/v1/units` |
@@ -218,6 +227,8 @@
 | `ListBankResidentImports` | GET | `/api/v1/banks/{bankKid}/users/import/history` |
 | `LoginManager` | POST | `/api/v1/session/login` |
 | `LookupObjectCoordinates` | POST | `/api/v1/addresses/{kid}/lookup` |
+| `MigrateCameraCapture` | POST | `/api/v1/camera/migration` |
+| `MoveCameraCapture` | POST | `/api/v1/camera/move` |
 | `MovePublicWallboardPage` | POST | `/api/v1/session/me/wallboards/public/move-page` |
 | `PrepareCameraCapture` | POST | `/api/v1/camera/prepare` |
 | `PreviewBankResidentImport` | POST | `/api/v1/banks/{bankKid}/users/import/preview` |
@@ -263,6 +274,7 @@
 | `SetObjectCoordinateProvenance` | PUT | `/api/v1/addresses/{kid}/provenance` |
 | `SetObjectCoordinates` | PUT | `/api/v1/addresses/{kid}/coordinates` |
 | `SetServiceProfileField` | POST | `/api/v1/services/{serviceKid}/profile/{field}` |
+| `SetStreetView` | POST | `/api/v1/settings/{resourceKid}/{group}/StreetView` |
 | `SetUnitSetting` | POST | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}` |
 | `StartMyWallboardPlexPlayback` | GET | `/api/v1/session/me/wallboards/plex/start` |
 | `StartWallboardPairing` | POST | `/api/v1/wallboard/pairings` |

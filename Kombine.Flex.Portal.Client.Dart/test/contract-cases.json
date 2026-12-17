@@ -1597,6 +1597,43 @@
     "binary": false
   },
   {
+    "operation": "GetBankResidentNumberMismatches",
+    "dartMethod": "getBankResidentNumberMismatches",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/resident-number-formats/mismatches",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "offset",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentNumberMismatchPage"
+    },
+    "binary": false
+  },
+  {
     "operation": "SearchBanks",
     "dartMethod": "searchBanks",
     "example": null,
@@ -2478,6 +2515,84 @@
       "format": "binary"
     },
     "binary": true
+  },
+  {
+    "operation": "GetCameraNote",
+    "dartMethod": "getCameraNote",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/camera/notes/{media}",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "media",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "resourceKid",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/CameraCaptureItem"
+    },
+    "binary": false
+  },
+  {
+    "operation": "MoveCameraCapture",
+    "dartMethod": "moveCameraCapture",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/camera/move",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [],
+    "body": {
+      "$ref": "#/components/schemas/MoveCameraCaptureRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/CameraSaveResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "MigrateCameraCapture",
+    "dartMethod": "migrateCameraCapture",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/camera/migration",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [],
+    "body": {
+      "$ref": "#/components/schemas/CameraMigrationRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/CameraMigrationResult"
+    },
+    "binary": false
   },
   {
     "operation": "GetChecklist",
@@ -3701,6 +3816,105 @@
     "binary": false
   },
   {
+    "operation": "GetInstallerChanges",
+    "dartMethod": "getInstallerChanges",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/installers/{installerKid}/changes/{locationKid}",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "installerKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "locationKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "after",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/InstallerChangesResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetInstallerChangeHistory",
+    "dartMethod": "getInstallerChangeHistory",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/installers/{installerKid}/changes/{locationKid}/history",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "installerKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "locationKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "beforeMs2000",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      {
+        "name": "beforeUnit",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/InstallerChangeHistoryResponse"
+    },
+    "binary": false
+  },
+  {
     "operation": "GetInstaller",
     "dartMethod": "getInstaller",
     "example": {
@@ -4789,6 +5003,68 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/UnitSettingHistoryResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetUnitStateHistory",
+    "dartMethod": "getUnitStateHistory",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/units/{unitKid}/groups/states/{group}/{state}/history",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "unitKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "state",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "beforeMs2000",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      {
+        "name": "limit",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/UnitStateHistoryResponse"
     },
     "binary": false
   },
@@ -6318,7 +6594,7 @@
         },
         {
           "id": 73,
-          "name": "Map1",
+          "name": "Disp73",
           "iconKid": ""
         },
         {
@@ -6404,6 +6680,11 @@
         {
           "id": 91,
           "name": "UserNumberFormat1",
+          "iconKid": ""
+        },
+        {
+          "id": 92,
+          "name": "Notes",
           "iconKid": ""
         },
         {
@@ -7362,6 +7643,188 @@
     "binary": false
   },
   {
+    "operation": "GetResourceNotePresence",
+    "dartMethod": "getResourceNotePresence",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/notes/presence",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "kid",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "textOnly",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "binary": false
+  },
+  {
+    "operation": "GetResourceNotes",
+    "dartMethod": "getResourceNotes",
+    "example": null,
+    "method": "GET",
+    "path": "api/v1/notes/{kid}",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "kid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "before",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      {
+        "name": "limit",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "textOnly",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "includeChildren",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "beforeLocation",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "beforeUnit",
+        "where": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResourceNotesPage"
+    },
+    "binary": false
+  },
+  {
+    "operation": "AddResourceNote",
+    "dartMethod": "addResourceNote",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/notes/{kid}",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "kid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/AddResourceNoteRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResourceNote"
+    },
+    "binary": false
+  },
+  {
+    "operation": "EditResourceNote",
+    "dartMethod": "editResourceNote",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/notes/{kid}/edit",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "kid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/EditResourceNoteRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResourceNote"
+    },
+    "binary": false
+  },
+  {
     "operation": "GetSettingNavigation",
     "dartMethod": "getSettingNavigation",
     "example": null,
@@ -7521,6 +7984,44 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/BankSettingResponse"
+    },
+    "binary": false
+  },
+  {
+    "operation": "SetStreetView",
+    "dartMethod": "setStreetView",
+    "example": null,
+    "method": "POST",
+    "path": "api/v1/settings/{resourceKid}/{group}/StreetView",
+    "auth": true,
+    "statuses": [
+      200
+    ],
+    "parameters": [
+      {
+        "name": "resourceKid",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/StreetViewRequest"
+    },
+    "bodyRequired": false,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/StreetViewResponse"
     },
     "binary": false
   },

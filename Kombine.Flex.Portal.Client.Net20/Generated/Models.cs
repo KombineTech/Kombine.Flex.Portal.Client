@@ -569,6 +569,21 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Plain text for one new note. The signed manager supplies the author identity.</summary>
+    public sealed class AddResourceNoteRequest
+    {
+        /// <summary>text</summary>
+        [JsonField("text")]
+        public string Text { get { return _Text; } set { _Text = value; } }
+        private string _Text;
+
+        /// <summary>files</summary>
+        [JsonField("files")]
+        public string[] Files { get { return _Files; } set { _Files = value; } }
+        private string[] _Files;
+
+    }
+
     /// <summary>Protected app CPU and memory percentages for the previous 24 hours, without provider identities.</summary>
     public sealed class ApplicationLoadHistoryResponse
     {
@@ -1167,6 +1182,16 @@ namespace Kombine.Flex.Portal.Client.Net20
         public string Sms { get { return _Sms; } set { _Sms = value; } }
         private string _Sms;
 
+        /// <summary>Street address from eSetting.Address, empty when absent.</summary>
+        [JsonField("address")]
+        public string Address { get { return _Address; } set { _Address = value; } }
+        private string _Address;
+
+        /// <summary>Postal code and city from eSetting.Zip, empty when absent.</summary>
+        [JsonField("zip")]
+        public string Zip { get { return _Zip; } set { _Zip = value; } }
+        private string _Zip;
+
         /// <summary>Credential for an active resident, present only on authorized opt-in requests.</summary>
         [JsonField("activationCode")]
         public string ActivationCode { get { return _ActivationCode; } set { _ActivationCode = value; } }
@@ -1419,7 +1444,7 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
-    /// <summary>One authorized capture; all object identifiers are canonical KIDs or opaque API tokens.</summary>
+    /// <summary>Current resource KID, stable captureId and opaque id for authorized content requests. CanMove indicates permission at the source. The API checks both resources on every move.</summary>
     public sealed class CameraCaptureItem
     {
         /// <summary>id</summary>
@@ -1487,6 +1512,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         public string UnitName { get { return _UnitName; } set { _UnitName = value; } }
         private string _UnitName;
 
+        /// <summary>canMove</summary>
+        [JsonField("canMove")]
+        public bool? CanMove { get { return _CanMove; } set { _CanMove = value; } }
+        private bool? _CanMove;
+
     }
 
     /// <summary>One bounded page. A degraded page may omit captures from an unavailable region; refresh from the beginning after recovery.</summary>
@@ -1539,7 +1569,42 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
-    /// <summary>Immutable input for recorded photo, video or a paired Live Photo; tenant and owner are never client parameters.</summary>
+    /// <summary>Leave expectedCaptureId null to preview the next immutable legacy item without writing.</summary>
+    public sealed class CameraMigrationRequest
+    {
+        /// <summary>cursor</summary>
+        [JsonField("cursor")]
+        public string Cursor { get { return _Cursor; } set { _Cursor = value; } }
+        private string _Cursor;
+
+        /// <summary>expectedCaptureId</summary>
+        [JsonField("expectedCaptureId")]
+        public string ExpectedCaptureId { get { return _ExpectedCaptureId; } set { _ExpectedCaptureId = value; } }
+        private string _ExpectedCaptureId;
+
+    }
+
+    /// <summary>Complete indicates a verified copy with a Log8 binding. A null nextCursor ends the inventory.</summary>
+    public sealed class CameraMigrationResult
+    {
+        /// <summary>captureId</summary>
+        [JsonField("captureId")]
+        public string CaptureId { get { return _CaptureId; } set { _CaptureId = value; } }
+        private string _CaptureId;
+
+        /// <summary>complete</summary>
+        [JsonField("complete")]
+        public bool? Complete { get { return _Complete; } set { _Complete = value; } }
+        private bool? _Complete;
+
+        /// <summary>nextCursor</summary>
+        [JsonField("nextCursor")]
+        public string NextCursor { get { return _NextCursor; } set { _NextCursor = value; } }
+        private string _NextCursor;
+
+    }
+
+    /// <summary>Immutable input for a photo, video or paired Live Photo. Optional text adds a note of 1–1000 characters to the capture. For an image attached to a text note, set noteAttachment and omit text. Tenant and owner come from the authenticated manager session.</summary>
     public sealed class CameraPrepareRequest
     {
         /// <summary>resourceKid</summary>
@@ -1592,15 +1657,35 @@ namespace Kombine.Flex.Portal.Client.Net20
         public string MotionSha256 { get { return _MotionSha256; } set { _MotionSha256 = value; } }
         private string _MotionSha256;
 
+        /// <summary>text</summary>
+        [JsonField("text")]
+        public string Text { get { return _Text; } set { _Text = value; } }
+        private string _Text;
+
+        /// <summary>noteAttachment</summary>
+        [JsonField("noteAttachment")]
+        public bool? NoteAttachment { get { return _NoteAttachment; } set { _NoteAttachment = value; } }
+        private bool? _NoteAttachment;
+
     }
 
-    /// <summary>Opaque signed ticket; retry with this exact token and unchanged original bytes.</summary>
+    /// <summary>Opaque signed ticket. Check textBound for captions or attachmentBound for note attachments before uploading. Retry with this exact token and unchanged original bytes.</summary>
     public sealed class CameraPrepareResponse
     {
         /// <summary>uploadToken</summary>
         [JsonField("uploadToken")]
         public string UploadToken { get { return _UploadToken; } set { _UploadToken = value; } }
         private string _UploadToken;
+
+        /// <summary>textBound</summary>
+        [JsonField("textBound")]
+        public bool? TextBound { get { return _TextBound; } set { _TextBound = value; } }
+        private bool? _TextBound;
+
+        /// <summary>attachmentBound</summary>
+        [JsonField("attachmentBound")]
+        public bool? AttachmentBound { get { return _AttachmentBound; } set { _AttachmentBound = value; } }
+        private bool? _AttachmentBound;
 
     }
 
@@ -1639,7 +1724,7 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
-    /// <summary>A complete media set exists in at least one region; the second copy continues independently.</summary>
+    /// <summary>Stable capture GUID (32 hex digits) and resource KID. A 200 response confirms a save or move. A 202 upload response acknowledges staging only. Poll ConfirmCameraCapture with the same ticket.</summary>
     public sealed class CameraSaveResponse
     {
         /// <summary>captureId</summary>
@@ -2099,6 +2184,26 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Replacement text and the ms2000 of the note version the manager read.</summary>
+    public sealed class EditResourceNoteRequest
+    {
+        /// <summary>text</summary>
+        [JsonField("text")]
+        public string Text { get { return _Text; } set { _Text = value; } }
+        private string _Text;
+
+        /// <summary>expectedMs2000</summary>
+        [JsonField("expectedMs2000")]
+        public long? ExpectedMs2000 { get { return _ExpectedMs2000; } set { _ExpectedMs2000 = value; } }
+        private long? _ExpectedMs2000;
+
+        /// <summary>files</summary>
+        [JsonField("files")]
+        public string[] Files { get { return _Files; } set { _Files = value; } }
+        private string[] _Files;
+
+    }
+
     /// <summary>Previous UTC day's total; Bytes is an unsigned decimal string to preserve uint64 precision.</summary>
     public sealed class HostingBandwidth
     {
@@ -2269,6 +2374,81 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Newest first. Pass both continuation values to request the next page.</summary>
+    public sealed class InstallerChangeHistoryResponse
+    {
+        /// <summary>items</summary>
+        [JsonField("items")]
+        public InstallerChangeItem[] Items { get { return _Items; } set { _Items = value; } }
+        private InstallerChangeItem[] _Items;
+
+        /// <summary>nextBeforeMs2000</summary>
+        [JsonField("nextBeforeMs2000")]
+        public long? NextBeforeMs2000 { get { return _NextBeforeMs2000; } set { _NextBeforeMs2000 = value; } }
+        private long? _NextBeforeMs2000;
+
+        /// <summary>nextBeforeUnit</summary>
+        [JsonField("nextBeforeUnit")]
+        public int? NextBeforeUnit { get { return _NextBeforeUnit; } set { _NextBeforeUnit = value; } }
+        private int? _NextBeforeUnit;
+
+    }
+
+    /// <summary>One installer write. A null Previous means no previous value is available within the permitted history.</summary>
+    public sealed class InstallerChangeItem
+    {
+        /// <summary>unitId</summary>
+        [JsonField("unitId")]
+        public int? UnitId { get { return _UnitId; } set { _UnitId = value; } }
+        private int? _UnitId;
+
+        /// <summary>setting</summary>
+        [JsonField("setting")]
+        public string Setting { get { return _Setting; } set { _Setting = value; } }
+        private string _Setting;
+
+        /// <summary>changedUtc ISO 8601 text, sent unchanged.</summary>
+        [JsonField("changedUtc")]
+        public string ChangedUtc { get { return _ChangedUtc; } set { _ChangedUtc = value; } }
+        private string _ChangedUtc;
+
+        /// <summary>previous</summary>
+        [JsonField("previous")]
+        public string Previous { get { return _Previous; } set { _Previous = value; } }
+        private string _Previous;
+
+        /// <summary>current</summary>
+        [JsonField("current")]
+        public string Current { get { return _Current; } set { _Current = value; } }
+        private string _Current;
+
+        /// <summary>targetKid</summary>
+        [JsonField("targetKid")]
+        public string TargetKid { get { return _TargetKid; } set { _TargetKid = value; } }
+        private string _TargetKid;
+
+        /// <summary>settingGroup</summary>
+        [JsonField("settingGroup")]
+        public string SettingGroup { get { return _SettingGroup; } set { _SettingGroup = value; } }
+        private string _SettingGroup;
+
+    }
+
+    /// <summary>Continue with NextAfter even if this page contained only hidden fields.</summary>
+    public sealed class InstallerChangesResponse
+    {
+        /// <summary>items</summary>
+        [JsonField("items")]
+        public InstallerFieldChange[] Items { get { return _Items; } set { _Items = value; } }
+        private InstallerFieldChange[] _Items;
+
+        /// <summary>nextAfter</summary>
+        [JsonField("nextAfter")]
+        public long? NextAfter { get { return _NextAfter; } set { _NextAfter = value; } }
+        private long? _NextAfter;
+
+    }
+
     /// <summary>Authorized installer details and display hints for icon editing. Hints never authorize writes.</summary>
     public sealed class InstallerDetailsResponse
     {
@@ -2396,6 +2576,31 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("nextCursor")]
         public string NextCursor { get { return _NextCursor; } set { _NextCursor = value; } }
         private string _NextCursor;
+
+    }
+
+    /// <summary>One visible field, grouped by unit (zero for location) within the surveillance window.</summary>
+    public sealed class InstallerFieldChange
+    {
+        /// <summary>unitId</summary>
+        [JsonField("unitId")]
+        public int? UnitId { get { return _UnitId; } set { _UnitId = value; } }
+        private int? _UnitId;
+
+        /// <summary>setting</summary>
+        [JsonField("setting")]
+        public string Setting { get { return _Setting; } set { _Setting = value; } }
+        private string _Setting;
+
+        /// <summary>count</summary>
+        [JsonField("count")]
+        public long? Count { get { return _Count; } set { _Count = value; } }
+        private long? _Count;
+
+        /// <summary>latestUtc ISO 8601 text, sent unchanged.</summary>
+        [JsonField("latestUtc")]
+        public string LatestUtc { get { return _LatestUtc; } set { _LatestUtc = value; } }
+        private string _LatestUtc;
 
     }
 
@@ -4369,6 +4574,26 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Use the current opaque item id and two canonical resource KIDs on this site.</summary>
+    public sealed class MoveCameraCaptureRequest
+    {
+        /// <summary>id</summary>
+        [JsonField("id")]
+        public string Id { get { return _Id; } set { _Id = value; } }
+        private string _Id;
+
+        /// <summary>fromResourceKid</summary>
+        [JsonField("fromResourceKid")]
+        public string FromResourceKid { get { return _FromResourceKid; } set { _FromResourceKid = value; } }
+        private string _FromResourceKid;
+
+        /// <summary>toResourceKid</summary>
+        [JsonField("toResourceKid")]
+        public string ToResourceKid { get { return _ToResourceKid; } set { _ToResourceKid = value; } }
+        private string _ToResourceKid;
+
+    }
+
     /// <summary>Moves one committed page between public and private layouts. Indexes are zero-based and bound to both revisions. ToPublic selects publication; SourceDisplayId then selects the private source instead of TargetDisplayId.</summary>
     public sealed class MovePublicWallboardPageRequest
     {
@@ -5509,6 +5734,136 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Visible resident whose stored number matches neither configured format.</summary>
+    public sealed class ResidentNumberMismatch
+    {
+        /// <summary>kid</summary>
+        [JsonField("kid")]
+        public string Kid { get { return _Kid; } set { _Kid = value; } }
+        private string _Kid;
+
+        /// <summary>number</summary>
+        [JsonField("number")]
+        public string Number { get { return _Number; } set { _Number = value; } }
+        private string _Number;
+
+        /// <summary>name</summary>
+        [JsonField("name")]
+        public string Name { get { return _Name; } set { _Name = value; } }
+        private string _Name;
+
+    }
+
+    /// <summary>Up to 50 non-deleted residents in number order and the matching format revision.</summary>
+    public sealed class ResidentNumberMismatchPage
+    {
+        /// <summary>revision</summary>
+        [JsonField("revision")]
+        public string Revision { get { return _Revision; } set { _Revision = value; } }
+        private string _Revision;
+
+        /// <summary>total</summary>
+        [JsonField("total")]
+        public int? Total { get { return _Total; } set { _Total = value; } }
+        private int? _Total;
+
+        /// <summary>items</summary>
+        [JsonField("items")]
+        public ResidentNumberMismatch[] Items { get { return _Items; } set { _Items = value; } }
+        private ResidentNumberMismatch[] _Items;
+
+    }
+
+    /// <summary>ResourceNote</summary>
+    public sealed class ResourceNote
+    {
+        /// <summary>ms2000</summary>
+        [JsonField("ms2000")]
+        public long? Ms2000 { get { return _Ms2000; } set { _Ms2000 = value; } }
+        private long? _Ms2000;
+
+        /// <summary>author</summary>
+        [JsonField("author")]
+        public string Author { get { return _Author; } set { _Author = value; } }
+        private string _Author;
+
+        /// <summary>text</summary>
+        [JsonField("text")]
+        public string Text { get { return _Text; } set { _Text = value; } }
+        private string _Text;
+
+        /// <summary>authorIconKid</summary>
+        [JsonField("authorIconKid")]
+        public string AuthorIconKid { get { return _AuthorIconKid; } set { _AuthorIconKid = value; } }
+        private string _AuthorIconKid;
+
+        /// <summary>media</summary>
+        [JsonField("media")]
+        public string Media { get { return _Media; } set { _Media = value; } }
+        private string _Media;
+
+        /// <summary>noteId</summary>
+        [JsonField("noteId")]
+        public int? NoteId { get { return _NoteId; } set { _NoteId = value; } }
+        private int? _NoteId;
+
+        /// <summary>canEdit</summary>
+        [JsonField("canEdit")]
+        public bool? CanEdit { get { return _CanEdit; } set { _CanEdit = value; } }
+        private bool? _CanEdit;
+
+        /// <summary>files</summary>
+        [JsonField("files")]
+        public string[] Files { get { return _Files; } set { _Files = value; } }
+        private string[] _Files;
+
+        /// <summary>scopeName</summary>
+        [JsonField("scopeName")]
+        public string ScopeName { get { return _ScopeName; } set { _ScopeName = value; } }
+        private string _ScopeName;
+
+        /// <summary>scopeKid</summary>
+        [JsonField("scopeKid")]
+        public string ScopeKid { get { return _ScopeKid; } set { _ScopeKid = value; } }
+        private string _ScopeKid;
+
+    }
+
+    /// <summary>ResourceNotesPage</summary>
+    public sealed class ResourceNotesPage
+    {
+        /// <summary>items</summary>
+        [JsonField("items")]
+        public ResourceNote[] Items { get { return _Items; } set { _Items = value; } }
+        private ResourceNote[] _Items;
+
+        /// <summary>nextBefore</summary>
+        [JsonField("nextBefore")]
+        public long? NextBefore { get { return _NextBefore; } set { _NextBefore = value; } }
+        private long? _NextBefore;
+
+        /// <summary>canWrite</summary>
+        [JsonField("canWrite")]
+        public bool? CanWrite { get { return _CanWrite; } set { _CanWrite = value; } }
+        private bool? _CanWrite;
+
+        /// <summary>canAttach</summary>
+        [JsonField("canAttach")]
+        public bool? CanAttach { get { return _CanAttach; } set { _CanAttach = value; } }
+        private bool? _CanAttach;
+
+        /// <summary>nextLocation</summary>
+        [JsonField("nextLocation")]
+        public int? NextLocation { get { return _NextLocation; } set { _NextLocation = value; } }
+        private int? _NextLocation;
+
+        /// <summary>nextUnit</summary>
+        [JsonField("nextUnit")]
+        public int? NextUnit { get { return _NextUnit; } set { _NextUnit = value; } }
+        private int? _NextUnit;
+
+    }
+
     /// <summary>Catalog groups and current settings for a single authorized bank or location.</summary>
     public sealed class ResourceSettingsResponse
     {
@@ -5832,6 +6187,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         public Dictionary<string, string[]> Units { get { return _Units; } set { _Units = value; } }
         private Dictionary<string, string[]> _Units;
 
+        /// <summary>unitStates</summary>
+        [JsonField("unitStates")]
+        public Dictionary<string, string[]> UnitStates { get { return _UnitStates; } set { _UnitStates = value; } }
+        private Dictionary<string, string[]> _UnitStates;
+
     }
 
     /// <summary>Reconciled totals and supported formats for a closed settlement period.</summary>
@@ -5971,6 +6331,26 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("publicKey")]
         public string PublicKey { get { return _PublicKey; } set { _PublicKey = value; } }
         private string _PublicKey;
+
+    }
+
+    /// <summary>Five required camera setting names mapped to their values and expected revisions.</summary>
+    public sealed class StreetViewRequest
+    {
+        /// <summary>fields</summary>
+        [JsonField("fields")]
+        public Dictionary<string, UnitSettingRequest> Fields { get { return _Fields; } set { _Fields = value; } }
+        private Dictionary<string, UnitSettingRequest> _Fields;
+
+    }
+
+    /// <summary>Confirmed heading, pitch, zoom, camera latitude and camera longitude, in that order.</summary>
+    public sealed class StreetViewResponse
+    {
+        /// <summary>items</summary>
+        [JsonField("items")]
+        public BankSettingResponse[] Items { get { return _Items; } set { _Items = value; } }
+        private BankSettingResponse[] _Items;
 
     }
 
@@ -6891,6 +7271,11 @@ namespace Kombine.Flex.Portal.Client.Net20
         public string Pattern { get { return _Pattern; } set { _Pattern = value; } }
         private string _Pattern;
 
+        /// <summary>createOnly</summary>
+        [JsonField("createOnly")]
+        public bool? CreateOnly { get { return _CreateOnly; } set { _CreateOnly = value; } }
+        private bool? _CreateOnly;
+
     }
 
     /// <summary>The authorized unit and one catalog-defined group, with read-only stored values.</summary>
@@ -7195,6 +7580,51 @@ namespace Kombine.Flex.Portal.Client.Net20
         [JsonField("changedBy")]
         public UnitSettingEditorResponse ChangedBy { get { return _ChangedBy; } set { _ChangedBy = value; } }
         private UnitSettingEditorResponse _ChangedBy;
+
+    }
+
+    /// <summary>One reported value and its original Log4 timestamp.</summary>
+    public sealed class UnitStateHistoryItem
+    {
+        /// <summary>value</summary>
+        [JsonField("value")]
+        public string Value { get { return _Value; } set { _Value = value; } }
+        private string _Value;
+
+        /// <summary>ms2000</summary>
+        [JsonField("ms2000")]
+        public long? Ms2000 { get { return _Ms2000; } set { _Ms2000 = value; } }
+        private long? _Ms2000;
+
+    }
+
+    /// <summary>Read-only state history for one unit, newest values first.</summary>
+    public sealed class UnitStateHistoryResponse
+    {
+        /// <summary>unitKid</summary>
+        [JsonField("unitKid")]
+        public string UnitKid { get { return _UnitKid; } set { _UnitKid = value; } }
+        private string _UnitKid;
+
+        /// <summary>group</summary>
+        [JsonField("group")]
+        public string Group { get { return _Group; } set { _Group = value; } }
+        private string _Group;
+
+        /// <summary>state</summary>
+        [JsonField("state")]
+        public string State { get { return _State; } set { _State = value; } }
+        private string _State;
+
+        /// <summary>items</summary>
+        [JsonField("items")]
+        public UnitStateHistoryItem[] Items { get { return _Items; } set { _Items = value; } }
+        private UnitStateHistoryItem[] _Items;
+
+        /// <summary>nextBeforeMs2000</summary>
+        [JsonField("nextBeforeMs2000")]
+        public long? NextBeforeMs2000 { get { return _NextBeforeMs2000; } set { _NextBeforeMs2000 = value; } }
+        private long? _NextBeforeMs2000;
 
     }
 
@@ -10063,6 +10493,15 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Optional query/header parameters for GetBankResidentNumberMismatches. Null values use API defaults.</summary>
+    public sealed class GetBankResidentNumberMismatchesOptions
+    {
+        /// <summary>offset</summary>
+        public int? Offset { get { return _Offset; } set { _Offset = value; } }
+        private int? _Offset;
+
+    }
+
     /// <summary>Optional query/header parameters for SearchBanks. Null values use API defaults.</summary>
     public sealed class SearchBanksOptions
     {
@@ -10280,6 +10719,15 @@ namespace Kombine.Flex.Portal.Client.Net20
         /// <summary>Optional single byte range, for example bytes=0-1023. Valid ranges return 206; invalid ranges return 416.</summary>
         public string Range { get { return _Range; } set { _Range = value; } }
         private string _Range;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetCameraNote. Null values use API defaults.</summary>
+    public sealed class GetCameraNoteOptions
+    {
+        /// <summary>resourceKid</summary>
+        public string ResourceKid { get { return _ResourceKid; } set { _ResourceKid = value; } }
+        private string _ResourceKid;
 
     }
 
@@ -10559,6 +11007,28 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Optional query/header parameters for GetInstallerChanges. Null values use API defaults.</summary>
+    public sealed class GetInstallerChangesOptions
+    {
+        /// <summary>after</summary>
+        public long? After { get { return _After; } set { _After = value; } }
+        private long? _After;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetInstallerChangeHistory. Null values use API defaults.</summary>
+    public sealed class GetInstallerChangeHistoryOptions
+    {
+        /// <summary>beforeMs2000</summary>
+        public long? BeforeMs2000 { get { return _BeforeMs2000; } set { _BeforeMs2000 = value; } }
+        private long? _BeforeMs2000;
+
+        /// <summary>beforeUnit</summary>
+        public int? BeforeUnit { get { return _BeforeUnit; } set { _BeforeUnit = value; } }
+        private int? _BeforeUnit;
+
+    }
+
     /// <summary>Optional query/header parameters for GetBankLocationCreation. Null values use API defaults.</summary>
     public sealed class GetBankLocationCreationOptions
     {
@@ -10757,6 +11227,19 @@ namespace Kombine.Flex.Portal.Client.Net20
 
     }
 
+    /// <summary>Optional query/header parameters for GetUnitStateHistory. Null values use API defaults.</summary>
+    public sealed class GetUnitStateHistoryOptions
+    {
+        /// <summary>beforeMs2000</summary>
+        public long? BeforeMs2000 { get { return _BeforeMs2000; } set { _BeforeMs2000 = value; } }
+        private long? _BeforeMs2000;
+
+        /// <summary>limit</summary>
+        public int? Limit { get { return _Limit; } set { _Limit = value; } }
+        private int? _Limit;
+
+    }
+
     /// <summary>Optional query/header parameters for GetUnitIcons. Null values use API defaults.</summary>
     public sealed class GetUnitIconsOptions
     {
@@ -10937,6 +11420,48 @@ namespace Kombine.Flex.Portal.Client.Net20
         /// <summary>Optional 64-character hexadecimal public revision. If unchanged, wait for a public commit or at most eight seconds, then reread and apply the anonymous projection. Invalid revisions return 400; watch capacity is bounded (429).</summary>
         public string After { get { return _After; } set { _After = value; } }
         private string _After;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetResourceNotePresence. Null values use API defaults.</summary>
+    public sealed class GetResourceNotePresenceOptions
+    {
+        /// <summary>kid</summary>
+        public string[] Kid { get { return _Kid; } set { _Kid = value; } }
+        private string[] _Kid;
+
+        /// <summary>textOnly</summary>
+        public bool? TextOnly { get { return _TextOnly; } set { _TextOnly = value; } }
+        private bool? _TextOnly;
+
+    }
+
+    /// <summary>Optional query/header parameters for GetResourceNotes. Null values use API defaults.</summary>
+    public sealed class GetResourceNotesOptions
+    {
+        /// <summary>before</summary>
+        public long? Before { get { return _Before; } set { _Before = value; } }
+        private long? _Before;
+
+        /// <summary>limit</summary>
+        public int? Limit { get { return _Limit; } set { _Limit = value; } }
+        private int? _Limit;
+
+        /// <summary>textOnly</summary>
+        public bool? TextOnly { get { return _TextOnly; } set { _TextOnly = value; } }
+        private bool? _TextOnly;
+
+        /// <summary>includeChildren</summary>
+        public bool? IncludeChildren { get { return _IncludeChildren; } set { _IncludeChildren = value; } }
+        private bool? _IncludeChildren;
+
+        /// <summary>beforeLocation</summary>
+        public int? BeforeLocation { get { return _BeforeLocation; } set { _BeforeLocation = value; } }
+        private int? _BeforeLocation;
+
+        /// <summary>beforeUnit</summary>
+        public int? BeforeUnit { get { return _BeforeUnit; } set { _BeforeUnit = value; } }
+        private int? _BeforeUnit;
 
     }
 

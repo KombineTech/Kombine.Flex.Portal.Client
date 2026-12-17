@@ -1,3 +1,5 @@
+La versión 0.38.9 incorpora la comprobación de números de residentes, notas, gestión de archivos de cámara, actividad de instaladores, historial de estados de unidades y ajustes de Street View.
+
 Versión 0.38.8 añade la consulta autorizada de fichas de instaladores.
 
 La versión 0.38.7 actualiza la dependencia de .NET Standard a System.Text.Json 10.0.16 con la corrección de seguridad.

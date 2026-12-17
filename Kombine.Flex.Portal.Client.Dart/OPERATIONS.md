@@ -1,6 +1,6 @@
 # Portal Dart operations
 
-266 operations. OpenAPI SHA-256: `c3925d24b58f8ad3e14f1e6b86ada6654742270b88d3d2c714931f2e0c8bf4ca`.
+278 operations. OpenAPI SHA-256: `52524b58a5b44760c6c54c44b4bd85def512672a0fd0e2447950ccac7c7a731e`.
 
 | Stable operation ID | Dart method | HTTP | Path |
 | --- | --- | --- | --- |
@@ -30,6 +30,7 @@
 | `GetBankLocations` | `getBankLocations` | GET | `/api/v1/banks/{bankKid}/locations` |
 | `GetBankResidentNumberFormats` | `getBankResidentNumberFormats` | GET | `/api/v1/banks/{bankKid}/resident-number-formats` |
 | `SetBankResidentNumberFormats` | `setBankResidentNumberFormats` | PUT | `/api/v1/banks/{bankKid}/resident-number-formats` |
+| `GetBankResidentNumberMismatches` | `getBankResidentNumberMismatches` | GET | `/api/v1/banks/{bankKid}/resident-number-formats/mismatches` |
 | `SearchBanks` | `searchBanks` | GET | `/api/v1/search/banks` |
 | `SearchBankActivation` | `searchBankActivation` | GET | `/api/v1/search/bank-activation` |
 | `GetSearchBank` | `getSearchBank` | GET | `/api/v1/search/banks/{bankKid}` |
@@ -49,6 +50,9 @@
 | `ConfirmCameraCapture` | `confirmCameraCapture` | POST | `/api/v1/camera/confirmation` |
 | `GetCameraCaptureContent` | `getCameraCaptureContent` | GET | `/api/v1/camera/{id}/content` |
 | `GetRecentCameraPhotoMetadata` | `getRecentCameraPhotoMetadata` | GET | `/api/v1/camera/recent/{id}/metadata` |
+| `GetCameraNote` | `getCameraNote` | GET | `/api/v1/camera/notes/{media}` |
+| `MoveCameraCapture` | `moveCameraCapture` | POST | `/api/v1/camera/move` |
+| `MigrateCameraCapture` | `migrateCameraCapture` | POST | `/api/v1/camera/migration` |
 | `GetChecklist` | `getChecklist` | GET | `/api/v1/settlement-checklist` |
 | `GetChecklistPeriod` | `getChecklistPeriod` | GET | `/api/v1/settlement-checklist/{periodKid}` |
 | `GetMyWallboardDatabaseLoadHistory` | `getMyWallboardDatabaseLoadHistory` | GET | `/api/v1/session/me/wallboards/database-load-history` |
@@ -69,6 +73,8 @@
 | `GetInstallers` | `getInstallers` | GET | `/api/v1/installers` |
 | `GetInstallerTagReview` | `getInstallerTagReview` | GET | `/api/v1/installers/tag-review` |
 | `GetInstallerActivity` | `getInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` |
+| `GetInstallerChanges` | `getInstallerChanges` | GET | `/api/v1/installers/{installerKid}/changes/{locationKid}` |
+| `GetInstallerChangeHistory` | `getInstallerChangeHistory` | GET | `/api/v1/installers/{installerKid}/changes/{locationKid}/history` |
 | `GetInstaller` | `getInstaller` | GET | `/api/v1/installers/{installerKid}` |
 | `GetLiveLogs` | `getLiveLogs` | GET | `/api/v1/diagnostics/live-logs` |
 | `CreateBankLocation` | `createBankLocation` | POST | `/api/v1/banks/{bankKid}/location-creation` |
@@ -90,6 +96,7 @@
 | `GetUnitOverview` | `getUnitOverview` | GET | `/api/v1/units/{unitKid}` |
 | `GetUnitGroup` | `getUnitGroup` | GET | `/api/v1/units/{unitKid}/groups/{kind}/{group}` |
 | `GetUnitSettingHistory` | `getUnitSettingHistory` | GET | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}/history` |
+| `GetUnitStateHistory` | `getUnitStateHistory` | GET | `/api/v1/units/{unitKid}/groups/states/{group}/{state}/history` |
 | `GetUnitIcons` | `getUnitIcons` | GET | `/api/v1/units/icons` |
 | `GetLocationIcons` | `getLocationIcons` | GET | `/api/v1/locations/icons` |
 | `GetLocationOpeningHours` | `getLocationOpeningHours` | GET | `/api/v1/locations/{locationKid}/opening-hours` |
@@ -137,10 +144,15 @@
 | `ConfirmMyManagerEmail` | `confirmMyManagerEmail` | POST | `/api/v1/session/me/email-confirmation` |
 | `ChangeMyManagerPassword` | `changeMyManagerPassword` | POST | `/api/v1/session/me/password` |
 | `GetPublicWallboard` | `getPublicWallboard` | GET | `/api/v1/public/wallboard` |
+| `GetResourceNotePresence` | `getResourceNotePresence` | GET | `/api/v1/notes/presence` |
+| `GetResourceNotes` | `getResourceNotes` | GET | `/api/v1/notes/{kid}` |
+| `AddResourceNote` | `addResourceNote` | POST | `/api/v1/notes/{kid}` |
+| `EditResourceNote` | `editResourceNote` | POST | `/api/v1/notes/{kid}/edit` |
 | `GetSettingNavigation` | `getSettingNavigation` | GET | `/api/v1/settings/navigation` |
 | `GetResourceSettings` | `getResourceSettings` | GET | `/api/v1/settings/{resourceKid}/{group}` |
 | `GetResourceSettingHistory` | `getResourceSettingHistory` | GET | `/api/v1/settings/{resourceKid}/{group}/{setting}/history` |
 | `SetBankSetting` | `setBankSetting` | POST | `/api/v1/settings/{resourceKid}/{group}/{setting}` |
+| `SetStreetView` | `setStreetView` | POST | `/api/v1/settings/{resourceKid}/{group}/StreetView` |
 | `GetServiceExportCount` | `getServiceExportCount` | GET | `/api/v1/services/export-count` |
 | `GetServices` | `getServices` | GET | `/api/v1/services` |
 | `GetServiceCount` | `getServiceCount` | GET | `/api/v1/services/count` |

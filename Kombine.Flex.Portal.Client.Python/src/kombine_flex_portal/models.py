@@ -155,6 +155,11 @@ ActiveUnitCountResponse = TypedDict('ActiveUnitCountResponse', {
     'iconKid': 'str | None',
 }, total=False)
 
+AddResourceNoteRequest = TypedDict('AddResourceNoteRequest', {
+    'text': Required['str | None'],
+    'files': 'list[str] | None',
+}, total=False)
+
 ApplicationLoadHistoryResponse = TypedDict('ApplicationLoadHistoryResponse', {
     'fromUtc': 'str',
     'toUtc': 'str',
@@ -317,6 +322,8 @@ BankUserResponse = TypedDict('BankUserResponse', {
     'attributes': 'list[UserAttributeResponse] | None',
     'email': 'str | None',
     'sms': 'str | None',
+    'address': 'str | None',
+    'zip': 'str | None',
     'activationCode': 'str | None',
     'iconKid': 'str | None',
 }, total=False)
@@ -397,6 +404,7 @@ CameraCaptureItem = TypedDict('CameraCaptureItem', {
     'bankName': 'str | None',
     'locationName': 'str | None',
     'unitName': 'str | None',
+    'canMove': 'bool',
 }, total=False)
 
 CameraCapturePage = TypedDict('CameraCapturePage', {
@@ -415,6 +423,17 @@ CameraConfirmationResponse = TypedDict('CameraConfirmationResponse', {
     'processingPercent': 'int | None',
 }, total=False)
 
+CameraMigrationRequest = TypedDict('CameraMigrationRequest', {
+    'cursor': 'str | None',
+    'expectedCaptureId': 'str | None',
+}, total=False)
+
+CameraMigrationResult = TypedDict('CameraMigrationResult', {
+    'captureId': 'str | None',
+    'complete': 'bool',
+    'nextCursor': 'str | None',
+}, total=False)
+
 CameraPrepareRequest = TypedDict('CameraPrepareRequest', {
     'resourceKid': 'str | None',
     'kind': 'str | None',
@@ -426,10 +445,14 @@ CameraPrepareRequest = TypedDict('CameraPrepareRequest', {
     'sensorData': 'Any',
     'motionLength': 'int | None',
     'motionSha256': 'str | None',
+    'text': 'str | None',
+    'noteAttachment': 'bool',
 }, total=False)
 
 CameraPrepareResponse = TypedDict('CameraPrepareResponse', {
     'uploadToken': 'str | None',
+    'textBound': 'bool',
+    'attachmentBound': 'bool',
 }, total=False)
 
 CameraResourceResponse = TypedDict('CameraResourceResponse', {
@@ -569,6 +592,12 @@ DocumentUnitOption = TypedDict('DocumentUnitOption', {
     'unitType': 'int | None',
 }, total=False)
 
+EditResourceNoteRequest = TypedDict('EditResourceNoteRequest', {
+    'text': Required['str | None'],
+    'expectedMs2000': Required['int'],
+    'files': 'list[str] | None',
+}, total=False)
+
 HostingBandwidth = TypedDict('HostingBandwidth', {
     'dateUtc': 'str',
     'bytes': 'str | None',
@@ -617,6 +646,27 @@ InstallerActivity = TypedDict('InstallerActivity', {
     'activeAtUtc': 'str',
 }, total=False)
 
+InstallerChangeHistoryResponse = TypedDict('InstallerChangeHistoryResponse', {
+    'items': 'list[InstallerChangeItem] | None',
+    'nextBeforeMs2000': 'int | None',
+    'nextBeforeUnit': 'int | None',
+}, total=False)
+
+InstallerChangeItem = TypedDict('InstallerChangeItem', {
+    'unitId': 'int',
+    'setting': 'str | None',
+    'changedUtc': 'str',
+    'previous': 'str | None',
+    'current': 'str | None',
+    'targetKid': 'str | None',
+    'settingGroup': 'str | None',
+}, total=False)
+
+InstallerChangesResponse = TypedDict('InstallerChangesResponse', {
+    'items': 'list[InstallerFieldChange] | None',
+    'nextAfter': 'int | None',
+}, total=False)
+
 InstallerDetailsResponse = TypedDict('InstallerDetailsResponse', {
     'installer': 'InstallerDirectoryItem',
     'canEditIcon': 'bool',
@@ -647,6 +697,13 @@ InstallerDirectoryItem = TypedDict('InstallerDirectoryItem', {
 InstallerDirectoryResponse = TypedDict('InstallerDirectoryResponse', {
     'items': 'list[InstallerDirectoryItem] | None',
     'nextCursor': 'str | None',
+}, total=False)
+
+InstallerFieldChange = TypedDict('InstallerFieldChange', {
+    'unitId': 'int',
+    'setting': 'str | None',
+    'count': 'int',
+    'latestUtc': 'str',
 }, total=False)
 
 InstallerIconRequest = TypedDict('InstallerIconRequest', {
@@ -1179,6 +1236,12 @@ ManagerThemeResponse = TypedDict('ManagerThemeResponse', {
     'themeMode': 'EThemeMode',
 }, total=False)
 
+MoveCameraCaptureRequest = TypedDict('MoveCameraCaptureRequest', {
+    'id': 'str | None',
+    'fromResourceKid': 'str | None',
+    'toResourceKid': 'str | None',
+}, total=False)
+
 MovePublicWallboardPageRequest = TypedDict('MovePublicWallboardPageRequest', {
     'revision': 'str | None',
     'publicRevision': 'str | None',
@@ -1499,6 +1562,40 @@ ResidentNumberFormatPart = TypedDict('ResidentNumberFormatPart', {
     'step': 'int',
 }, total=False)
 
+ResidentNumberMismatch = TypedDict('ResidentNumberMismatch', {
+    'kid': 'str | None',
+    'number': 'str | None',
+    'name': 'str | None',
+}, total=False)
+
+ResidentNumberMismatchPage = TypedDict('ResidentNumberMismatchPage', {
+    'revision': 'str | None',
+    'total': 'int',
+    'items': 'list[ResidentNumberMismatch] | None',
+}, total=False)
+
+ResourceNote = TypedDict('ResourceNote', {
+    'ms2000': 'int',
+    'author': 'str | None',
+    'text': 'str | None',
+    'authorIconKid': 'str | None',
+    'media': 'str | None',
+    'noteId': 'int | None',
+    'canEdit': 'bool',
+    'files': 'list[str] | None',
+    'scopeName': 'str | None',
+    'scopeKid': 'str | None',
+}, total=False)
+
+ResourceNotesPage = TypedDict('ResourceNotesPage', {
+    'items': 'list[ResourceNote] | None',
+    'nextBefore': 'int | None',
+    'canWrite': 'bool',
+    'canAttach': 'bool',
+    'nextLocation': 'int | None',
+    'nextUnit': 'int | None',
+}, total=False)
+
 ResourceSettingsResponse = TypedDict('ResourceSettingsResponse', {
     'kid': 'str | None',
     'location': 'BankLocationResponse',
@@ -1592,6 +1689,7 @@ SettingNavigationResponse = TypedDict('SettingNavigationResponse', {
     'bank': 'list[str] | None',
     'location': 'list[str] | None',
     'units': 'dict[str, list[str]] | None',
+    'unitStates': 'dict[str, list[str]] | None',
 }, total=False)
 
 SettlementDetailResponse = TypedDict('SettlementDetailResponse', {
@@ -1630,6 +1728,14 @@ SettlementPeriodResponse = TypedDict('SettlementPeriodResponse', {
 StartWallboardPairing = TypedDict('StartWallboardPairing', {
     'displayId': 'str | None',
     'publicKey': 'str | None',
+}, total=False)
+
+StreetViewRequest = TypedDict('StreetViewRequest', {
+    'fields': Required['dict[str, UnitSettingRequest] | None'],
+}, total=False)
+
+StreetViewResponse = TypedDict('StreetViewResponse', {
+    'items': 'list[BankSettingResponse] | None',
 }, total=False)
 
 TenantStatusItem = TypedDict('TenantStatusItem', {
@@ -1859,6 +1965,7 @@ UnitGroupFieldResponse = TypedDict('UnitGroupFieldResponse', {
     'hasHistory': 'bool',
     'valueFormat': 'str | None',
     'pattern': 'str | None',
+    'createOnly': 'bool',
 }, total=False)
 
 UnitGroupResponse = TypedDict('UnitGroupResponse', {
@@ -1942,6 +2049,19 @@ UnitSettingResponse = TypedDict('UnitSettingResponse', {
     'revision': 'str | None',
     'sync': 'int | None',
     'changedBy': 'UnitSettingEditorResponse',
+}, total=False)
+
+UnitStateHistoryItem = TypedDict('UnitStateHistoryItem', {
+    'value': 'str | None',
+    'ms2000': 'int',
+}, total=False)
+
+UnitStateHistoryResponse = TypedDict('UnitStateHistoryResponse', {
+    'unitKid': 'str | None',
+    'group': 'str | None',
+    'state': 'str | None',
+    'items': 'list[UnitStateHistoryItem] | None',
+    'nextBeforeMs2000': 'int | None',
 }, total=False)
 
 UnitTerminalResponse = TypedDict('UnitTerminalResponse', {

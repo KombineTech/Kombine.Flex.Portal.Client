@@ -516,6 +516,27 @@
       },
       "additionalProperties": false
     },
+    "AddResourceNoteRequest": {
+      "required": [
+        "text"
+      ],
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "nullable": true
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "ApplicationLoadHistoryResponse": {
       "type": "object",
       "properties": {
@@ -1105,6 +1126,14 @@
           "type": "string",
           "nullable": true
         },
+        "address": {
+          "type": "string",
+          "nullable": true
+        },
+        "zip": {
+          "type": "string",
+          "nullable": true
+        },
         "activationCode": {
           "type": "string",
           "nullable": true
@@ -1373,6 +1402,9 @@
         "unitName": {
           "type": "string",
           "nullable": true
+        },
+        "canMove": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -1425,6 +1457,37 @@
       },
       "additionalProperties": false
     },
+    "CameraMigrationRequest": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "nullable": true
+        },
+        "expectedCaptureId": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "CameraMigrationResult": {
+      "type": "object",
+      "properties": {
+        "captureId": {
+          "type": "string",
+          "nullable": true
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "nextCursor": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "CameraPrepareRequest": {
       "type": "object",
       "properties": {
@@ -1466,6 +1529,13 @@
         "motionSha256": {
           "type": "string",
           "nullable": true
+        },
+        "text": {
+          "type": "string",
+          "nullable": true
+        },
+        "noteAttachment": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -1476,6 +1546,12 @@
         "uploadToken": {
           "type": "string",
           "nullable": true
+        },
+        "textBound": {
+          "type": "boolean"
+        },
+        "attachmentBound": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -1932,6 +2008,32 @@
       },
       "additionalProperties": false
     },
+    "EditResourceNoteRequest": {
+      "required": [
+        "expectedMs2000",
+        "text"
+      ],
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "nullable": true
+        },
+        "expectedMs2000": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "HostingBandwidth": {
       "type": "object",
       "properties": {
@@ -2093,6 +2195,81 @@
       },
       "additionalProperties": false
     },
+    "InstallerChangeHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/InstallerChangeItem"
+          },
+          "nullable": true
+        },
+        "nextBeforeMs2000": {
+          "type": "integer",
+          "format": "int64",
+          "nullable": true
+        },
+        "nextBeforeUnit": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "InstallerChangeItem": {
+      "type": "object",
+      "properties": {
+        "unitId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "setting": {
+          "type": "string",
+          "nullable": true
+        },
+        "changedUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "previous": {
+          "type": "string",
+          "nullable": true
+        },
+        "current": {
+          "type": "string",
+          "nullable": true
+        },
+        "targetKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "settingGroup": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "InstallerChangesResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/InstallerFieldChange"
+          },
+          "nullable": true
+        },
+        "nextAfter": {
+          "type": "integer",
+          "format": "int64",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "InstallerDetailsResponse": {
       "type": "object",
       "properties": {
@@ -2207,6 +2384,28 @@
         "nextCursor": {
           "type": "string",
           "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "InstallerFieldChange": {
+      "type": "object",
+      "properties": {
+        "unitId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "setting": {
+          "type": "string",
+          "nullable": true
+        },
+        "count": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "latestUtc": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "additionalProperties": false
@@ -4082,6 +4281,24 @@
       },
       "additionalProperties": false
     },
+    "MoveCameraCaptureRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "nullable": true
+        },
+        "fromResourceKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "toResourceKid": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "MovePublicWallboardPageRequest": {
       "required": [
         "pageIndex",
@@ -5163,6 +5380,128 @@
       },
       "additionalProperties": false
     },
+    "ResidentNumberMismatch": {
+      "type": "object",
+      "properties": {
+        "kid": {
+          "type": "string",
+          "nullable": true
+        },
+        "number": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResidentNumberMismatchPage": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ResidentNumberMismatch"
+          },
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResourceNote": {
+      "type": "object",
+      "properties": {
+        "ms2000": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "author": {
+          "type": "string",
+          "nullable": true
+        },
+        "text": {
+          "type": "string",
+          "nullable": true
+        },
+        "authorIconKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "media": {
+          "type": "string",
+          "nullable": true
+        },
+        "noteId": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "canEdit": {
+          "type": "boolean"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true
+        },
+        "scopeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "scopeKid": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResourceNotesPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ResourceNote"
+          },
+          "nullable": true
+        },
+        "nextBefore": {
+          "type": "integer",
+          "format": "int64",
+          "nullable": true
+        },
+        "canWrite": {
+          "type": "boolean"
+        },
+        "canAttach": {
+          "type": "boolean"
+        },
+        "nextLocation": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "nextUnit": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "ResourceSettingsResponse": {
       "type": "object",
       "properties": {
@@ -5482,6 +5821,16 @@
             }
           },
           "nullable": true
+        },
+        "unitStates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nullable": true
         }
       },
       "additionalProperties": false
@@ -5620,6 +5969,35 @@
         },
         "publicKey": {
           "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "StreetViewRequest": {
+      "required": [
+        "fields"
+      ],
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/components/schemas/UnitSettingRequest"
+          },
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "StreetViewResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/BankSettingResponse"
+          },
           "nullable": true
         }
       },
@@ -6428,6 +6806,9 @@
         "pattern": {
           "type": "string",
           "nullable": true
+        },
+        "createOnly": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -6707,6 +7088,50 @@
         },
         "changedBy": {
           "$ref": "#/components/schemas/UnitSettingEditorResponse"
+        }
+      },
+      "additionalProperties": false
+    },
+    "UnitStateHistoryItem": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "nullable": true
+        },
+        "ms2000": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "additionalProperties": false
+    },
+    "UnitStateHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "unitKid": {
+          "type": "string",
+          "nullable": true
+        },
+        "group": {
+          "type": "string",
+          "nullable": true
+        },
+        "state": {
+          "type": "string",
+          "nullable": true
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/UnitStateHistoryItem"
+          },
+          "nullable": true
+        },
+        "nextBeforeMs2000": {
+          "type": "integer",
+          "format": "int64",
+          "nullable": true
         }
       },
       "additionalProperties": false
@@ -10432,6 +10857,39 @@
       },
       "binary": false
     },
+    "GetBankResidentNumberMismatches": {
+      "method": "GET",
+      "path": "api/v1/banks/{bankKid}/resident-number-formats/mismatches",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "bankKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "offset",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/ResidentNumberMismatchPage"
+      },
+      "binary": false
+    },
     "SearchBanks": {
       "method": "GET",
       "path": "api/v1/search/banks",
@@ -11224,6 +11682,72 @@
         "format": "binary"
       },
       "binary": true
+    },
+    "GetCameraNote": {
+      "method": "GET",
+      "path": "api/v1/camera/notes/{media}",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "media",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "resourceKid",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/CameraCaptureItem"
+      },
+      "binary": false
+    },
+    "MoveCameraCapture": {
+      "method": "POST",
+      "path": "api/v1/camera/move",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [],
+      "body": {
+        "$ref": "#/components/schemas/MoveCameraCaptureRequest"
+      },
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/CameraSaveResponse"
+      },
+      "binary": false
+    },
+    "MigrateCameraCapture": {
+      "method": "POST",
+      "path": "api/v1/camera/migration",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [],
+      "body": {
+        "$ref": "#/components/schemas/CameraMigrationRequest"
+      },
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/CameraMigrationResult"
+      },
+      "binary": false
     },
     "GetChecklist": {
       "method": "GET",
@@ -12124,6 +12648,97 @@
       },
       "binary": false
     },
+    "GetInstallerChanges": {
+      "method": "GET",
+      "path": "api/v1/installers/{installerKid}/changes/{locationKid}",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "installerKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "locationKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "after",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/InstallerChangesResponse"
+      },
+      "binary": false
+    },
+    "GetInstallerChangeHistory": {
+      "method": "GET",
+      "path": "api/v1/installers/{installerKid}/changes/{locationKid}/history",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "installerKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "locationKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "beforeMs2000",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        {
+          "name": "beforeUnit",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/InstallerChangeHistoryResponse"
+      },
+      "binary": false
+    },
     "GetInstaller": {
       "method": "GET",
       "path": "api/v1/installers/{installerKid}",
@@ -12892,6 +13507,64 @@
       "multipart": null,
       "response": {
         "$ref": "#/components/schemas/UnitSettingHistoryResponse"
+      },
+      "binary": false
+    },
+    "GetUnitStateHistory": {
+      "method": "GET",
+      "path": "api/v1/units/{unitKid}/groups/states/{group}/{state}/history",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "unitKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "group",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "state",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "beforeMs2000",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        {
+          "name": "limit",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/UnitStateHistoryResponse"
       },
       "binary": false
     },
@@ -14051,6 +14724,172 @@
       },
       "binary": false
     },
+    "GetResourceNotePresence": {
+      "method": "GET",
+      "path": "api/v1/notes/presence",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "kid",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "textOnly",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "binary": false
+    },
+    "GetResourceNotes": {
+      "method": "GET",
+      "path": "api/v1/notes/{kid}",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "kid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "before",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        {
+          "name": "limit",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        {
+          "name": "textOnly",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "includeChildren",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "beforeLocation",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        {
+          "name": "beforeUnit",
+          "where": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      ],
+      "body": null,
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/ResourceNotesPage"
+      },
+      "binary": false
+    },
+    "AddResourceNote": {
+      "method": "POST",
+      "path": "api/v1/notes/{kid}",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "kid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AddResourceNoteRequest"
+      },
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/ResourceNote"
+      },
+      "binary": false
+    },
+    "EditResourceNote": {
+      "method": "POST",
+      "path": "api/v1/notes/{kid}/edit",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "kid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/EditResourceNoteRequest"
+      },
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/ResourceNote"
+      },
+      "binary": false
+    },
     "GetSettingNavigation": {
       "method": "GET",
       "path": "api/v1/settings/navigation",
@@ -14195,6 +15034,40 @@
       "multipart": null,
       "response": {
         "$ref": "#/components/schemas/BankSettingResponse"
+      },
+      "binary": false
+    },
+    "SetStreetView": {
+      "method": "POST",
+      "path": "api/v1/settings/{resourceKid}/{group}/StreetView",
+      "statuses": [
+        200
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "resourceKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "group",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/StreetViewRequest"
+      },
+      "multipart": null,
+      "response": {
+        "$ref": "#/components/schemas/StreetViewResponse"
       },
       "binary": false
     },

@@ -111,6 +111,10 @@ class PortalClient(BaseClient):
         'Save both resident number formats atomically using the revision from the read response.'
         return self._request('SetBankResidentNumberFormats', {'bankKid': bank_kid}, body)
 
+    def get_bank_resident_number_mismatches(self, bank_kid: str, *, offset: int | None = None) -> ResidentNumberMismatchPage:
+        'List non-deleted residents whose stored numbers match neither configured bank format.'
+        return self._request('GetBankResidentNumberMismatches', {'bankKid': bank_kid, 'offset': offset}, None)
+
     def search_banks(self, *, q: str | None = None) -> SearchResults:
         'Search current bank names and settlement emails; literal case-insensitive substring matching.'
         return self._request('SearchBanks', {'q': q}, None)
@@ -186,6 +190,18 @@ class PortalClient(BaseClient):
     def get_recent_camera_photo_metadata(self, id: str) -> PortalDownload:
         'Read private capture metadata for a public recent-photo thumbnail.'
         return self._request('GetRecentCameraPhotoMetadata', {'id': id}, None)
+
+    def get_camera_note(self, media: str, *, resource_kid: str | None = None) -> CameraCaptureItem:
+        'Open a media note on one bank, location or unit.'
+        return self._request('GetCameraNote', {'media': media, 'resourceKid': resource_kid}, None)
+
+    def move_camera_capture(self, body: MoveCameraCaptureRequest) -> CameraSaveResponse:
+        'Move one capture between two authorized resources on this site.'
+        return self._request('MoveCameraCapture', {}, body)
+
+    def migrate_camera_capture(self, body: CameraMigrationRequest) -> CameraMigrationResult:
+        'Inspect the next legacy capture or copy it to verified GUID storage and append its note.'
+        return self._request('MigrateCameraCapture', {}, body)
 
     def get_checklist(self, *, scope_kid: str | None = None, include_resolved: bool | None = None, page_size: int | None = None, cursor: str | None = None) -> ChecklistPage:
         'List authorized settlement periods requiring attention, as in DatPro2 Checklist1.'
@@ -266,6 +282,14 @@ class PortalClient(BaseClient):
     def get_installer_activity(self, installer_kid: str) -> list[InstallerActivity]:
         'Latest activity at up to ten distinct places for a visible installer, newest first.'
         return self._request('GetInstallerActivity', {'installerKid': installer_kid}, None)
+
+    def get_installer_changes(self, installer_kid: str, location_kid: str, *, after: int | None = None) -> InstallerChangesResponse:
+        "Read an installer's changed settings for one authorized location, grouped by unit and field."
+        return self._request('GetInstallerChanges', {'installerKid': installer_kid, 'locationKid': location_kid, 'after': after}, None)
+
+    def get_installer_change_history(self, installer_kid: str, location_kid: str, *, before_ms2000: int | None = None, before_unit: int | None = None) -> InstallerChangeHistoryResponse:
+        'Read individual changes made by a visible installer, newest first, 25 per page.'
+        return self._request('GetInstallerChangeHistory', {'installerKid': installer_kid, 'locationKid': location_kid, 'beforeMs2000': before_ms2000, 'beforeUnit': before_unit}, None)
 
     def get_installer(self, installer_kid: str) -> InstallerDetailsResponse:
         'Read one installer and the same Person icon catalog used for administrators.'
@@ -350,6 +374,10 @@ class PortalClient(BaseClient):
     def get_unit_setting_history(self, unit_kid: str, group: str, setting: str, *, before_ms2000: int | None = None, limit: int | None = None) -> UnitSettingHistoryResponse:
         'Read a bounded page of changes to one declared unit setting.'
         return self._request('GetUnitSettingHistory', {'unitKid': unit_kid, 'group': group, 'setting': setting, 'beforeMs2000': before_ms2000, 'limit': limit}, None)
+
+    def get_unit_state_history(self, unit_kid: str, group: str, state: str, *, before_ms2000: int | None = None, limit: int | None = None) -> UnitStateHistoryResponse:
+        'Read a bounded page of reported values for one declared unit state.'
+        return self._request('GetUnitStateHistory', {'unitKid': unit_kid, 'group': group, 'state': state, 'beforeMs2000': before_ms2000, 'limit': limit}, None)
 
     def get_unit_icons(self, *, kid: list[str] | None = None) -> UnitIconsResponse:
         'Resolve up to 32 visible unit icons, adding the online/offline under-icon on demand.'
@@ -539,8 +567,24 @@ class PortalClient(BaseClient):
         "Read the trusted tenant's public wallboard without manager data."
         return self._request('GetPublicWallboard', {'after': after}, None)
 
+    def get_resource_note_presence(self, *, kid: list[str] | None = None, text_only: bool | None = None) -> list[str]:
+        'Find requested resources with at least one readable note.'
+        return self._request('GetResourceNotePresence', {'kid': kid, 'textOnly': text_only}, None)
+
+    def get_resource_notes(self, kid: str, *, before: int | None = None, limit: int | None = None, text_only: bool | None = None, include_children: bool | None = None, before_location: int | None = None, before_unit: int | None = None) -> ResourceNotesPage:
+        "List one resource's notes, newest first."
+        return self._request('GetResourceNotes', {'kid': kid, 'before': before, 'limit': limit, 'textOnly': text_only, 'includeChildren': include_children, 'beforeLocation': before_location, 'beforeUnit': before_unit}, None)
+
+    def add_resource_note(self, kid: str, body: AddResourceNoteRequest) -> ResourceNote:
+        'Append a plain-text note to exactly one resource.'
+        return self._request('AddResourceNote', {'kid': kid}, body)
+
+    def edit_resource_note(self, kid: str, body: EditResourceNoteRequest) -> ResourceNote:
+        'Save a new version of one editable plain-text note.'
+        return self._request('EditResourceNote', {'kid': kid}, body)
+
     def get_setting_navigation(self) -> SettingNavigationResponse:
-        'List catalog group names for workspace navigation. Contains no settings or resource identifiers.'
+        'List setting groups and unit state groups by type for workspace navigation. Display unitStates after units. Contains no values or resource identifiers.'
         return self._request('GetSettingNavigation', {}, None)
 
     def get_resource_settings(self, resource_kid: str, group: str) -> ResourceSettingsResponse:
@@ -552,8 +596,12 @@ class PortalClient(BaseClient):
         return self._request('GetResourceSettingHistory', {'resourceKid': resource_kid, 'group': group, 'setting': setting, 'beforeMs2000': before_ms2000, 'limit': limit}, None)
 
     def set_bank_setting(self, resource_kid: str, group: str, setting: str, body: UnitSettingRequest) -> BankSettingResponse:
-        'Save one editable organization or location Core field using the revision from GetResourceSettings.'
+        'Save one editable Core or location Street View field using the revision from GetResourceSettings.'
         return self._request('SetBankSetting', {'resourceKid': resource_kid, 'group': group, 'setting': setting}, body)
+
+    def set_street_view(self, resource_kid: str, group: str, body: StreetViewRequest) -> StreetViewResponse:
+        'Save the five Street View settings for a location in one revision-checked transaction.'
+        return self._request('SetStreetView', {'resourceKid': resource_kid, 'group': group}, body)
 
     def get_service_export_count(self, *, filter: str | None = None, sort: str | None = None, direction: str | None = None) -> DirectoryExportCountResponse:
         'Count the complete filtered export selection using the same directory authorization and visibility.'

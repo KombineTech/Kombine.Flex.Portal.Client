@@ -122,6 +122,12 @@ array{'count'?: int, 'measuredAtUtc'?: string, 'refreshAfterSeconds'?: int, 'act
 array{'count'?: int, 'iconKid'?: string|null}
 ```
 
+### AddResourceNoteRequest
+
+```php
+array{'text': string|null, 'files'?: list<string>|null}
+```
+
 ### ApplicationLoadHistoryResponse
 
 ```php
@@ -251,7 +257,7 @@ array{'kid'?: string|null, 'group'?: string|null, 'setting'?: string|null, 'valu
 ### BankUserResponse
 
 ```php
-array{'kid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deletedAt'?: string|null, 'locations'?: list<UserLocationResponse>|null, 'tags'?: list<UserTagResponse>|null, 'attributes'?: list<UserAttributeResponse>|null, 'email'?: string|null, 'sms'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
+array{'kid'?: string|null, 'name'?: string|null, 'number'?: string|null, 'deletedAt'?: string|null, 'locations'?: list<UserLocationResponse>|null, 'tags'?: list<UserTagResponse>|null, 'attributes'?: list<UserAttributeResponse>|null, 'email'?: string|null, 'sms'?: string|null, 'address'?: string|null, 'zip'?: string|null, 'activationCode'?: string|null, 'iconKid'?: string|null}
 ```
 
 ### BankUsersResponse
@@ -299,7 +305,7 @@ array{'hasCaptures'?: bool, 'isDegraded'?: bool, 'canCapture'?: bool}
 ### CameraCaptureItem
 
 ```php
-array{'id'?: string|null, 'captureId'?: string|null, 'resourceKid'?: string|null, 'ownerKid'?: string|null, 'fileName'?: string|null, 'kind'?: string|null, 'capturedAtUtc'?: string, 'hasPreview'?: bool, 'hasMotion'?: bool, 'hasPlayback'?: bool, 'bankName'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null}
+array{'id'?: string|null, 'captureId'?: string|null, 'resourceKid'?: string|null, 'ownerKid'?: string|null, 'fileName'?: string|null, 'kind'?: string|null, 'capturedAtUtc'?: string, 'hasPreview'?: bool, 'hasMotion'?: bool, 'hasPlayback'?: bool, 'bankName'?: string|null, 'locationName'?: string|null, 'unitName'?: string|null, 'canMove'?: bool}
 ```
 
 ### CameraCapturePage
@@ -320,16 +326,28 @@ array{'uploadToken'?: string|null}
 array{'confirmed'?: bool, 'errorCode'?: string|null, 'processingPercent'?: int|null}
 ```
 
+### CameraMigrationRequest
+
+```php
+array{'cursor'?: string|null, 'expectedCaptureId'?: string|null}
+```
+
+### CameraMigrationResult
+
+```php
+array{'captureId'?: string|null, 'complete'?: bool, 'nextCursor'?: string|null}
+```
+
 ### CameraPrepareRequest
 
 ```php
-array{'resourceKid'?: string|null, 'kind'?: string|null, 'originalFileName'?: string|null, 'originalNameAvailable'?: bool, 'capturedAtUtc'?: string, 'mediaLength'?: int, 'mediaSha256'?: string|null, 'sensorData'?: array<string,mixed>, 'motionLength'?: int|null, 'motionSha256'?: string|null}
+array{'resourceKid'?: string|null, 'kind'?: string|null, 'originalFileName'?: string|null, 'originalNameAvailable'?: bool, 'capturedAtUtc'?: string, 'mediaLength'?: int, 'mediaSha256'?: string|null, 'sensorData'?: array<string,mixed>, 'motionLength'?: int|null, 'motionSha256'?: string|null, 'text'?: string|null, 'noteAttachment'?: bool}
 ```
 
 ### CameraPrepareResponse
 
 ```php
-array{'uploadToken'?: string|null}
+array{'uploadToken'?: string|null, 'textBound'?: bool, 'attachmentBound'?: bool}
 ```
 
 ### CameraResourceResponse
@@ -446,6 +464,12 @@ array{'ms2000'?: int, 'cells'?: list<DocumentCell>|null}
 array{'kid'?: string|null, 'locationKid'?: string|null, 'name'?: string|null, 'unitType'?: int|null}
 ```
 
+### EditResourceNoteRequest
+
+```php
+array{'text': string|null, 'expectedMs2000': int, 'files'?: list<string>|null}
+```
+
 ### HostingBandwidth
 
 ```php
@@ -488,6 +512,24 @@ array{'component'?: string|null, 'instance'?: string|null, 'points'?: list<Hosti
 array{'placeKid'?: string|null, 'activeAtUtc'?: string}
 ```
 
+### InstallerChangeHistoryResponse
+
+```php
+array{'items'?: list<InstallerChangeItem>|null, 'nextBeforeMs2000'?: int|null, 'nextBeforeUnit'?: int|null}
+```
+
+### InstallerChangeItem
+
+```php
+array{'unitId'?: int, 'setting'?: string|null, 'changedUtc'?: string, 'previous'?: string|null, 'current'?: string|null, 'targetKid'?: string|null, 'settingGroup'?: string|null}
+```
+
+### InstallerChangesResponse
+
+```php
+array{'items'?: list<InstallerFieldChange>|null, 'nextAfter'?: int|null}
+```
+
 ### InstallerDetailsResponse
 
 ```php
@@ -504,6 +546,12 @@ array{'kid'?: string|null, 'name'?: string|null, 'email'?: string|null, 'locatio
 
 ```php
 array{'items'?: list<InstallerDirectoryItem>|null, 'nextCursor'?: string|null}
+```
+
+### InstallerFieldChange
+
+```php
+array{'unitId'?: int, 'setting'?: string|null, 'count'?: int, 'latestUtc'?: string}
 ```
 
 ### InstallerIconRequest
@@ -914,6 +962,12 @@ array{'themeMode': eThemeMode}
 array{'themeMode'?: eThemeMode}
 ```
 
+### MoveCameraCaptureRequest
+
+```php
+array{'id'?: string|null, 'fromResourceKid'?: string|null, 'toResourceKid'?: string|null}
+```
+
 ### MovePublicWallboardPageRequest
 
 ```php
@@ -1190,6 +1244,30 @@ array{'line'?: int, 'number'?: string|null, 'fields'?: array<string,mixed>|null}
 array{'length'?: int, 'minimum'?: string|null, 'maximum'?: string|null, 'step'?: int}
 ```
 
+### ResidentNumberMismatch
+
+```php
+array{'kid'?: string|null, 'number'?: string|null, 'name'?: string|null}
+```
+
+### ResidentNumberMismatchPage
+
+```php
+array{'revision'?: string|null, 'total'?: int, 'items'?: list<ResidentNumberMismatch>|null}
+```
+
+### ResourceNote
+
+```php
+array{'ms2000'?: int, 'author'?: string|null, 'text'?: string|null, 'authorIconKid'?: string|null, 'media'?: string|null, 'noteId'?: int|null, 'canEdit'?: bool, 'files'?: list<string>|null, 'scopeName'?: string|null, 'scopeKid'?: string|null}
+```
+
+### ResourceNotesPage
+
+```php
+array{'items'?: list<ResourceNote>|null, 'nextBefore'?: int|null, 'canWrite'?: bool, 'canAttach'?: bool, 'nextLocation'?: int|null, 'nextUnit'?: int|null}
+```
+
 ### ResourceSettingsResponse
 
 ```php
@@ -1277,7 +1355,7 @@ array{'latitude': int, 'longitude': int, 'expectedRevision': string|null}
 ### SettingNavigationResponse
 
 ```php
-array{'bank'?: list<string>|null, 'location'?: list<string>|null, 'units'?: array<string,mixed>|null}
+array{'bank'?: list<string>|null, 'location'?: list<string>|null, 'units'?: array<string,mixed>|null, 'unitStates'?: array<string,mixed>|null}
 ```
 
 ### SettlementDetailResponse
@@ -1308,6 +1386,18 @@ array{'period'?: int, 'settlementDate'?: string|null, 'settlementRun'?: string|n
 
 ```php
 array{'displayId'?: string|null, 'publicKey'?: string|null}
+```
+
+### StreetViewRequest
+
+```php
+array{'fields': array<string,mixed>|null}
+```
+
+### StreetViewResponse
+
+```php
+array{'items'?: list<BankSettingResponse>|null}
 ```
 
 ### TenantStatusItem
@@ -1445,7 +1535,7 @@ array{'items'?: list<UnitErrorItem>|null, 'nextCursor'?: string|null, 'fromUtc'?
 ### UnitGroupFieldResponse
 
 ```php
-array{'name'?: string|null, 'valueType'?: string|null, 'scope'?: string|null, 'valueStatus'?: string|null, 'value'?: string|null, 'ms2000'?: int|null, 'canEdit'?: bool, 'revision'?: string|null, 'required'?: bool, 'minimum'?: int|null, 'maximum'?: int|null, 'options'?: list<UnitSettingOption>|null, 'sync'?: int|null, 'changedBy'?: UnitSettingEditorResponse, 'canReadHistory'?: bool, 'hasHistory'?: bool, 'valueFormat'?: string|null, 'pattern'?: string|null}
+array{'name'?: string|null, 'valueType'?: string|null, 'scope'?: string|null, 'valueStatus'?: string|null, 'value'?: string|null, 'ms2000'?: int|null, 'canEdit'?: bool, 'revision'?: string|null, 'required'?: bool, 'minimum'?: int|null, 'maximum'?: int|null, 'options'?: list<UnitSettingOption>|null, 'sync'?: int|null, 'changedBy'?: UnitSettingEditorResponse, 'canReadHistory'?: bool, 'hasHistory'?: bool, 'valueFormat'?: string|null, 'pattern'?: string|null, 'createOnly'?: bool}
 ```
 
 ### UnitGroupResponse
@@ -1512,6 +1602,18 @@ array{'value': string|null, 'expectedRevision': string|null}
 
 ```php
 array{'unitKid'?: string|null, 'group'?: string|null, 'setting'?: string|null, 'value'?: string|null, 'ms2000'?: int, 'revision'?: string|null, 'sync'?: int|null, 'changedBy'?: UnitSettingEditorResponse}
+```
+
+### UnitStateHistoryItem
+
+```php
+array{'value'?: string|null, 'ms2000'?: int}
+```
+
+### UnitStateHistoryResponse
+
+```php
+array{'unitKid'?: string|null, 'group'?: string|null, 'state'?: string|null, 'items'?: list<UnitStateHistoryItem>|null, 'nextBeforeMs2000'?: int|null}
 ```
 
 ### UnitTerminalResponse

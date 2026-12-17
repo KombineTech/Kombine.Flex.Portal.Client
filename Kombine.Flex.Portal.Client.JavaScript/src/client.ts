@@ -133,6 +133,11 @@ export class PortalClient extends BaseClient {
     return this.send("SetBankResidentNumberFormats", {"bankKid": bankKid}, body, request) as Promise<Models.BankNumberFormatsResponse>;
   }
 
+  /** List non-deleted residents whose stored numbers match neither configured bank format. */
+  getBankResidentNumberMismatches(bankKid: string, options: Models.GetBankResidentNumberMismatchesOptions = {}, request: RequestOptions = {}): Promise<Models.ResidentNumberMismatchPage> {
+    return this.send("GetBankResidentNumberMismatches", {"bankKid": bankKid, "offset": options.offset}, undefined, request) as Promise<Models.ResidentNumberMismatchPage>;
+  }
+
   /** Search current bank names and settlement emails; literal case-insensitive substring matching. */
   searchBanks(options: Models.SearchBanksOptions = {}, request: RequestOptions = {}): Promise<Models.SearchResults> {
     return this.send("SearchBanks", {"q": options.q}, undefined, request) as Promise<Models.SearchResults>;
@@ -226,6 +231,21 @@ export class PortalClient extends BaseClient {
   /** Read private capture metadata for a public recent-photo thumbnail. */
   getRecentCameraPhotoMetadata(id: string, request: RequestOptions = {}): Promise<PortalDownload> {
     return this.send("GetRecentCameraPhotoMetadata", {"id": id}, undefined, request) as Promise<PortalDownload>;
+  }
+
+  /** Open a media note on one bank, location or unit. */
+  getCameraNote(media: string, options: Models.GetCameraNoteOptions = {}, request: RequestOptions = {}): Promise<Models.CameraCaptureItem> {
+    return this.send("GetCameraNote", {"media": media, "resourceKid": options.resourceKid}, undefined, request) as Promise<Models.CameraCaptureItem>;
+  }
+
+  /** Move one capture between two authorized resources on this site. */
+  moveCameraCapture(body: Models.MoveCameraCaptureRequest, request: RequestOptions = {}): Promise<Models.CameraSaveResponse> {
+    return this.send("MoveCameraCapture", {}, body, request) as Promise<Models.CameraSaveResponse>;
+  }
+
+  /** Inspect the next legacy capture or copy it to verified GUID storage and append its note. */
+  migrateCameraCapture(body: Models.CameraMigrationRequest, request: RequestOptions = {}): Promise<Models.CameraMigrationResult> {
+    return this.send("MigrateCameraCapture", {}, body, request) as Promise<Models.CameraMigrationResult>;
   }
 
   /** List authorized settlement periods requiring attention, as in DatPro2 Checklist1. */
@@ -326,6 +346,16 @@ export class PortalClient extends BaseClient {
   /** Latest activity at up to ten distinct places for a visible installer, newest first. */
   getInstallerActivity(installerKid: string, request: RequestOptions = {}): Promise<Models.InstallerActivity[]> {
     return this.send("GetInstallerActivity", {"installerKid": installerKid}, undefined, request) as Promise<Models.InstallerActivity[]>;
+  }
+
+  /** Read an installer's changed settings for one authorized location, grouped by unit and field. */
+  getInstallerChanges(installerKid: string, locationKid: string, options: Models.GetInstallerChangesOptions = {}, request: RequestOptions = {}): Promise<Models.InstallerChangesResponse> {
+    return this.send("GetInstallerChanges", {"installerKid": installerKid, "locationKid": locationKid, "after": options.after}, undefined, request) as Promise<Models.InstallerChangesResponse>;
+  }
+
+  /** Read individual changes made by a visible installer, newest first, 25 per page. */
+  getInstallerChangeHistory(installerKid: string, locationKid: string, options: Models.GetInstallerChangeHistoryOptions = {}, request: RequestOptions = {}): Promise<Models.InstallerChangeHistoryResponse> {
+    return this.send("GetInstallerChangeHistory", {"installerKid": installerKid, "locationKid": locationKid, "beforeMs2000": options.beforeMs2000, "beforeUnit": options.beforeUnit}, undefined, request) as Promise<Models.InstallerChangeHistoryResponse>;
   }
 
   /** Read one installer and the same Person icon catalog used for administrators. */
@@ -431,6 +461,11 @@ export class PortalClient extends BaseClient {
   /** Read a bounded page of changes to one declared unit setting. */
   getUnitSettingHistory(unitKid: string, group: string, setting: string, options: Models.GetUnitSettingHistoryOptions = {}, request: RequestOptions = {}): Promise<Models.UnitSettingHistoryResponse> {
     return this.send("GetUnitSettingHistory", {"unitKid": unitKid, "group": group, "setting": setting, "beforeMs2000": options.beforeMs2000, "limit": options.limit}, undefined, request) as Promise<Models.UnitSettingHistoryResponse>;
+  }
+
+  /** Read a bounded page of reported values for one declared unit state. */
+  getUnitStateHistory(unitKid: string, group: string, state: string, options: Models.GetUnitStateHistoryOptions = {}, request: RequestOptions = {}): Promise<Models.UnitStateHistoryResponse> {
+    return this.send("GetUnitStateHistory", {"unitKid": unitKid, "group": group, "state": state, "beforeMs2000": options.beforeMs2000, "limit": options.limit}, undefined, request) as Promise<Models.UnitStateHistoryResponse>;
   }
 
   /** Resolve up to 32 visible unit icons, adding the online/offline under-icon on demand. */
@@ -668,7 +703,27 @@ export class PortalClient extends BaseClient {
     return this.send("GetPublicWallboard", {"after": options.after}, undefined, request) as Promise<Models.WallboardDisplayResponse>;
   }
 
-  /** List catalog group names for workspace navigation. Contains no settings or resource identifiers. */
+  /** Find requested resources with at least one readable note. */
+  getResourceNotePresence(options: Models.GetResourceNotePresenceOptions = {}, request: RequestOptions = {}): Promise<(string)[]> {
+    return this.send("GetResourceNotePresence", {"kid": options.kid, "textOnly": options.textOnly}, undefined, request) as Promise<(string)[]>;
+  }
+
+  /** List one resource's notes, newest first. */
+  getResourceNotes(kid: string, options: Models.GetResourceNotesOptions = {}, request: RequestOptions = {}): Promise<Models.ResourceNotesPage> {
+    return this.send("GetResourceNotes", {"kid": kid, "before": options.before, "limit": options.limit, "textOnly": options.textOnly, "includeChildren": options.includeChildren, "beforeLocation": options.beforeLocation, "beforeUnit": options.beforeUnit}, undefined, request) as Promise<Models.ResourceNotesPage>;
+  }
+
+  /** Append a plain-text note to exactly one resource. */
+  addResourceNote(kid: string, body: Models.AddResourceNoteRequest, request: RequestOptions = {}): Promise<Models.ResourceNote> {
+    return this.send("AddResourceNote", {"kid": kid}, body, request) as Promise<Models.ResourceNote>;
+  }
+
+  /** Save a new version of one editable plain-text note. */
+  editResourceNote(kid: string, body: Models.EditResourceNoteRequest, request: RequestOptions = {}): Promise<Models.ResourceNote> {
+    return this.send("EditResourceNote", {"kid": kid}, body, request) as Promise<Models.ResourceNote>;
+  }
+
+  /** List setting groups and unit state groups by type for workspace navigation. Display unitStates after units. Contains no values or resource identifiers. */
   getSettingNavigation(request: RequestOptions = {}): Promise<Models.SettingNavigationResponse> {
     return this.send("GetSettingNavigation", {}, undefined, request) as Promise<Models.SettingNavigationResponse>;
   }
@@ -683,9 +738,14 @@ export class PortalClient extends BaseClient {
     return this.send("GetResourceSettingHistory", {"resourceKid": resourceKid, "group": group, "setting": setting, "beforeMs2000": options.beforeMs2000, "limit": options.limit}, undefined, request) as Promise<Models.UnitSettingHistoryResponse>;
   }
 
-  /** Save one editable organization or location Core field using the revision from GetResourceSettings. */
+  /** Save one editable Core or location Street View field using the revision from GetResourceSettings. */
   setBankSetting(resourceKid: string, group: string, setting: string, body: Models.UnitSettingRequest, request: RequestOptions = {}): Promise<Models.BankSettingResponse> {
     return this.send("SetBankSetting", {"resourceKid": resourceKid, "group": group, "setting": setting}, body, request) as Promise<Models.BankSettingResponse>;
+  }
+
+  /** Save the five Street View settings for a location in one revision-checked transaction. */
+  setStreetView(resourceKid: string, group: string, body: Models.StreetViewRequest, request: RequestOptions = {}): Promise<Models.StreetViewResponse> {
+    return this.send("SetStreetView", {"resourceKid": resourceKid, "group": group}, body, request) as Promise<Models.StreetViewResponse>;
   }
 
   /** Count the complete filtered export selection using the same directory authorization and visibility. */

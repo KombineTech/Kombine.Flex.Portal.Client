@@ -6,6 +6,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | --- | --- | --- |
 | `AcknowledgeErrorAsync` | POST | `/api/v1/errors/{errorKid}/acknowledge` |
 | `AddMyManagerWallboardAsync` | POST | `/api/v1/session/me/wallboards` |
+| `AddResourceNoteAsync` | POST | `/api/v1/notes/{kid}` |
 | `ApproveWallboardPairingAsync` | POST | `/api/v1/wallboard/pairings/{pairingId}/approve` |
 | `AskPortalAssistantAsync` | POST | `/api/v1/assistant/query` |
 | `ChallengeWallboardDeviceAsync` | POST | `/api/v1/wallboard/devices/{deviceId}/challenge` |
@@ -25,6 +26,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `DownloadPortalWindowsPackageAsync` | GET | `/download/windows/{architecture}/{fileName}` |
 | `DownloadUnitDocumentCsvAsync` | GET | `/api/v1/documents/{cycleKid}/table.csv` |
 | `DownloadUnitDocumentXlsAsync` | GET | `/api/v1/documents/{cycleKid}/table.xls` |
+| `EditResourceNoteAsync` | POST | `/api/v1/notes/{kid}/edit` |
 | `ExecuteBankBookingCommandAsync` | POST | `/api/v1/banks/{bankKid}/bookings/{bookingKid}/commands` |
 | `ExecuteBankUserCommandAsync` | POST | `/api/v1/banks/{bankKid}/users/{userKid}/commands` |
 | `ExportBankAccountAsync` | GET | `/api/v1/banks/{bankKid}/account/export` |
@@ -54,6 +56,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetBankLocationsAsync` | GET | `/api/v1/banks/{bankKid}/locations` |
 | `GetBankNextUserNumberAsync` | GET | `/api/v1/banks/{bankKid}/users/next-number-after` |
 | `GetBankResidentNumberFormatsAsync` | GET | `/api/v1/banks/{bankKid}/resident-number-formats` |
+| `GetBankResidentNumberMismatchesAsync` | GET | `/api/v1/banks/{bankKid}/resident-number-formats/mismatches` |
 | `GetBanksAsync` | GET | `/api/v1/banks` |
 | `GetBankSettlementPeriodAsync` | GET | `/api/v1/banks/{bankKid}/settlements/{period}` |
 | `GetBankSettlementsAsync` | GET | `/api/v1/banks/{bankKid}/settlements` |
@@ -67,6 +70,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetCameraCaptureContentAsync` | GET | `/api/v1/camera/{id}/content` |
 | `GetCameraCapturesAsync` | GET | `/api/v1/camera` |
 | `GetCameraNearestLocationAsync` | GET | `/api/v1/camera/nearest-location` |
+| `GetCameraNoteAsync` | GET | `/api/v1/camera/notes/{media}` |
 | `GetCameraResourceAsync` | GET | `/api/v1/camera/resource` |
 | `GetChecklistAsync` | GET | `/api/v1/settlement-checklist` |
 | `GetChecklistPeriodAsync` | GET | `/api/v1/settlement-checklist/{periodKid}` |
@@ -91,6 +95,8 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetIconPresentationAsync` | GET | `/api/v1/icon/presentation` |
 | `GetInstallerActivityAsync` | GET | `/api/v1/installers/{installerKid}/activity` |
 | `GetInstallerAsync` | GET | `/api/v1/installers/{installerKid}` |
+| `GetInstallerChangeHistoryAsync` | GET | `/api/v1/installers/{installerKid}/changes/{locationKid}/history` |
+| `GetInstallerChangesAsync` | GET | `/api/v1/installers/{installerKid}/changes/{locationKid}` |
 | `GetInstallerCountAsync` | GET | `/api/v1/installers/count` |
 | `GetInstallerExportCountAsync` | GET | `/api/v1/installers/export-count` |
 | `GetInstallersAsync` | GET | `/api/v1/installers` |
@@ -169,6 +175,8 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetRecentCameraPhotoMetadataAsync` | GET | `/api/v1/camera/recent/{id}/metadata` |
 | `GetResidentLocationAccessLastChangeAsync` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` |
 | `GetResidentTagLastChangeAsync` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` |
+| `GetResourceNotePresenceAsync` | GET | `/api/v1/notes/presence` |
+| `GetResourceNotesAsync` | GET | `/api/v1/notes/{kid}` |
 | `GetResourceSettingHistoryAsync` | GET | `/api/v1/settings/{resourceKid}/{group}/{setting}/history` |
 | `GetResourceSettingsAsync` | GET | `/api/v1/settings/{resourceKid}/{group}` |
 | `GetSearchBankAsync` | GET | `/api/v1/search/banks/{bankKid}` |
@@ -200,6 +208,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `GetUnitOverviewAsync` | GET | `/api/v1/units/{unitKid}` |
 | `GetUnitsAsync` | GET | `/api/v1/units` |
 | `GetUnitSettingHistoryAsync` | GET | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}/history` |
+| `GetUnitStateHistoryAsync` | GET | `/api/v1/units/{unitKid}/groups/states/{group}/{state}/history` |
 | `GetUnitTimelineAsync` | GET | `/api/v1/units/{unitKid}/timeline` |
 | `GetUnitTimelineFieldsAsync` | GET | `/api/v1/units/{unitKid}/timeline/fields` |
 | `GetUserCountAsync` | GET | `/api/v1/users/count` |
@@ -220,6 +229,8 @@ Generated from the checked-in public integration contract. All business rules ar
 | `ListBankResidentImportsAsync` | GET | `/api/v1/banks/{bankKid}/users/import/history` |
 | `LoginManagerAsync` | POST | `/api/v1/session/login` |
 | `LookupObjectCoordinatesAsync` | POST | `/api/v1/addresses/{kid}/lookup` |
+| `MigrateCameraCaptureAsync` | POST | `/api/v1/camera/migration` |
+| `MoveCameraCaptureAsync` | POST | `/api/v1/camera/move` |
 | `MovePublicWallboardPageAsync` | POST | `/api/v1/session/me/wallboards/public/move-page` |
 | `PrepareCameraCaptureAsync` | POST | `/api/v1/camera/prepare` |
 | `PreviewBankResidentImportAsync` | POST | `/api/v1/banks/{bankKid}/users/import/preview` |
@@ -265,6 +276,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `SetObjectCoordinateProvenanceAsync` | PUT | `/api/v1/addresses/{kid}/provenance` |
 | `SetObjectCoordinatesAsync` | PUT | `/api/v1/addresses/{kid}/coordinates` |
 | `SetServiceProfileFieldAsync` | POST | `/api/v1/services/{serviceKid}/profile/{field}` |
+| `SetStreetViewAsync` | POST | `/api/v1/settings/{resourceKid}/{group}/StreetView` |
 | `SetUnitSettingAsync` | POST | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}` |
 | `StartMyWallboardPlexPlaybackAsync` | GET | `/api/v1/session/me/wallboards/plex/start` |
 | `StartWallboardPairingAsync` | POST | `/api/v1/wallboard/pairings` |

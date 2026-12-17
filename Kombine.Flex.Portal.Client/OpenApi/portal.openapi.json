@@ -2,7 +2,7 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Kombine Flex Portal public and manager integrations",
-    "description": "Build your own portal or agent using **HTTPS and JSON**.\r\n\r\n### Get started\r\n\r\n1. Call `LoginManager` with your manager credentials.\r\n2. Copy `accessToken` into **Authorize → ManagerBearer**. Paste only the token; Swagger adds the `Bearer` prefix.\r\n3. Call `GetCurrentManager` to read your profile, tabs, scopes and operation rights.\r\n\r\nNo API key, OAuth client registration or special agent protocol is required.\r\n\r\n**MCP (unreleased):** `POST /mcp` exposes approved JSON read and write operations through stateless Streamable HTTP. Configure the same manager bearer token on every request; each tool retains the API's tenant, Tab, KID and operation checks. See [MCP setup and examples](../docs#mcp). Login and token renewal remain ordinary HTTPS operations; OAuth discovery and browser consent are not provided.\r\n\r\n**Internal assistant (MCP migration, unreleased):** `AskPortalAssistant` discovers and calls its eight approved read tools through the same MCP endpoint. Its host exposes their MCP names and JSON schemas to the model, keeps the manager token in server-side HTTP headers, and retains existing skills and read limits. The broader MCP write catalogue is not available to the internal assistant. Swagger remains available for API exploration and contract tooling.\r\n\r\n### Tenant and language\r\n\r\n- **Host:** `api.{tenant}.kombine.technology` or `beta.api.{tenant}.kombine.technology`. Tokens are bound to the tenant hostname and deployment environment. Unknown hosts return HTTP 400.\r\n- **Language:** send `Accept-Language`, for example `da-DK` or `en-GB`, to localize unit-name placeholders. `Content-Language` identifies the selected language; English is the default.\r\n- **Anonymous access:** select **Public v1 (no login)** above for status, statistics, the purchase map and icon images rendered from local assets.\r\n- **File downloads:** select **Downloads v1** above for resident CSV, account CSV/Excel, settlement ZIP and document CSV/XLS exports. Reuse your manager bearer token.\r\n\r\n### Available operations\r\n\r\nServices1 adds `GetServices`, `GetService` and `SetServiceProfileField` for predefined services. Only names and icons can be edited directly; API-key hashes are read-only. `GenerateServiceApiKey` creates a key starting with `kt_` and stores its password-compatible hash in eSetting.ApiKeyHash. Managers can generate their own key in My settings and use kid/apiKey with LoginManager or Equipment LoginService. Requires Service Read and tenant-wide access; editing/generation also requires Service Write. Key generation does not issue bearer tokens.\r\n\r\n| Area | Operations and access |\r\n| --- | --- |\r\n| Hosting | `GetHostingMetrics` reads DigitalOcean app and Managed MySQL metrics. Requires Hosting1, Managers Read and a whole-tenant KID grant. Metrics cover the shared infrastructure across customers. See [hosting metrics](../docs#hosting). |\r\n| Tenant status | `GetTenantStatus` runs Offline and AutoOutOfOrder lookups in parallel. Requires TenantStatus1, Bank/Location/Unit Read and matching KID scope. Check each source for failure or truncation. See [operational alerts](../docs#tenant-status). |\r\n| Profile | `GetCurrentManager` returns your current access. `GetMyManagerProfile` / `SetMyManagerProfileField` read/edit your own name, organisation, person icon, theme and RetentionDays (deleted-record visibility within existing access). `RequestMyManagerEmailVerification` / `ConfirmMyManagerEmail` verify a new mailbox; `ChangeMyManagerPassword` requires the current password and matching new entries. `SetCurrentManagerTheme` also saves your preference: System = 0, Light = 1, Dark = 2. See [personal settings](../docs#my-settings). |\r\n| Installers | `GetInstallers` lists installer IDs, names, email, locations, tags, state and activity with filtering and paging. `GetInstaller` reads details and the Person icon catalogue. Both reads require Installers1, Installer Read and tenant-wide access; `SetInstallerIcon` additionally requires Installer Write and the current icon revision. |\r\n| Administrators | `GetManagers` lists administrators; `GetManager` reads one canonical manager KID. Both require Managers1, Managers Read and tenant-wide access. `SetManagerPermission` edits one bit; `SetManagerPermissionRole` applies a complete predefined matrix atomically. Both writes additionally require Managers Write; own permissions are editable only for the sole active tenant-wide manager. |\r\n| Residents | `GetBankUsers`, `GetBankUserWorkspace` and `ExportBankUsers` provide authorized Users2 lists, workspace details and bounded CSV export. `GetBankUsers?includeActivationCode=true` optionally returns codes for active residents with bank-wide Users2, User Read and User Create. `CreateBankUser` and `ExecuteBankUserCommand` require bank-wide scope and the operation-specific User flags. Existing residents use a workspace revision or a checked expected state for an assigned tag or location. `GetBankUserActivation` requires User Create. |\r\n| Resident receipts | `GetUserReceipts` returns complete receipts with currency-separated totals and balances, twenty at a time. Requires Users2, User Read and bank-wide scope. Continue with the returned revision and nextOffset. See [receipts](../docs#user-receipts). |\r\n| Locations and units | `GetBankLocations` and `GetLocationUnits` provide authorized overviews, including unit types. `GetUnitIcons` lazily adds online/offline status; `GetLocationIcons` aggregates authorized units into a location status icon; `GetBankIcons` does the same across the bank's authorized locations. `GetUnitOverview` returns the unit's setting/state groups; `GetUnitGroup` reads values, sync flags, editors and edit constraints. `GetUnitSettingHistory` pages through a setting's changes on demand. `SetUnitSetting` saves with Unit Write and revision protection. States remain read-only. |\r\n| Settlements | `GetBankSettlements`, `GetBankSettlementPeriod` and `DownloadBankSettlement` provide read-only history, provisional totals and ZIP downloads. |\r\n| Opening hours | `GetLocationOpeningHours` returns grouped weekly schedules, dated exceptions, nullable opening status and the next change in the location time zone. Same scope and read permissions as the location/unit overview. See [opening hours](../docs#location-opening-hours). |\r\n| Reservation rules | `GetLocationBookingRules` returns configured rules for visible units, grouped by calendar and complete policy. Localized plain text, stable codes and explicit warnings; not a resident-specific availability check. Same scope and read permissions as the location/unit overview. See [reservation rules](../docs#location-booking-rules). |\r\n| Reservation calendars | `GetLocationBookingCalendars` returns version-3 weekly schedules, grouping visible units by their stored calendar identity. Requires Bookings1, Location/Unit Read and matching scope. Configuration only; no occupancy or booking rights. See [reservation calendars](../docs#location-booking-calendars). |\r\n| Reservations | `GetBankBookings` and `ExecuteBankBookingCommand` support Bookings1 lists, cancellation and restoration. Commands require Unit Write; event KIDs supply concurrency checks. |\r\n| Consumption | `GetBankAccount` and `ExportBankAccount` honor location grants. `ReverseBankAccountEntry` requires bank-wide scope and Bank/User Write. |\r\n\r\n`GetCurrentManager.databaseAccess` is a cached indicator for the workspace footer. It does not grant manager permissions or guarantee writes to every bank. See each operation for its complete access requirements.\r\n\r\n**Integration guides:** [English](../docs) · [Dansk](../docs/da) · [Español](../docs/es)",
+    "description": "Build your own portal or agent using **HTTPS and JSON**.\r\n\r\n### Get started\r\n\r\n1. Call `LoginManager` with your manager credentials.\r\n2. Copy `accessToken` into **Authorize → ManagerBearer**. Paste only the token; Swagger adds the `Bearer` prefix.\r\n3. Call `GetCurrentManager` to read your profile, tabs, scopes and operation rights.\r\n\r\nNo API key, OAuth client registration or special agent protocol is required.\r\n\r\n**MCP (unreleased):** `POST /mcp` exposes approved JSON read and write operations through stateless Streamable HTTP. Configure the same manager bearer token on every request; each tool retains the API's tenant, Tab, KID and operation checks. See [MCP setup and examples](../docs#mcp). Login and token renewal remain ordinary HTTPS operations; OAuth discovery and browser consent are not provided.\r\n\r\n**Internal assistant (MCP migration, unreleased):** `AskPortalAssistant` discovers and calls its eight approved read tools through the same MCP endpoint. Its host exposes their MCP names and JSON schemas to the model, keeps the manager token in server-side HTTP headers, and retains existing skills and read limits. The broader MCP write catalogue is not available to the internal assistant. Swagger remains available for API exploration and contract tooling.\r\n\r\n### Tenant and language\r\n\r\n- **Host:** `api.{tenant}.kombine.technology` or `beta.api.{tenant}.kombine.technology`. Tokens are bound to the tenant hostname and deployment environment. Unknown hosts return HTTP 400.\r\n- **Language:** send `Accept-Language`, for example `da-DK` or `en-GB`, to localize unit-name placeholders. `Content-Language` identifies the selected language; English is the default.\r\n- **Anonymous access:** select **Public v1 (no login)** above for status, statistics, the purchase map and icon images rendered from local assets.\r\n- **File downloads:** select **Downloads v1** above for resident CSV, account CSV/Excel, settlement ZIP and document CSV/XLS exports. Reuse your manager bearer token.\r\n\r\n### Available operations\r\n\r\nServices1 adds `GetServices`, `GetService` and `SetServiceProfileField` for predefined services. Only names and icons can be edited directly; API-key hashes are read-only. `GenerateServiceApiKey` creates a key starting with `kt_` and stores its password-compatible hash in eSetting.ApiKeyHash. Managers can generate their own key in My settings and use kid/apiKey with LoginManager or Equipment LoginService. Requires Service Read and tenant-wide access; editing/generation also requires Service Write. Key generation does not issue bearer tokens.\r\n\r\n| Area | Operations and access |\r\n| --- | --- |\r\n| Hosting | `GetHostingMetrics` reads DigitalOcean app and Managed MySQL metrics. Requires Hosting1, Managers Read and a whole-tenant KID grant. Metrics cover the shared infrastructure across customers. See [hosting metrics](../docs#hosting). |\r\n| Tenant status | `GetTenantStatus` runs Offline and AutoOutOfOrder lookups in parallel. Requires TenantStatus1, Bank/Location/Unit Read and matching KID scope. Check each source for failure or truncation. See [operational alerts](../docs#tenant-status). |\r\n| Profile | `GetCurrentManager` returns your current access. `GetMyManagerProfile` / `SetMyManagerProfileField` read/edit your own name, organisation, person icon, theme and RetentionDays (deleted-record visibility within existing access). `RequestMyManagerEmailVerification` / `ConfirmMyManagerEmail` verify a new mailbox; `ChangeMyManagerPassword` requires the current password and matching new entries. `SetCurrentManagerTheme` also saves your preference: System = 0, Light = 1, Dark = 2. See [personal settings](../docs#my-settings). |\r\n| Installers | `GetInstallers` lists installer IDs, names, email, locations, tags, state and activity with filtering and paging. `GetInstaller` reads details and the Person icon catalogue. Both reads require Installers1, Installer Read and tenant-wide access; `SetInstallerIcon` additionally requires Installer Write and the current icon revision. |\r\n| Administrators | `GetManagers` lists administrators; `GetManager` reads one canonical manager KID. Both require Managers1, Managers Read and tenant-wide access. `SetManagerPermission` edits one bit; `SetManagerPermissionRole` applies a complete predefined matrix atomically. Both writes additionally require Managers Write; own permissions are editable only for the sole active tenant-wide manager. |\r\n| Residents | `GetBankUsers`, `GetBankUserWorkspace` and `ExportBankUsers` provide authorized Users2 lists, workspace details and bounded CSV export. `GetBankUsers?includeActivationCode=true` optionally returns codes for active residents with bank-wide Users2, User Read and User Create. `CreateBankUser` and `ExecuteBankUserCommand` require bank-wide scope and the operation-specific User flags. Existing residents use a workspace revision or a checked expected state for an assigned tag or location. `GetBankUserActivation` requires User Create. |\r\n| Resident receipts | `GetUserReceipts` returns complete receipts with currency-separated totals and balances, twenty at a time. Requires Users2, User Read and bank-wide scope. Continue with the returned revision and nextOffset. See [receipts](../docs#user-receipts). |\r\n| Locations and units | `GetBankLocations` and `GetLocationUnits` provide authorized overviews, including unit types. `GetUnitIcons` lazily adds online/offline status; `GetLocationIcons` aggregates authorized units into a location status icon; `GetBankIcons` does the same across the bank's authorized locations. `GetUnitOverview` returns the unit's setting/state groups; `GetUnitGroup` reads values, sync flags, editors and edit constraints. `GetUnitSettingHistory` and [`GetUnitStateHistory`](../docs#unit-state-history) return paged history on demand when `canReadHistory` and `hasHistory` are true. `SetUnitSetting` saves with Unit Write and revision protection. States remain read-only. |\r\n| Settlements | `GetBankSettlements`, `GetBankSettlementPeriod` and `DownloadBankSettlement` provide read-only history, provisional totals and ZIP downloads. |\r\n| Opening hours | `GetLocationOpeningHours` returns grouped weekly schedules, dated exceptions, nullable opening status and the next change in the location time zone. Same scope and read permissions as the location/unit overview. See [opening hours](../docs#location-opening-hours). |\r\n| Reservation rules | `GetLocationBookingRules` returns configured rules for visible units, grouped by calendar and complete policy. Localized plain text, stable codes and explicit warnings; not a resident-specific availability check. Same scope and read permissions as the location/unit overview. See [reservation rules](../docs#location-booking-rules). |\r\n| Reservation calendars | `GetLocationBookingCalendars` returns version-3 weekly schedules, grouping visible units by their stored calendar identity. Requires Bookings1, Location/Unit Read and matching scope. Configuration only; no occupancy or booking rights. See [reservation calendars](../docs#location-booking-calendars). |\r\n| Reservations | `GetBankBookings` and `ExecuteBankBookingCommand` support Bookings1 lists, cancellation and restoration. Commands require Unit Write; event KIDs supply concurrency checks. |\r\n| Consumption | `GetBankAccount` and `ExportBankAccount` honor location grants. `ReverseBankAccountEntry` requires bank-wide scope and Bank/User Write. |\r\n\r\n`GetCurrentManager.databaseAccess` is a cached indicator for the workspace footer. It does not grant manager permissions or guarantee writes to every bank. See each operation for its complete access requirements.\r\n\r\n**Integration guides:** [English](../docs) · [Dansk](../docs/da) · [Español](../docs/es)",
     "version": "v1"
   },
   "paths": {
@@ -281,7 +281,7 @@
           "Accounts"
         ],
         "summary": "Lists Account2 postings with full-selection totals per currency.",
-        "description": "### Access\r\n            \r\n- Requires **Account2** and **Bank, Location, Unit and User Read**.\r\n- Location grants limit the rows, totals and available filter choices.\r\n- No business data is read when access is denied.\r\n            \r\n### Filters and paging\r\n            \r\n- Repeat `locationKids` for up to 1000 authorized locations; the same selection applies to totals, revision and export.\r\n- Repeat `unitKids` for up to 255 authorized canonical units, matched by location and unit together; the same selection applies to totals, revision and export. The legacy single `unitKid` remains supported.\r\n- `from` defaults to **today** in `Europe/Copenhagen`, inclusively. Omitted `through` leaves the upper date boundary open and the response's `through` is null.\r\n- An explicit `through` remains inclusive and limits the interval to **367 days**. Page, export and database timeout limits also apply to open-ended selections.\r\n- An explicit `period` replaces the date filter.\r\n- Sorted oldest first by event time (MS2000), then by location, unit and period. Continue toward newer entries with increasing offsets.\r\n- `dayCount` counts all matching postings through the last returned item's entire local day in `timeZone`, including matching earlier days. It honors period and all other filters; it is independent of offset/limit except for that final day. The lookahead row is excluded when choosing the day. Empty pages return `{through:null, entries:0}`. Full-selection `totals` are unchanged.\r\n- `offset`: **0–100,000**. `limit`: **1–200**, default **50**. HTTP responses remain `no-store`.\r\n            \r\n### Settlement periods\r\n            \r\n- The latest **100 closed period IDs** come from bank-level **LogA** and are cached for up to 24 hours within the authorized scope.\r\n- With location-limited access, each offered period must also contain an authorized **Log1** posting.\r\n- Period **0** remains explicitly selectable. Any nonnegative period can be requested explicitly.\r\n- Positive periods are closed: their postings and membership do not change. Authorized raw selections may be reused from a bounded, in-memory cache without time expiry; eviction or an API restart requires a new read.\r\n- Existing raw **Period 0** postings may be reused for at most **one hour per row**, measured from that row's load time. Adding a row never extends older rows' expiry. SQL still discovers matching membership and numeric metadata on every Data read; new, expired or metadata-changed rows are loaded, and rows that moved to a closed period or no longer match are removed from the open selection.\r\n- Closed and open selections share a **1 GiB**, **8192-selection** least-recently-used memory budget per tenant/API instance, allocated on demand. Cache identity includes tenant, bank, period, authorized scope and every stable filter that constrained the selection. Oversized selections and unsupported legacy currency forms use the original SQL path.\r\n- MS2000 does not determine period membership: a new period may contain older event timestamps. Date selections must still discover these postings. Current retention, display labels and refund state are applied separately from cached raw postings.\r\n            \r\n### Amounts and timestamps\r\n            \r\n- `amountMinor` preserves the signed Log1 amount. Totals describe **filtered movements**, not an account balance.\r\n- `MS2000` / `recordedAtUtc` is the event time, not an insertion watermark. Older postings may arrive days later.\r\n            \r\n### Receipts and retention\r\n            \r\n- `documents` groups this page only; merge further pages by `documentKey`. `items`, offsets and limits remain posting-based.\r\n- Positive DocId groups stay within the same resident, location and period. Missing/invalid IDs and payment-managed lines remain standalone.\r\n- `description` uses decoded `Kombine.Flex.FlexDto.KrumbValue.TransactionLine.ToString()` text, with numeric localization placeholders resolved by the API.\r\n- Safely displayable text-only legacy descriptions remain supported; absent DTO text uses a safe fallback. Raw JSON and payment identifiers are never exposed.\r\n- `LawAccountingYears` and `LawSurveillanceDays` come from tenant Log24 with positive manager Log7 overrides.\r\n- Expired identities become the GDPR user KID with empty names/numbers, safe description and `isAnonymized=true`.\r\n- An explicit `userKid` excludes expired entries. Amounts remain in unfiltered bank totals. Zero/missing retention means no identity retention.\r\n- `paymentKind` is Credit, ReserveRefund or Managed, or empty. Payment identifiers are never returned.\r\n- Payment-managed and expired entries cannot use ordinary reversal. No external payment workflow is invoked.\r\n            \r\n### Revisions and refresh\r\n            \r\n- `revision` fingerprints the complete filtered posting set: identities, periods and monetary totals. It is independent of `offset` and `limit`.\r\n- **Compare full revisions across pages.** If they differ, discard the accumulated pages and reload them.\r\n- Use `GetBankAccountRevision` for lightweight polling.\r\n- With `findLatestDayWhenEmpty=true`, an empty first page of an open-ended date selection starts at the most recent earlier day matching the same authorized filters. The returned `from` is the effective date for subsequent paging, revision checks and exports.\r\n- With `deferSelectionMetadata=true`, the response sets `selectionMetadataDeferred=true`, `totals=[]` and an empty `revision`. The first page of a period can also return `dayCount=null`. On continuation, compare `previousPostingKid` and `previousPostingPeriod` with the last loaded posting's KID and period before appending. If the boundary is missing or different, reload from offset 0. Periodically reconcile the loaded range with full, non-deferred revisions.\r\n- A revision is not a cursor, authorization token or frozen snapshot. Display labels may change independently.\r\n            \r\n### Errors\r\n            \r\n**HTTP 403** keeps code `forbidden`. After tab/resource authorization, the optional `reason` identifies a missing Read permission:\r\n`missing-bank-read`, `missing-location-read`, `missing-unit-read` or `missing-user-read`.\r\n            \r\n**HTTP 503** uses these codes:\r\n            \r\n- `periods-timeout`: period SQL exceeded its **10-second** limit.\r\n- `storage-timeout`: another SQL command timed out.\r\n- `storage-text-comparison`: a collation error occurred.\r\n            \r\nAvoid automatic retry loops.",
+        "description": "### Access\r\n            \r\n- Requires **Account2** and **Bank, Location, Unit and User Read**.\r\n- Location grants limit the rows, totals and available filter choices.\r\n- No business data is read when access is denied.\r\n            \r\n### Filters and paging\r\n            \r\n- Repeat `locationKids` for up to 1000 authorized locations; the same selection applies to totals, revision and export.\r\n- Repeat `unitKids` for up to 255 authorized canonical units, matched by location and unit together; the same selection applies to totals, revision and export. The legacy single `unitKid` remains supported.\r\n- `from` defaults to **today** in `Europe/Copenhagen`, inclusively. Omitted `through` leaves the upper date boundary open and the response's `through` is null.\r\n- An explicit `through` remains inclusive and limits the interval to **367 days**. Page, export and database timeout limits also apply to open-ended selections.\r\n- An explicit `period` replaces the date filter.\r\n- Sorted oldest first by event time (MS2000), then by location, unit and period. Continue toward newer entries with increasing offsets.\r\n- `dayCount` counts all matching postings through the last returned item's entire local day in `timeZone`, including matching earlier days. It honors period and all other filters; it is independent of offset/limit except for that final day. The lookahead row is excluded when choosing the day. Empty pages return `{through:null, entries:0}`. Full-selection `totals` are unchanged.\r\n- `offset`: **0–100,000**. `limit`: **1–200**, default **50**. HTTP responses remain `no-store`.\r\n            \r\n### Settlement periods\r\n            \r\n- The latest **100 closed period IDs** come from bank-level **LogA** and are cached for up to 24 hours within the authorized scope.\r\n- With location-limited access, each offered period must also contain an authorized **Log1** posting.\r\n- Period **0** remains explicitly selectable. Any nonnegative period can be requested explicitly.\r\n- Positive periods are closed: their postings and membership do not change. Authorized raw selections may be reused from a bounded, in-memory cache without time expiry; eviction or an API restart requires a new read.\r\n- Existing raw **Period 0** postings may be reused for at most **one hour per row**, measured from that row's load time. Adding a row never extends older rows' expiry. SQL still discovers matching membership and numeric metadata on every Data read; new, expired or metadata-changed rows are loaded, and rows that moved to a closed period or no longer match are removed from the open selection.\r\n- Closed and open selections share a **1 GiB**, **8192-selection** least-recently-used memory budget per tenant/API instance, allocated on demand. Cache identity includes tenant, bank, period, authorized scope and every stable filter that constrained the selection. Oversized selections and unsupported legacy currency forms use the original SQL path.\r\n- MS2000 does not determine period membership: a new period may contain older event timestamps. Date selections must still discover these postings. Current retention, display labels and refund state are applied separately from cached raw postings.\r\n            \r\n### Amounts and timestamps\r\n            \r\n- `amountMinor` preserves the signed Log1 amount. Totals describe **filtered movements**, not an account balance.\r\n- `MS2000` / `recordedAtUtc` is the event time, not an insertion watermark. Older postings may arrive days later.\r\n            \r\n### Receipts and retention\r\n            \r\n- `documents` groups this page only; merge further pages by `documentKey`. `items`, offsets and limits remain posting-based.\r\n- Positive DocId groups stay within the same resident, location and period. Missing/invalid IDs and payment-managed lines remain standalone.\r\n- `description` uses decoded `Kombine.Flex.FlexDto.KrumbValue.TransactionLine.ToString()` text, with numeric localization placeholders resolved by the API.\r\n- Safely displayable text-only legacy descriptions remain supported; absent DTO text uses a safe fallback. Raw JSON and payment identifiers are never exposed.\r\n- `LawAccountingYears` and `LawSurveillanceDays` come from tenant Log24 with positive manager Log7 overrides.\r\n- Electrolux installer IDs 1–999 use bank 333 for `userName` only. The posting bank and user KID stay unchanged.\r\n- Expired identities become the GDPR user KID with empty names/numbers, safe description and `isAnonymized=true`.\r\n- An explicit `userKid` excludes expired entries. Amounts remain in unfiltered bank totals. Zero/missing retention means no identity retention.\r\n- `paymentKind` is Credit, ReserveRefund or Managed, or empty. Payment identifiers are never returned.\r\n- Payment-managed and expired entries cannot use ordinary reversal. No external payment workflow is invoked.\r\n            \r\n### Revisions and refresh\r\n            \r\n- `revision` fingerprints the complete filtered posting set: identities, periods and monetary totals. It is independent of `offset` and `limit`.\r\n- **Compare full revisions across pages.** If they differ, discard the accumulated pages and reload them.\r\n- Use `GetBankAccountRevision` for lightweight polling.\r\n- With `findLatestDayWhenEmpty=true`, an empty first page of an open-ended date selection starts at the most recent earlier day matching the same authorized filters. The returned `from` is the effective date for subsequent paging, revision checks and exports.\r\n- With `deferSelectionMetadata=true`, the response sets `selectionMetadataDeferred=true`, `totals=[]` and an empty `revision`. The first page of a period can also return `dayCount=null`. On continuation, compare `previousPostingKid` and `previousPostingPeriod` with the last loaded posting's KID and period before appending. If the boundary is missing or different, reload from offset 0. Periodically reconcile the loaded range with full, non-deferred revisions.\r\n- A revision is not a cursor, authorization token or frozen snapshot. Display labels may change independently.\r\n            \r\n### Errors\r\n            \r\n**HTTP 403** keeps code `forbidden`. After tab/resource authorization, the optional `reason` identifies a missing Read permission:\r\n`missing-bank-read`, `missing-location-read`, `missing-unit-read` or `missing-user-read`.\r\n            \r\n**HTTP 503** uses these codes:\r\n            \r\n- `periods-timeout`: period SQL exceeded its **10-second** limit.\r\n- `storage-timeout`: another SQL command timed out.\r\n- `storage-text-comparison`: a collation error occurred.\r\n            \r\nAvoid automatic retry loops.",
         "operationId": "GetBankAccount",
         "parameters": [
           {
@@ -4683,6 +4683,145 @@
         ]
       }
     },
+    "/api/v1/banks/{bankKid}/resident-number-formats/mismatches": {
+      "get": {
+        "tags": [
+          "BankNumberFormats"
+        ],
+        "summary": "List non-deleted residents whose stored numbers match neither configured bank format.",
+        "description": "Requires the same access as GetBankResidentNumberFormats plus Users2 and User Read.\r\n            Skip offset residents (default 0), return up to 50 ordered by number and identity.\r\n            Missing numbers are included when formats are configured. Unrestricted formats return no mismatches.\r\n            Location masks and the step for generating new numbers do not affect validation. Residents may be cached for 60 seconds.",
+        "operationId": "GetBankResidentNumberMismatches",
+        "parameters": [
+          {
+            "name": "bankKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResidentNumberMismatchPage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResidentNumberMismatchPage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResidentNumberMismatchPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/search/banks": {
       "get": {
         "tags": [
@@ -5562,7 +5701,7 @@
           "BankUsers"
         ],
         "summary": "Read one page of users for a bank.",
-        "description": "### Access and visibility\r\n            \r\n- Requires **Users2 (53)**, **User Read** and a matching tenant/bank/location grant.\r\n- An exact **userKid** lookup also accepts **UserFinder1 (77)** instead of Users2; bulk lists still require Users2.\r\n- Location-only grants include **Access** and **NoAccess** associations; other locations are removed from the response.\r\n- Ordinary users only, including `eUserId.UsersLast`. Deleted users follow **RetentionDays**.\r\n- `email` is the current Log7 `eSetting.Email` (2800), decoded from JSON or legacy plain text.\r\n- `sms` is the current Log7 `eSetting.SMS` number, decoded without changing its format. Missing email/SMS values are empty.\r\n            \r\n### Paging\r\n            \r\n- `pageSize`: **1–250**, default **25**. Copy `previousCursor` or `nextCursor` unchanged into `cursor`.\r\n- Cursors are shareable positions, not credentials.\r\n- Keep filters, sort and direction unchanged while using a cursor. Restart **without a cursor** when changing them.\r\n            \r\n### Ordering\r\n            \r\n- `sort`: `identity` (legacy default, ascending only), `number`, `name`, `location` or `deleted`.\r\n- `direction`: `asc` or `desc`. User identity breaks ties.\r\n- Number orders numeric values before text. Text comparison is ordinal and case-insensitive.\r\n- Location uses the lowest permitted Access/NoAccess location. Missing values and not-deleted users sort first in ascending order.\r\n- Sorted mode uses a **four-setting index cached for one minute** and reads details only for the selected page.\r\n            \r\n### Text and identity filters\r\n            \r\n- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.\r\n  Numeric masks such as `02-03-0040>0055-???` and filters prefixed with `mask:` match the whole **Number** using the location-mask rules.\r\n- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.\r\n- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.\r\n- Filtering precedes paging and uses the shared sorting index.\r\n- `userKid` selects exactly one ordinary bank user and cannot be combined with `filter` or `cursor`.\r\n- The same Tab, scope, operation and retention checks apply. Missing or inaccessible users return empty items.\r\n            \r\n### Location and deletion filters\r\n            \r\n- `locationKid` filters an authorized location in the same bank, including Access and NoAccess associations.\r\n- `enabledLocationsOnly=true` filters recorded associations by the location's Enabled setting. A recorded grant\r\n  at an enabled but deleted location remains visible so an authorized manager can revoke it.\r\n  This changes the displayed associations only; resident selection, sorting and pagination are unchanged.\r\n- Repeat `locationKids` for up to 1000 authorized locations; residents matching any selected association are included.\r\n- `deleted`: `all` (default), `active`, `deleted`, `no-access` or `negative-balance`.\r\n- `negative-balance` additionally requires whole-bank access and matches a negative current balance in any individual currency.\r\n  Uses the same authorized balance rules as GetBankUserBalances; currencies are never summed. The complete filtered\r\n  inventory is evaluated before pagination and counts. No balances or membership are cached. Its deadline is 30 seconds;\r\n  any balance read failure fails the whole request rather than returning an incomplete list.\r\n- `no-access` means no recorded Access in any manager-visible location. Empty lists and NoAccess-only lists match; hidden locations do not affect the result.\r\n- Existing visibility and deletion retention still apply. `locationKid` remains an additional association filter.\r\n            \r\n### Cache and scan limits\r\n            \r\n- Every request rechecks access. Data may be cached for **60 seconds**. No total count is queried.\r\n- Legacy identity mode examines at most **1,000 candidates**. `scanLimitReached` may accompany an empty or short page; follow `nextCursor` to continue.\r\n- Concurrent changes are not a transactionally frozen snapshot.\r\n- `includeActivationCode=true` adds `canReadActivationCodes` and each active resident's `activationCode`\r\n  when the caller has Users2, bank-wide User Read and User Create. Treat codes as credentials.\r\n  Codes are omitted by default, without the required access, or if the resident is no longer active.",
+        "description": "### Access and visibility\r\n            \r\n- Requires **Users2 (53)**, **User Read** and a matching tenant/bank/location grant.\r\n- An exact **userKid** lookup also accepts **UserFinder1 (77)** instead of Users2; bulk lists still require Users2.\r\n- Location-only grants include **Access** and **NoAccess** associations; other locations are removed from the response.\r\n- Ordinary users only, including `eUserId.UsersLast`. Deleted users follow **RetentionDays**.\r\n- `email` is the current Log7 `eSetting.Email` (2800), decoded from JSON or legacy plain text.\r\n- `sms` is the current Log7 `eSetting.SMS` number, decoded without changing its format. Missing email/SMS values are empty.\r\n- `address` and `zip` contain the resident's street address and postal code/city from Log7, or empty strings when absent.\r\n            \r\n### Paging\r\n            \r\n- `pageSize`: **1–250**, default **25**. Copy `previousCursor` or `nextCursor` unchanged into `cursor`.\r\n- Cursors are shareable positions, not credentials.\r\n- Keep filters, sort and direction unchanged while using a cursor. Restart **without a cursor** when changing them.\r\n            \r\n### Ordering\r\n            \r\n- `sort`: `identity` (legacy default, ascending only), `number`, `name`, `location` or `deleted`.\r\n- `direction`: `asc` or `desc`. User identity breaks ties.\r\n- Number orders numeric values before text. Text comparison is ordinal and case-insensitive.\r\n- Location uses the lowest permitted Access/NoAccess location. Missing values and not-deleted users sort first in ascending order.\r\n- Sorted mode uses a **shared index cached for one minute** and reads details only for the selected page.\r\n            \r\n### Text and identity filters\r\n            \r\n- `filter`: optional case-insensitive substring in **Number, Name or Address**, at most **200 characters**, with surrounding whitespace trimmed.\r\n  With Notes access, free text also matches current, visible resident notes. Note content is not returned.\r\n  Numeric masks such as `02-03-0040>0055-???` and filters prefixed with `mask:` match the whole **Number** using the location-mask rules.\r\n- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.\r\n- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.\r\n- Filtering precedes paging and uses the shared sorting index.\r\n- `userKid` selects exactly one ordinary bank user and cannot be combined with `filter` or `cursor`.\r\n- The same Tab, scope, operation and retention checks apply. Missing or inaccessible users return empty items.\r\n            \r\n### Location and deletion filters\r\n            \r\n- `locationKid` filters an authorized location in the same bank, including Access and NoAccess associations.\r\n- `enabledLocationsOnly=true` filters recorded associations by the location's Enabled setting. A recorded grant\r\n  at an enabled but deleted location remains visible so an authorized manager can revoke it.\r\n  This changes the displayed associations only; resident selection, sorting and pagination are unchanged.\r\n- Repeat `locationKids` for up to 1000 authorized locations; residents matching any selected association are included.\r\n- `deleted`: `all` (default), `active`, `deleted`, `no-access` or `negative-balance`.\r\n- `negative-balance` additionally requires whole-bank access and matches a negative current balance in any individual currency.\r\n  Uses the same authorized balance rules as GetBankUserBalances; currencies are never summed. The complete filtered\r\n  inventory is evaluated before pagination and counts. No balances or membership are cached. Its deadline is 30 seconds;\r\n  any balance read failure fails the whole request rather than returning an incomplete list.\r\n- `no-access` means no recorded Access in any manager-visible location. Empty lists and NoAccess-only lists match; hidden locations do not affect the result.\r\n- Existing visibility and deletion retention still apply. `locationKid` remains an additional association filter.\r\n            \r\n### Cache and scan limits\r\n            \r\n- Every request rechecks access. Data may be cached for **60 seconds**. No total count is queried.\r\n- Legacy identity mode examines at most **1,000 candidates**. `scanLimitReached` may accompany an empty or short page; follow `nextCursor` to continue.\r\n- Concurrent changes are not a transactionally frozen snapshot.\r\n- `includeActivationCode=true` adds `canReadActivationCodes` and each active resident's `activationCode`\r\n  when the caller has Users2, bank-wide User Read and User Create. Treat codes as credentials.\r\n  Codes are omitted by default, without the required access, or if the resident is no longer active.",
         "operationId": "GetBankUsers",
         "parameters": [
           {
@@ -6717,7 +6856,7 @@
           "Camera"
         ],
         "summary": "Prepare a bounded, immutable capture plan including optional weather.",
-        "description": "Requires Camera1 plus resource Read and Write. Hash original bytes with SHA-256. For kind live-photo, provide motionLength and motionSha256 for the original QuickTime movie companion. The signed uploadToken binds both files, metadata, owner and tenant. Retain the token and identical bytes for retries; tokens expire after 24 hours. Weather failure does not prevent capture. Imported media may use capturedAtUtc from Unix epoch through five minutes ahead of server time. Declare inferred timestamps in sensorData.timestampSource and do not attach current device sensors to historical media.",
+        "description": "Requires Camera1 plus resource Read and Write on a bank, location or unit with bank number at least 1000.\r\nOmit text for a media-only note. Optional text accepts 1–1000 characters and cannot be blank.\r\nA caption also requires Notes (92) and, for units, Location Read. Invalid text returns 400 and missing permission 403.\r\nWhen sending text, require textBound=true in this response before uploading any bytes.\r\nTo attach a private photo to a text note, set noteAttachment=true, kind=photo and omit text.\r\nThis also requires Notes and, for units, Location Read. Require attachmentBound=true before\r\nuploading bytes. After confirmation, use the captureId from SaveCameraCapture as a hyphenated GUID in the note.\r\nFor resident notes, supply the exact resident KID with Users2, User Read and Write, and bank-wide\r\nCamera1 Read and Write. Resident files cannot be moved or listed in the camera gallery.\r\nHash original bytes with SHA-256. For kind live-photo, provide motionLength and motionSha256 for the original\r\nQuickTime movie companion. The signed uploadToken binds the files, metadata, optional text, owner and tenant.\r\nRetain the token and identical bytes for retries. Tokens expire after 24 hours. Weather failure does not prevent capture.\r\nImported media may use capturedAtUtc from Unix epoch through five minutes ahead of server time. Declare inferred\r\ntimestamps in sensorData.timestampSource and omit current device sensors for historical media.",
         "operationId": "PrepareCameraCapture",
         "requestBody": {
           "content": {
@@ -6913,7 +7052,7 @@
           "Camera"
         ],
         "summary": "Save camera media synchronously, or accept bounded background processing.",
-        "description": "Multipart fields: uploadToken from PrepareCameraCapture and original (binary file); live-photo additionally requires motion (original JPEG plus QuickTime MOV). Every component is bounded, hashed and decoded server-side. Success confirms the full set, generated thumbnail, optional playback derivative and JSON in one private region. FRA/AMS origin filenames remain unchanged when replicated. No camera database or public storage link is used.",
+        "description": "Send uploadToken from PrepareCameraCapture and original (binary file) as multipart fields.\r\nLive Photos also require motion (QuickTime MOV). Supply any caption at preparation only.\r\nPrivate note attachments require Notes and, for units, Location Read throughout upload and confirmation.\r\nHTTP 200 confirms the complete media set in one private region and a committed resource note.\r\nHTTP 202 acknowledges staging only. Use ConfirmCameraCapture with the same ticket to check publication.",
         "operationId": "SaveCameraCapture",
         "parameters": [
           {
@@ -7129,7 +7268,7 @@
           "Camera"
         ],
         "summary": "List own tenant captures, or all authorized captures on one exact bank, location or unit.",
-        "description": "Camera1 and resource Read are required. Both Spaces regions are queried. A degraded response is not proof of an empty collection. Pass nextCursor unchanged with the same resourceKid; pages can be empty after authorization filtering. Captures are ordered newest first. Nullable bankName, locationName and unitName describe the current resource hierarchy; each name requires that object's Read permission, scope and retention visibility. Inapplicable or unauthorized names are null. Unit names resolve localized placeholders. No storage URLs or credentials are returned.",
+        "description": "Requires Camera1 and resource Read. Both regions are queried. A degraded result may omit captures.\r\nA note attachment additionally requires Notes and, for units, Location Read on its current resource.\r\nPass nextCursor unchanged with the same resourceKid, even after an empty filtered page. Captures are newest first.\r\nNullable bankName, locationName and unitName describe the current resource hierarchy. Each name requires that\r\nobject's Read permission, scope and retention visibility. Unit names resolve localized placeholders.\r\nThe stable captureId contains 32 hex digits. Use the opaque id for content and moves. The canMove flag describes\r\nsource access only. MoveCameraCapture checks the source and destination again. Refresh both lists after a move.",
         "operationId": "GetCameraCaptures",
         "parameters": [
           {
@@ -7282,7 +7421,7 @@
           "Camera"
         ],
         "summary": "Confirm publication of an exact prepared capture after an uncertain upload response.",
-        "description": "Requires the original uploadToken, its authenticated owner and current Camera1/resource Read and Write. confirmed=false is not proof of failure; retain the original bytes and ticket for retry. No media is uploaded by this operation.",
+        "description": "Requires the original uploadToken, its authenticated owner and current Camera1/resource Read and Write.\r\n            A positive confirmation requires the capture and its active note on the prepared resource. A move can therefore\r\n            change the result. If unconfirmed, check the current listing and keep the original ticket and bytes.\r\n            This operation uploads no media.",
         "operationId": "ConfirmCameraCapture",
         "requestBody": {
           "content": {
@@ -7438,7 +7577,7 @@
           "Camera"
         ],
         "summary": "Stream one capture component through the API, with current resource authorization.",
-        "description": "id is an opaque, short-lived identity from GetCameraCaptures. part is original, thumbnail, metadata, motion, motion-playback, playback or preview. QuickTime and WebM originals have a separate H.264/AAC playback part; Live Photo motion uses motion-playback. Missing copies fall back to the other region. No redirects or public Spaces links.",
+        "description": "Use the opaque, short-lived id from GetCameraCaptures or GetCameraNote. After a move the old id can return 404.\r\nNote attachments require Notes and, for units, Location Read on the current resource.\r\nRefresh the listing for the current resource. The metadata part reports the current resourceKid.\r\nAvailable parts are original, thumbnail, metadata, motion, motion-playback, playback and preview, depending on kind.\r\nQuickTime and WebM originals have a separate H.264/AAC playback part. Live Photo motion uses motion-playback.\r\nMissing copies fall back to the other region. No redirects or public Spaces links.",
         "operationId": "GetCameraCaptureContent",
         "parameters": [
           {
@@ -7793,6 +7932,501 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/camera/notes/{media}": {
+      "get": {
+        "tags": [
+          "Camera"
+        ],
+        "summary": "Open a media note on one bank, location or unit.",
+        "description": "Requires Notes and Camera1 read access on the exact current target, and Location Read for unit notes.\r\n            Resident files require the current active resident KID, Users2 and User Read, and bank-wide Camera1 Read.\r\n            The media value is the hyphenated GUID returned by GetResourceNotes. A stale location cannot open a moved capture.",
+        "operationId": "GetCameraNote",
+        "parameters": [
+          {
+            "name": "media",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceKid",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraCaptureItem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraCaptureItem"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraCaptureItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/camera/move": {
+      "post": {
+        "tags": [
+          "Camera"
+        ],
+        "summary": "Move one capture between two authorized resources on this site.",
+        "description": "Send id from GetCameraCaptures, fromResourceKid and toResourceKid. Both targets require Camera1,\r\n            Read and Write. Captions and private note attachments also require Notes on both resources.\r\n            Existing legacy files are first copied and verified.\r\n            A move appends Log8 records atomically. After an uncertain response refresh both listings before retrying.",
+        "operationId": "MoveCameraCapture",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveCameraCaptureRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveCameraCaptureRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveCameraCaptureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraSaveResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraSaveResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraSaveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/camera/migration": {
+      "post": {
+        "tags": [
+          "Camera"
+        ],
+        "summary": "Inspect the next legacy capture or copy it to verified GUID storage and append its note.",
+        "description": "Operator action for a whole-site manager with Notes and Camera1. Pass the previous nextCursor or omit\r\n            it to start. A dry run is the default. To migrate, send the same cursor and the exact expectedCaptureId\r\n            returned by the preview. Conflicts stop processing. Requires current resource Read and Write. Entries with\r\n            an active Log8 link are skipped. Old objects are never deleted.",
+        "operationId": "MigrateCameraCapture",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraMigrationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraMigrationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraMigrationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraMigrationResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraMigrationResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraMigrationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
             "content": {
               "text/plain": {
                 "schema": {
@@ -11163,6 +11797,307 @@
         ]
       }
     },
+    "/api/v1/installers/{installerKid}/changes/{locationKid}": {
+      "get": {
+        "tags": [
+          "Installers"
+        ],
+        "summary": "Read an installer's changed settings for one authorized location, grouped by unit and field.",
+        "description": "Requires installer, directory and settings access. Returns counts and latest times only, within\r\n            the surveillance period. Follow nextAfter until null. No setting values, credentials or tag IDs.",
+        "operationId": "GetInstallerChanges",
+        "parameters": [
+          {
+            "name": "installerKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallerChangesResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallerChangesResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallerChangesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/installers/{installerKid}/changes/{locationKid}/history": {
+      "get": {
+        "tags": [
+          "Installers"
+        ],
+        "summary": "Read individual changes made by a visible installer, newest first, 25 per page.",
+        "description": "Same access as GetInstallerChanges. Previous is the last earlier value for the same location,\r\n            unit and setting by any author, or null when unavailable. Both values are restricted to the surveillance\r\n            period and readable catalog fields. TargetKid identifies the unit or, for UnitId zero, the location.\r\n            SettingGroup is its visible catalog group, or null to open the target overview.\r\n            Follow both continuation parameters until null.",
+        "operationId": "GetInstallerChangeHistory",
+        "parameters": [
+          {
+            "name": "installerKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "beforeMs2000",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "beforeUnit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallerChangeHistoryResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallerChangeHistoryResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallerChangeHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/installers/{installerKid}": {
       "get": {
         "tags": [
@@ -14248,7 +15183,7 @@
           "LocationUnits"
         ],
         "summary": "Read the declared settings or states in one authorized unit group.",
-        "description": "### Access\r\n- Same active manager, Tab, location grant, Location Read, Unit Read and RetentionDays checks as GetUnitOverview.\r\n- `kind` is settings or states. `group` is an exact identifier returned by GetUnitOverview. The server selects fields from the effective unit type, never from client-supplied setting IDs.\r\n### Values and limits\r\n- Bounded Log24 reads for declared current-unit fields; newest MS2000 per field, no default substitution. Settings join the exact bank Log2 record for `sync` (only 1 means acknowledged) and batch current Log7 editor names/icons into `changedBy`. Missing sync is null, never success.\r\n- `changedBy` is null when no editor is recorded (UserId zero); display no user icon or name in that case. Unknown nonzero editors retain their display identity even without a KID.\r\n- `canReadHistory` identifies fields supported by GetUnitSettingHistory. Fetch history only on demand. Sync-only changes and editor label changes do not invalidate the value revision or change MS2000.\r\n- `hasHistory` indicates that the setting has at least one bank Log2 history record. Show history controls only when both canReadHistory and hasHistory are true.\r\n- Settings include `canEdit`, per-field `revision` and input constraints. Use SetUnitSetting to save; Unit Write is required. States are always read-only. Dynamic-option and other-scope editors are not supported.\r\n- Optional `valueFormat` selects a display/editor; Price comes from AttributeMetaRegEx(RegExs.Price). Display raw value/100 with two decimals, convert back exactly before saving. `pattern` is a .NET regex on raw storage text, never display text. Minimum/maximum also use raw units. Null/unknown formats use ordinary presentation. Empty optional values stay empty.\r\n- `valueStatus` is stored, missing, other-scope or redacted. A stored null/empty value remains stored. MainUnit/other-object bindings have no value; this endpoint does not infer their owning KID or borrow the current unit's value.\r\n- Hidden settings are omitted; credential settings are redacted and never read. Enum field/group names are stable identifiers.\r\n- At most 512 stored fields and 16,384 characters per value; ambiguous or oversized data fails with 503, never partial results. Values are uncached; type/location snapshots retain their normal 10/60-second limits. Poll settings at most every five seconds and states every ten seconds, pausing hidden pages and never overlapping requests.\r\n### Errors\r\n- 400: invalid kind, group syntax or unit KID/site. 401: sign in again. 403: missing tab/scope/read permission. 404: missing/retention-hidden unit/location or group not declared for this type. 503: storage unavailable or invalid bounded response.",
+        "description": "### Access\r\n- Same active manager, Tab, location grant, Location Read, Unit Read and RetentionDays checks as GetUnitOverview.\r\n- `kind` is settings or states. `group` is an exact identifier returned by GetUnitOverview. The server selects fields from the effective unit type, never from client-supplied setting IDs.\r\n### Values and limits\r\n- Bounded Log24 reads for declared current-unit fields; newest MS2000 per field, no default substitution. Settings join the exact bank Log2 record for `sync` (only 1 means acknowledged) and batch current Log7 editor names/icons into `changedBy`. Missing sync is null, never success.\r\n- `changedBy` is null when no editor is recorded (UserId zero); display no user icon or name in that case. Unknown nonzero editors retain their display identity even without a KID.\r\n- `canReadHistory` identifies fields supported by GetUnitSettingHistory or GetUnitStateHistory. Fetch history only on demand. Sync-only changes and editor label changes do not invalidate the value revision or change MS2000.\r\n- `hasHistory` indicates at least one bank history record in Log2 for settings or Log4 for states. Show history controls only when both canReadHistory and hasHistory are true.\r\n- When `createOnly` is true, the field accepts one initial non-empty value. This applies to missing PriceModifier and PriceRound on type 52. A stored zero counts as a value.\r\n- Settings include `canEdit`, per-field `revision` and input constraints. Use SetUnitSetting to save; Unit Write is required. States are always read-only. Dynamic-option and other-scope editors are not supported.\r\n- Optional `valueFormat` selects a display/editor; Price comes from AttributeMetaRegEx(RegExs.Price). Display raw value/100 with two decimals, convert back exactly before saving. `pattern` is a .NET regex on raw storage text, never display text. Minimum/maximum also use raw units. Null/unknown formats use ordinary presentation. Empty optional values stay empty.\r\n- `valueStatus` is stored, missing, other-scope or redacted. A stored null/empty value remains stored. MainUnit/other-object bindings have no value; this endpoint does not infer their owning KID or borrow the current unit's value.\r\n- Hidden settings are omitted; credential settings are redacted and never read. Enum field/group names are stable identifiers.\r\n- At most 512 stored fields and 16,384 characters per value; ambiguous or oversized data fails with 503, never partial results. Values are uncached; type/location snapshots retain their normal 10/60-second limits. Poll settings at most every five seconds and states every ten seconds, pausing hidden pages and never overlapping requests.\r\n### Errors\r\n- 400: invalid kind, group syntax or unit KID/site. 401: sign in again. 403: missing tab/scope/read permission. 404: missing/retention-hidden unit/location or group not declared for this type. 503: storage unavailable or invalid bounded response.",
         "operationId": "GetUnitGroup",
         "parameters": [
           {
@@ -14480,6 +15415,186 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UnitSettingHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/units/{unitKid}/groups/states/{group}/{state}/history": {
+      "get": {
+        "tags": [
+          "LocationUnits"
+        ],
+        "summary": "Read a bounded page of reported values for one declared unit state.",
+        "description": "### Access and scope\r\n- The active manager needs an assigned Tab, Location Read, Unit Read and a matching location grant.\r\n- The canonical unit KID must belong to this site. The unit and location must be visible within RetentionDays.\r\n- Use an exact group and state name returned by GetUnitGroup for kind `states`. Only fields bound to this unit are eligible.\r\n### Paging and values\r\n- Fetch on demand. Values come from the bank's Log4, newest MS2000 first. Each item contains only `value` and `ms2000`.\r\n- States are read-only. There is no restore operation, editor identity, sync flag or write revision.\r\n- `limit` is 1–50 (default 25). Pass `nextBeforeMs2000` as the exclusive `beforeMs2000` cursor until null.\r\n### Errors\r\n- 400 invalid input or foreign KID. 401 login required. 403 missing permission. 404 unavailable unit, group or state. 503 storage failure.",
+        "operationId": "GetUnitStateHistory",
+        "parameters": [
+          {
+            "name": "unitKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "beforeMs2000",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitStateHistoryResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitStateHistoryResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitStateHistoryResponse"
                 }
               }
             }
@@ -18038,7 +19153,7 @@
                     },
                     {
                       "id": 73,
-                      "name": "Map1",
+                      "name": "Disp73",
                       "iconKid": ""
                     },
                     {
@@ -18124,6 +19239,11 @@
                     {
                       "id": 91,
                       "name": "UserNumberFormat1",
+                      "iconKid": ""
+                    },
+                    {
+                      "id": 92,
+                      "name": "Notes",
                       "iconKid": ""
                     },
                     {
@@ -22011,12 +23131,736 @@
         }
       }
     },
+    "/api/v1/notes/presence": {
+      "get": {
+        "tags": [
+          "ResourceNotes"
+        ],
+        "summary": "Find requested resources with at least one readable note.",
+        "description": "Repeat kid for 1–32 distinct canonical organization, location, unit or resident KIDs from this tenant.\r\nRequires a manager session and Notes (92). Each resource must meet the GetResourceNotes\r\nscope, Read and visibility checks. Missing, expired or inaccessible resources are omitted.\r\nA media note contributes to presence only with Camera1 read access on the same resource.\r\nSet textOnly=true to count only notes without media.\r\nReturns only matching KID strings, or an empty array. No note content or counts are returned.\r\nInvalid, duplicate or foreign KIDs reject the batch (400). Limit 60 batches/minute per manager.",
+        "operationId": "GetResourceNotePresence",
+        "parameters": [
+          {
+            "name": "kid",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "textOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/notes/{kid}": {
+      "get": {
+        "tags": [
+          "ResourceNotes"
+        ],
+        "summary": "List one resource's notes, newest first.",
+        "description": "Requires Notes (92), an appropriate tenant, bank or location grant, and target Read.\r\nUnit notes also require Location Read. A location grant cannot open its bank's notes.\r\nResident notes require Users2 and User Read. Location-only grants require a matching resident association.\r\nResident photos additionally require Camera1 and bank-wide access to the parent bank.\r\nUse includeChildren=true with textOnly=true for a read-only view of visible descendant notes.\r\nKeep nextBefore, nextLocation and nextUnit together as before, beforeLocation and beforeUnit\r\non the next page. Child notes include scopeName and scopeKid. Use scopeKid for a separately authorized child preview.\r\nItems can contain text, a media GUID or both. Media-only notes have empty text. New notes use the\r\ncurrent author name and older notes retain their recorded name. Media notes also require Camera1 read\r\naccess. Send the hyphenated media GUID and the same resource KID to GetCameraNote for a current capture id.\r\nSet textOnly=true to exclude standalone media and captions before pagination.\r\nAuthorized readers still receive current attachment GUIDs in files. Use GetCameraNote to open each one.\r\nSupply the canonical KID. Limit is 1–50 (default 25). Pass nextBefore as before for older\r\nnotes until null. Timestamps are milliseconds since 2000-01-01 UTC. NoteId, when present, is a\r\nsigned integer scoped to the resource, including each resident. CanWrite and each item's CanEdit\r\nare hints. Use the item's ms2000 for edits,\r\nincluding older editable notes without a noteId. Only the current version of a note is listed.\r\nA missing, inaccessible parent or expired resource returns 404. Limit 60 reads/minute per manager.",
+        "operationId": "GetResourceNotes",
+        "parameters": [
+          {
+            "name": "kid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            }
+          },
+          {
+            "name": "textOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "includeChildren",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "beforeLocation",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "beforeUnit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotesPage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotesPage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotesPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "ResourceNotes"
+        ],
+        "summary": "Append a plain-text note to exactly one resource.",
+        "description": "Requires GetResourceNotes access and target Write, checked in the storage transaction.\r\nTo attach photos when canAttach is true, use PrepareCameraCapture with noteAttachment=true.\r\nVerify attachmentBound=true before uploading. After confirmation pass up to 10 new GUIDs in files.\r\nSend {\"text\":\"Inspected today\"} with 1–1000 characters. Blank text and control characters\r\nother than line breaks and tabs are invalid. Returns the saved note including noteId and ms2000.\r\nLimit 10 writes/minute per manager. On 409, 503 or lost response, read before deciding to\r\nsubmit again. Do not retry automatically. Use EditResourceNote to revise an editable note.",
+        "operationId": "AddResourceNote",
+        "parameters": [
+          {
+            "name": "kid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddResourceNoteRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddResourceNoteRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddResourceNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNote"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNote"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNote"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/notes/{kid}/edit": {
+      "post": {
+        "tags": [
+          "ResourceNotes"
+        ],
+        "summary": "Save a new version of one editable plain-text note.",
+        "description": "Requires GetResourceNotes access and target Write, rechecked in the storage transaction.\r\nSend {\"text\":\"Inspected again\",\"expectedMs2000\":840000000000} with the current item's ms2000\r\non the same resource. Text follows AddResourceNote rules. Do not send noteId or author.\r\nTo delete, send an explicit empty string for text and no files. The receipt has empty text,\r\ncanEdit=false and a new ms2000. Earlier versions and stored files are retained.\r\nOptional files accepts only new private photo GUIDs as on AddResourceNote (10 total).\r\nThe receipt includes only new file IDs. Read again for all visible attachments.\r\nReturns the saved note with a new ms2000. A stale version or a media note returns 409. Edits share the limit\r\nof 10 note writes/minute per manager. On 409, 503 or lost response, read again before\r\ndeciding whether to submit another edit. Never retry automatically.",
+        "operationId": "EditResourceNote",
+        "parameters": [
+          {
+            "name": "kid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditResourceNoteRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditResourceNoteRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditResourceNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNote"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNote"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNote"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/settings/navigation": {
       "get": {
         "tags": [
           "ResourceSettings"
         ],
-        "summary": "List catalog group names for workspace navigation. Contains no settings or resource identifiers.",
+        "summary": "List setting groups and unit state groups by type for workspace navigation. Display unitStates after units. Contains no values or resource identifiers.",
         "operationId": "GetSettingNavigation",
         "responses": {
           "200": {
@@ -22393,8 +24237,8 @@
         "tags": [
           "ResourceSettings"
         ],
-        "summary": "Save one editable organization or location Core field using the revision from GetResourceSettings.",
-        "description": "Requires Bank1 or Bank2, a matching grant, and Read and Write for the target scope. Rechecks permissions,\r\n            visibility and revision in the Log2 transaction. Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore. Reload after a conflict or uncertain result.",
+        "summary": "Save one editable Core or location Street View field using the revision from GetResourceSettings.",
+        "description": "Requires Bank1 or Bank2, a matching grant, and Read and Write for the target scope. Rechecks permissions,\r\n            visibility and revision in the Log2 transaction. Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.\r\n            Address accepts only StreetViewHeading [0,360), StreetViewPitch and StreetViewLatitude [-90,90],\r\n            StreetViewLongitude [-180,180] and nonnegative StreetViewZoom. Use decimal degrees for camera coordinates.\r\n            Camera positions must be within 100 metres of the stored location. An unset camera coordinate uses the corresponding\r\n            location coordinate for validation. Camera changes never perform geocoding or move the location.\r\n            Reload after a conflict or uncertain result.",
         "operationId": "SetBankSetting",
         "parameters": [
           {
@@ -22458,6 +24302,183 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BankSettingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/settings/{resourceKid}/{group}/StreetView": {
+      "post": {
+        "tags": [
+          "ResourceSettings"
+        ],
+        "summary": "Save the five Street View settings for a location in one revision-checked transaction.",
+        "description": "Use the location KID and group Address. Requires Bank1 or Bank2, Location Read and Write, and a matching grant.\r\nSend a fields object with exactly StreetViewHeading, StreetViewPitch, StreetViewZoom, StreetViewLatitude and\r\nStreetViewLongitude. Each property contains value (numeric text) and expectedRevision from GetResourceSettings.\r\nHeading is in [0,360), pitch in [-90,90], zoom is nonnegative, and camera coordinates are decimal degrees.\r\nThe camera must be within 100 metres of the stored location. No geocoding or location coordinate update occurs.\r\nReturns all five results in the order above. Invalid input or a missing location coordinate returns 400.\r\nA stale revision rejects the entire change with 409. Reload after a conflict or uncertain result before editing again.",
+        "operationId": "SetStreetView",
+        "parameters": [
+          {
+            "name": "resourceKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StreetViewRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StreetViewRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/StreetViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreetViewResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreetViewResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreetViewResponse"
                 }
               }
             }
@@ -28101,7 +30122,7 @@
           "UnitSettings"
         ],
         "summary": "Save one editable current-unit setting with revision protection.",
-        "description": "### Access\r\n- Requires an active manager, an assigned Tab, matching location grant, Location Read, Unit Read and Unit Write.\r\n- Account, credential, permissions, retention and effective unit type are rechecked under database locks before writing.\r\n- Only fields declared in this type's setting group can be written. States, hidden, device-owned, read-only, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.\r\n### Request and result\r\n- Send `value` as invariant text (maximum 4096 characters) and `expectedRevision` from GetUnitGroup for this field.\r\n- Price editors send raw minor units: displayed 12.50 becomes value \"1250\". RegExs.Price validates this raw value, not the displayed amount. Responses remain raw; decimal display text is invalid input.\r\n- Example: `{ \"value\": \"Washer 1\", \"expectedRevision\": \"64 hexadecimal characters\" }` for the Name setting.\r\n- Enum metadata and Catalog.json required/type/range/pattern/select constraints apply. Boolean values become 0/1. Empty optional values remain empty; no defaults are inserted.\r\n- Appends bank Log2 history with the editor's UserId and Sync=0. The Log24 projection must match before commit.\r\n- Returns confirmed value, source MS2000 and new revision. A successful save means storage accepted it, not that the physical unit has acknowledged it.\r\n### Errors\r\n- 400 invalid input; 401 session changed; 403 insufficient rights/read-only field; 404 invisible unit/location/group; 409 value/type changed; 503 storage failure.\r\n- Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.\r\n- On 409 reload before editing again. Never automatically replay after a timeout or lost response: a commit may have succeeded. Read back first.",
+        "description": "### Access\r\n- Requires an active manager, an assigned Tab, matching location grant, Location Read, Unit Read and Unit Write.\r\n- Account, credential, permissions, retention and effective unit type are rechecked under database locks before writing.\r\n- Only fields declared in this type's setting group can be written. States, hidden, device-owned, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.\r\n- Read-only fields cannot be changed. When GetUnitGroup reports `createOnly`, a missing type 52 PriceModifier or PriceRound can receive one non-empty value. Re-read the field after creation.\r\n### Request and result\r\n- Send `value` as invariant text (maximum 4096 characters) and `expectedRevision` from GetUnitGroup for this field.\r\n- Price editors send raw minor units: displayed 12.50 becomes value \"1250\". RegExs.Price validates this raw value, not the displayed amount. Responses remain raw; decimal display text is invalid input.\r\n- Example: `{ \"value\": \"Washer 1\", \"expectedRevision\": \"64 hexadecimal characters\" }` for the Name setting.\r\n- Enum metadata and Catalog.json required/type/range/pattern/select constraints apply. Boolean values become 0/1. Empty optional values remain empty; no defaults are inserted.\r\n- Appends bank Log2 history with the editor's UserId and Sync=0. The Log24 projection must match before commit.\r\n- Returns confirmed value, source MS2000 and new revision. A successful save means storage accepted it, not that the physical unit has acknowledged it.\r\n### Errors\r\n- 400 invalid input; 401 session changed; 403 insufficient rights/read-only field; 404 invisible unit/location/group; 409 value/type changed; 503 storage failure.\r\n- Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.\r\n- On 409 reload before editing again. Never automatically replay after a timeout or lost response: a commit may have succeeded. Read back first.",
         "operationId": "SetUnitSetting",
         "parameters": [
           {
@@ -35439,7 +37460,7 @@
           "Public"
         ],
         "summary": "Get the ten newest photos, including Live Photo stills, newest first.",
-        "description": "No login or tenant parameter. Includes existing captures from both regional indexes, deduplicated. Cached for 60 seconds. Only thumbnails are public; original media, owner, filenames and sensor metadata remain protected. Workspace paths require normal manager Camera1 and resource Read permissions when opened. Returns 503 if a complete bounded snapshot cannot be established (10,000 index entries or 200 candidate manifests maximum). Videos are excluded.",
+        "description": "No login or tenant parameter. Includes existing captures from both regional indexes, deduplicated. Cached for 60 seconds. Only thumbnails are public; original media, owner, filenames and sensor metadata remain protected. Workspace paths require normal manager Camera1 and resource Read permissions when opened. Returns 503 if a complete bounded snapshot cannot be established (10,000 index entries or 200 candidate manifests maximum). Videos, captioned notes and captures moved away from their original resource are excluded.",
         "operationId": "GetPublicRecentCameraPhotos",
         "responses": {
           "200": {
@@ -36852,6 +38873,28 @@
         "additionalProperties": false,
         "description": "Accessible active units or terminals, independent of search and paging, with a ready-to-render navigation icon."
       },
+      "AddResourceNoteRequest": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Plain text for one new note. The signed manager supplies the author identity."
+      },
       "ApplicationLoadHistoryResponse": {
         "type": "object",
         "properties": {
@@ -37505,6 +39548,16 @@
             "type": "string",
             "nullable": true
           },
+          "address": {
+            "type": "string",
+            "description": "Street address from eSetting.Address, empty when absent.",
+            "nullable": true
+          },
+          "zip": {
+            "type": "string",
+            "description": "Postal code and city from eSetting.Zip, empty when absent.",
+            "nullable": true
+          },
           "activationCode": {
             "type": "string",
             "description": "Credential for an active resident, present only on authorized opt-in requests.",
@@ -37785,10 +39838,13 @@
           "unitName": {
             "type": "string",
             "nullable": true
+          },
+          "canMove": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false,
-        "description": "One authorized capture; all object identifiers are canonical KIDs or opaque API tokens."
+        "description": "Current resource KID, stable captureId and opaque id for authorized content requests.\r\n            CanMove indicates permission at the source. The API checks both resources on every move."
       },
       "CameraCapturePage": {
         "type": "object",
@@ -37841,6 +39897,39 @@
         "additionalProperties": false,
         "description": "Only Confirmed=true acknowledges durable publication. ProcessingPercent is a weighted completed-stage estimate, not elapsed time; null means unknown and 100 requires confirmation. ErrorCode may report a transient processing failure."
       },
+      "CameraMigrationRequest": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "expectedCaptureId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Leave expectedCaptureId null to preview the next immutable legacy item without writing."
+      },
+      "CameraMigrationResult": {
+        "type": "object",
+        "properties": {
+          "captureId": {
+            "type": "string",
+            "nullable": true
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Complete indicates a verified copy with a Log8 binding. A null nextCursor ends the inventory."
+      },
       "CameraPrepareRequest": {
         "type": "object",
         "properties": {
@@ -37883,10 +39972,17 @@
           "motionSha256": {
             "type": "string",
             "nullable": true
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "noteAttachment": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false,
-        "description": "Immutable input for recorded photo, video or a paired Live Photo; tenant and owner are never client parameters."
+        "description": "Immutable input for a photo, video or paired Live Photo. Optional text adds a note of 1–1000\r\n            characters to the capture. For an image attached to a text note, set noteAttachment and omit text.\r\n            Tenant and owner come from the authenticated manager session."
       },
       "CameraPrepareResponse": {
         "type": "object",
@@ -37894,10 +39990,16 @@
           "uploadToken": {
             "type": "string",
             "nullable": true
+          },
+          "textBound": {
+            "type": "boolean"
+          },
+          "attachmentBound": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false,
-        "description": "Opaque signed ticket; retry with this exact token and unchanged original bytes."
+        "description": "Opaque signed ticket. Check textBound for captions or attachmentBound for note attachments\r\n            before uploading. Retry with this exact token and unchanged original bytes."
       },
       "CameraResourceResponse": {
         "type": "object",
@@ -37950,7 +40052,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "A complete media set exists in at least one region; the second copy continues independently."
+        "description": "Stable capture GUID (32 hex digits) and resource KID. A 200 response confirms a save or move.\r\n            A 202 upload response acknowledges staging only. Poll ConfirmCameraCapture with the same ticket."
       },
       "ChecklistItem": {
         "type": "object",
@@ -38384,6 +40486,33 @@
         "additionalProperties": false,
         "description": "Visible unit filter choice."
       },
+      "EditResourceNoteRequest": {
+        "required": [
+          "expectedMs2000",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "expectedMs2000": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Replacement text and the ms2000 of the note version the manager read."
+      },
       "HostingBandwidth": {
         "type": "object",
         "properties": {
@@ -38556,6 +40685,84 @@
         },
         "additionalProperties": false
       },
+      "InstallerChangeHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstallerChangeItem"
+            },
+            "nullable": true
+          },
+          "nextBeforeMs2000": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "nextBeforeUnit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Newest first. Pass both continuation values to request the next page."
+      },
+      "InstallerChangeItem": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "setting": {
+            "type": "string",
+            "nullable": true
+          },
+          "changedUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "current": {
+            "type": "string",
+            "nullable": true
+          },
+          "targetKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "settingGroup": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One installer write. A null Previous means no previous value is available within the permitted history."
+      },
+      "InstallerChangesResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstallerFieldChange"
+            },
+            "nullable": true
+          },
+          "nextAfter": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Continue with NextAfter even if this page contained only hidden fields."
+      },
       "InstallerDetailsResponse": {
         "type": "object",
         "properties": {
@@ -38684,6 +40891,29 @@
         },
         "additionalProperties": false,
         "description": "One installer page. Continue until NextCursor is null, even if Items is empty."
+      },
+      "InstallerFieldChange": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "setting": {
+            "type": "string",
+            "nullable": true
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "latestUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "One visible field, grouped by unit (zero for location) within the surveillance window."
       },
       "InstallerIconRequest": {
         "required": [
@@ -40814,6 +43044,25 @@
         "additionalProperties": false,
         "description": "The manager's successfully stored appearance preference."
       },
+      "MoveCameraCaptureRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromResourceKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "toResourceKid": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Use the current opaque item id and two canonical resource KIDs on this site."
+      },
       "MovePublicWallboardPageRequest": {
         "required": [
           "pageIndex",
@@ -41948,6 +44197,130 @@
         },
         "additionalProperties": false
       },
+      "ResidentNumberMismatch": {
+        "type": "object",
+        "properties": {
+          "kid": {
+            "type": "string",
+            "nullable": true
+          },
+          "number": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Visible resident whose stored number matches neither configured format."
+      },
+      "ResidentNumberMismatchPage": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "nullable": true
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResidentNumberMismatch"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Up to 50 non-deleted residents in number order and the matching format revision."
+      },
+      "ResourceNote": {
+        "type": "object",
+        "properties": {
+          "ms2000": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "author": {
+            "type": "string",
+            "nullable": true
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorIconKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "media": {
+            "type": "string",
+            "nullable": true
+          },
+          "noteId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "scopeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "scopeKid": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResourceNotesPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceNote"
+            },
+            "nullable": true
+          },
+          "nextBefore": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "canAttach": {
+            "type": "boolean"
+          },
+          "nextLocation": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "nextUnit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ResourceSettingsResponse": {
         "type": "object",
         "properties": {
@@ -42287,6 +44660,16 @@
               }
             },
             "nullable": true
+          },
+          "unitStates": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -42455,6 +44838,37 @@
           }
         },
         "additionalProperties": false
+      },
+      "StreetViewRequest": {
+        "required": [
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/UnitSettingRequest"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Five required camera setting names mapped to their values and expected revisions."
+      },
+      "StreetViewResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankSettingResponse"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Confirmed heading, pitch, zoom, camera latitude and camera longitude, in that order."
       },
       "TenantStatusItem": {
         "type": "object",
@@ -43327,6 +45741,9 @@
           "pattern": {
             "type": "string",
             "nullable": true
+          },
+          "createOnly": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false,
@@ -43623,6 +46040,52 @@
         },
         "additionalProperties": false,
         "description": "Confirmed stored setting and a new revision for subsequent edits."
+      },
+      "UnitStateHistoryItem": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "nullable": true
+          },
+          "ms2000": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "description": "One reported value and its original Log4 timestamp."
+      },
+      "UnitStateHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "unitKid": {
+            "type": "string",
+            "nullable": true
+          },
+          "group": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitStateHistoryItem"
+            },
+            "nullable": true
+          },
+          "nextBeforeMs2000": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Read-only state history for one unit, newest values first."
       },
       "UnitTerminalResponse": {
         "type": "object",
@@ -46230,6 +48693,9 @@
     },
     {
       "name": "Public"
+    },
+    {
+      "name": "ResourceNotes"
     },
     {
       "name": "ResourceSettings"

@@ -1747,6 +1747,46 @@
     "example": {}
   },
   {
+    "operation": "GetBankResidentNumberMismatches",
+    "python": "get_bank_resident_number_mismatches",
+    "javascript": "getBankResidentNumberMismatches",
+    "method": "GET",
+    "path": "api/v1/banks/{bankKid}/resident-number-formats/mismatches",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "bankKid",
+        "where": "path",
+        "py": "bank_kid",
+        "js": "bankKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "offset",
+        "where": "query",
+        "py": "offset",
+        "js": "offset",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResidentNumberMismatchPage"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "SearchBanks",
     "python": "search_banks",
     "javascript": "searchBanks",
@@ -2704,6 +2744,89 @@
       "format": "binary"
     },
     "binary": true,
+    "example": {}
+  },
+  {
+    "operation": "GetCameraNote",
+    "python": "get_camera_note",
+    "javascript": "getCameraNote",
+    "method": "GET",
+    "path": "api/v1/camera/notes/{media}",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "media",
+        "where": "path",
+        "py": "media",
+        "js": "media",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "resourceKid",
+        "where": "query",
+        "py": "resource_kid",
+        "js": "resourceKid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/CameraCaptureItem"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "MoveCameraCapture",
+    "python": "move_camera_capture",
+    "javascript": "moveCameraCapture",
+    "method": "POST",
+    "path": "api/v1/camera/move",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [],
+    "body": {
+      "$ref": "#/components/schemas/MoveCameraCaptureRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/CameraSaveResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "MigrateCameraCapture",
+    "python": "migrate_camera_capture",
+    "javascript": "migrateCameraCapture",
+    "method": "POST",
+    "path": "api/v1/camera/migration",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [],
+    "body": {
+      "$ref": "#/components/schemas/CameraMigrationRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/CameraMigrationResult"
+    },
+    "binary": false,
     "example": {}
   },
   {
@@ -4016,6 +4139,114 @@
     "example": []
   },
   {
+    "operation": "GetInstallerChanges",
+    "python": "get_installer_changes",
+    "javascript": "getInstallerChanges",
+    "method": "GET",
+    "path": "api/v1/installers/{installerKid}/changes/{locationKid}",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "installerKid",
+        "where": "path",
+        "py": "installer_kid",
+        "js": "installerKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "locationKid",
+        "where": "path",
+        "py": "location_kid",
+        "js": "locationKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "after",
+        "where": "query",
+        "py": "after",
+        "js": "after",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/InstallerChangesResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetInstallerChangeHistory",
+    "python": "get_installer_change_history",
+    "javascript": "getInstallerChangeHistory",
+    "method": "GET",
+    "path": "api/v1/installers/{installerKid}/changes/{locationKid}/history",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "installerKid",
+        "where": "path",
+        "py": "installer_kid",
+        "js": "installerKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "locationKid",
+        "where": "path",
+        "py": "location_kid",
+        "js": "locationKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "beforeMs2000",
+        "where": "query",
+        "py": "before_ms2000",
+        "js": "beforeMs2000",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      {
+        "name": "beforeUnit",
+        "where": "query",
+        "py": "before_unit",
+        "js": "beforeUnit",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/InstallerChangeHistoryResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "GetInstaller",
     "python": "get_installer",
     "javascript": "getInstaller",
@@ -5177,6 +5408,74 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/UnitSettingHistoryResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "GetUnitStateHistory",
+    "python": "get_unit_state_history",
+    "javascript": "getUnitStateHistory",
+    "method": "GET",
+    "path": "api/v1/units/{unitKid}/groups/states/{group}/{state}/history",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "unitKid",
+        "where": "path",
+        "py": "unit_kid",
+        "js": "unitKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "py": "group",
+        "js": "group",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "state",
+        "where": "path",
+        "py": "state",
+        "js": "state",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "beforeMs2000",
+        "where": "query",
+        "py": "before_ms2000",
+        "js": "beforeMs2000",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      {
+        "name": "limit",
+        "where": "query",
+        "py": "limit",
+        "js": "limit",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/UnitStateHistoryResponse"
     },
     "binary": false,
     "example": {}
@@ -6776,7 +7075,7 @@
         },
         {
           "id": 73,
-          "name": "Map1",
+          "name": "Disp73",
           "iconKid": ""
         },
         {
@@ -6862,6 +7161,11 @@
         {
           "id": 91,
           "name": "UserNumberFormat1",
+          "iconKid": ""
+        },
+        {
+          "id": 92,
+          "name": "Notes",
           "iconKid": ""
         },
         {
@@ -7843,6 +8147,203 @@
     "example": {}
   },
   {
+    "operation": "GetResourceNotePresence",
+    "python": "get_resource_note_presence",
+    "javascript": "getResourceNotePresence",
+    "method": "GET",
+    "path": "api/v1/notes/presence",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "kid",
+        "where": "query",
+        "py": "kid",
+        "js": "kid",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "textOnly",
+        "where": "query",
+        "py": "text_only",
+        "js": "textOnly",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "binary": false,
+    "example": []
+  },
+  {
+    "operation": "GetResourceNotes",
+    "python": "get_resource_notes",
+    "javascript": "getResourceNotes",
+    "method": "GET",
+    "path": "api/v1/notes/{kid}",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "kid",
+        "where": "path",
+        "py": "kid",
+        "js": "kid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "before",
+        "where": "query",
+        "py": "before",
+        "js": "before",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      {
+        "name": "limit",
+        "where": "query",
+        "py": "limit",
+        "js": "limit",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "textOnly",
+        "where": "query",
+        "py": "text_only",
+        "js": "textOnly",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "includeChildren",
+        "where": "query",
+        "py": "include_children",
+        "js": "includeChildren",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "beforeLocation",
+        "where": "query",
+        "py": "before_location",
+        "js": "beforeLocation",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      {
+        "name": "beforeUnit",
+        "where": "query",
+        "py": "before_unit",
+        "js": "beforeUnit",
+        "schema": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    ],
+    "body": null,
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResourceNotesPage"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "AddResourceNote",
+    "python": "add_resource_note",
+    "javascript": "addResourceNote",
+    "method": "POST",
+    "path": "api/v1/notes/{kid}",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "kid",
+        "where": "path",
+        "py": "kid",
+        "js": "kid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/AddResourceNoteRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResourceNote"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "EditResourceNote",
+    "python": "edit_resource_note",
+    "javascript": "editResourceNote",
+    "method": "POST",
+    "path": "api/v1/notes/{kid}/edit",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "kid",
+        "where": "path",
+        "py": "kid",
+        "js": "kid",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/EditResourceNoteRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/ResourceNote"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
     "operation": "GetSettingNavigation",
     "python": "get_setting_navigation",
     "javascript": "getSettingNavigation",
@@ -8015,6 +8516,47 @@
     "multipart": null,
     "response": {
       "$ref": "#/components/schemas/BankSettingResponse"
+    },
+    "binary": false,
+    "example": {}
+  },
+  {
+    "operation": "SetStreetView",
+    "python": "set_street_view",
+    "javascript": "setStreetView",
+    "method": "POST",
+    "path": "api/v1/settings/{resourceKid}/{group}/StreetView",
+    "status": 200,
+    "statuses": [
+      200
+    ],
+    "auth": true,
+    "parameters": [
+      {
+        "name": "resourceKid",
+        "where": "path",
+        "py": "resource_kid",
+        "js": "resourceKid",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "group",
+        "where": "path",
+        "py": "group",
+        "js": "group",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "body": {
+      "$ref": "#/components/schemas/StreetViewRequest"
+    },
+    "multipart": null,
+    "response": {
+      "$ref": "#/components/schemas/StreetViewResponse"
     },
     "binary": false,
     "example": {}

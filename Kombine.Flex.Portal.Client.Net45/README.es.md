@@ -1,3 +1,5 @@
+La versión 0.36.8 incorpora la comprobación de números de residentes, notas, gestión de archivos de cámara, actividad de instaladores, historial de estados de unidades y ajustes de Street View.
+
 Versión 0.36.7 añade la consulta autorizada de fichas de instaladores.
 
 La versión 0.36.6 añade máscaras opcionales de números de residente a la lista de ubicaciones del banco y documenta la búsqueda por máscara.

@@ -1,3 +1,5 @@
+Version 0.38.9 adds resident number checks, notes, camera file management, installer activity, unit state history and Street View settings.
+
 Version 0.38.8 adds the authorized installer tag review operation.
 
 Version 0.38.7 updates the .NET Standard dependency to security-patched System.Text.Json 10.0.16.

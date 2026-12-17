@@ -1,3 +1,5 @@
+Version 0.38.9 tilføjer kontrol af beboernumre, noter, håndtering af kamerafiler, installatøraktivitet, statushistorik for enheder og indstillinger for Street View.
+
 Version 0.38.8 tilføjer opslag af installatørbrikker med adgangskontrol.
 
 Version 0.38.7 opdaterer .NET Standard-afhængigheden til den sikkerhedsrettede System.Text.Json 10.0.16.

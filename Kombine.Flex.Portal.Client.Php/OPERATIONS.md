@@ -1,12 +1,13 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b14192236d2e914e25dddb9d759a638600c4be232a2c2f`).
-266 operations. Business permissions are enforced by the API.
+Generated from the bundled public OpenAPI snapshot (SHA-256 `9ab832b1ac6f7e64d9ef7853d6ff741b3d63971181ba2cbd83e182cd86e5dba0`).
+278 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
 | --- | --- | --- | --- | --- |
 | `acknowledgeError` | `AcknowledgeError` | POST | `/api/v1/errors/{errorKid}/acknowledge` | Bearer |
 | `addMyManagerWallboard` | `AddMyManagerWallboard` | POST | `/api/v1/session/me/wallboards` | Bearer |
+| `addResourceNote` | `AddResourceNote` | POST | `/api/v1/notes/{kid}` | Bearer |
 | `approveWallboardPairing` | `ApproveWallboardPairing` | POST | `/api/v1/wallboard/pairings/{pairingId}/approve` | Bearer |
 | `askPortalAssistant` | `AskPortalAssistant` | POST | `/api/v1/assistant/query` | Bearer |
 | `challengeWallboardDevice` | `ChallengeWallboardDevice` | POST | `/api/v1/wallboard/devices/{deviceId}/challenge` | Anonymous |
@@ -26,6 +27,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b
 | `downloadPortalWindowsPackage` | `DownloadPortalWindowsPackage` | GET | `/download/windows/{architecture}/{fileName}` | Anonymous |
 | `downloadUnitDocumentCsv` | `DownloadUnitDocumentCsv` | GET | `/api/v1/documents/{cycleKid}/table.csv` | Bearer |
 | `downloadUnitDocumentXls` | `DownloadUnitDocumentXls` | GET | `/api/v1/documents/{cycleKid}/table.xls` | Bearer |
+| `editResourceNote` | `EditResourceNote` | POST | `/api/v1/notes/{kid}/edit` | Bearer |
 | `executeBankBookingCommand` | `ExecuteBankBookingCommand` | POST | `/api/v1/banks/{bankKid}/bookings/{bookingKid}/commands` | Bearer |
 | `executeBankUserCommand` | `ExecuteBankUserCommand` | POST | `/api/v1/banks/{bankKid}/users/{userKid}/commands` | Bearer |
 | `exportBankAccount` | `ExportBankAccount` | GET | `/api/v1/banks/{bankKid}/account/export` | Bearer |
@@ -55,6 +57,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b
 | `getBankLocations` | `GetBankLocations` | GET | `/api/v1/banks/{bankKid}/locations` | Bearer |
 | `getBankNextUserNumber` | `GetBankNextUserNumber` | GET | `/api/v1/banks/{bankKid}/users/next-number-after` | Bearer |
 | `getBankResidentNumberFormats` | `GetBankResidentNumberFormats` | GET | `/api/v1/banks/{bankKid}/resident-number-formats` | Bearer |
+| `getBankResidentNumberMismatches` | `GetBankResidentNumberMismatches` | GET | `/api/v1/banks/{bankKid}/resident-number-formats/mismatches` | Bearer |
 | `getBankSettlementPeriod` | `GetBankSettlementPeriod` | GET | `/api/v1/banks/{bankKid}/settlements/{period}` | Bearer |
 | `getBankSettlements` | `GetBankSettlements` | GET | `/api/v1/banks/{bankKid}/settlements` | Bearer |
 | `getBankUserActivation` | `GetBankUserActivation` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/activation` | Bearer |
@@ -68,6 +71,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b
 | `getCameraCaptureContent` | `GetCameraCaptureContent` | GET | `/api/v1/camera/{id}/content` | Bearer |
 | `getCameraCaptures` | `GetCameraCaptures` | GET | `/api/v1/camera` | Bearer |
 | `getCameraNearestLocation` | `GetCameraNearestLocation` | GET | `/api/v1/camera/nearest-location` | Bearer |
+| `getCameraNote` | `GetCameraNote` | GET | `/api/v1/camera/notes/{media}` | Bearer |
 | `getCameraResource` | `GetCameraResource` | GET | `/api/v1/camera/resource` | Bearer |
 | `getChecklistPeriod` | `GetChecklistPeriod` | GET | `/api/v1/settlement-checklist/{periodKid}` | Bearer |
 | `getChecklist` | `GetChecklist` | GET | `/api/v1/settlement-checklist` | Bearer |
@@ -91,6 +95,8 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b
 | `getIconImageWithBackgroundFromSet` | `GetIconImageWithBackgroundFromSet` | GET | `/api/v1/icon/{iconSet}/{kid}/{backColor}/{size}.{format}` | Anonymous |
 | `getIconPresentation` | `GetIconPresentation` | GET | `/api/v1/icon/presentation` | Anonymous |
 | `getInstallerActivity` | `GetInstallerActivity` | GET | `/api/v1/installers/{installerKid}/activity` | Bearer |
+| `getInstallerChangeHistory` | `GetInstallerChangeHistory` | GET | `/api/v1/installers/{installerKid}/changes/{locationKid}/history` | Bearer |
+| `getInstallerChanges` | `GetInstallerChanges` | GET | `/api/v1/installers/{installerKid}/changes/{locationKid}` | Bearer |
 | `getInstallerCount` | `GetInstallerCount` | GET | `/api/v1/installers/count` | Bearer |
 | `getInstallerExportCount` | `GetInstallerExportCount` | GET | `/api/v1/installers/export-count` | Bearer |
 | `getInstallerTagReview` | `GetInstallerTagReview` | GET | `/api/v1/installers/tag-review` | Bearer |
@@ -170,6 +176,8 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b
 | `getRecentCameraPhotoMetadata` | `GetRecentCameraPhotoMetadata` | GET | `/api/v1/camera/recent/{id}/metadata` | Bearer |
 | `getResidentLocationAccessLastChange` | `GetResidentLocationAccessLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/locations/{locationKid}/last-change` | Bearer |
 | `getResidentTagLastChange` | `GetResidentTagLastChange` | GET | `/api/v1/banks/{bankKid}/users/{userKid}/tags/{tagKid}/last-change` | Bearer |
+| `getResourceNotePresence` | `GetResourceNotePresence` | GET | `/api/v1/notes/presence` | Bearer |
+| `getResourceNotes` | `GetResourceNotes` | GET | `/api/v1/notes/{kid}` | Bearer |
 | `getResourceSettingHistory` | `GetResourceSettingHistory` | GET | `/api/v1/settings/{resourceKid}/{group}/{setting}/history` | Bearer |
 | `getResourceSettings` | `GetResourceSettings` | GET | `/api/v1/settings/{resourceKid}/{group}` | Bearer |
 | `getSearchBank` | `GetSearchBank` | GET | `/api/v1/search/banks/{bankKid}` | Bearer |
@@ -200,6 +208,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b
 | `getUnitIcons` | `GetUnitIcons` | GET | `/api/v1/units/icons` | Bearer |
 | `getUnitOverview` | `GetUnitOverview` | GET | `/api/v1/units/{unitKid}` | Bearer |
 | `getUnitSettingHistory` | `GetUnitSettingHistory` | GET | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}/history` | Bearer |
+| `getUnitStateHistory` | `GetUnitStateHistory` | GET | `/api/v1/units/{unitKid}/groups/states/{group}/{state}/history` | Bearer |
 | `getUnitTimelineFields` | `GetUnitTimelineFields` | GET | `/api/v1/units/{unitKid}/timeline/fields` | Bearer |
 | `getUnitTimeline` | `GetUnitTimeline` | GET | `/api/v1/units/{unitKid}/timeline` | Bearer |
 | `getUnits` | `GetUnits` | GET | `/api/v1/units` | Bearer |
@@ -221,6 +230,8 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b
 | `listBankResidentImports` | `ListBankResidentImports` | GET | `/api/v1/banks/{bankKid}/users/import/history` | Bearer |
 | `loginManager` | `LoginManager` | POST | `/api/v1/session/login` | Anonymous |
 | `lookupObjectCoordinates` | `LookupObjectCoordinates` | POST | `/api/v1/addresses/{kid}/lookup` | Bearer |
+| `migrateCameraCapture` | `MigrateCameraCapture` | POST | `/api/v1/camera/migration` | Bearer |
+| `moveCameraCapture` | `MoveCameraCapture` | POST | `/api/v1/camera/move` | Bearer |
 | `movePublicWallboardPage` | `MovePublicWallboardPage` | POST | `/api/v1/session/me/wallboards/public/move-page` | Bearer |
 | `prepareCameraCapture` | `PrepareCameraCapture` | POST | `/api/v1/camera/prepare` | Bearer |
 | `previewBankResidentImport` | `PreviewBankResidentImport` | POST | `/api/v1/banks/{bankKid}/users/import/preview` | Bearer |
@@ -266,6 +277,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `5ca607f2d4dcbeb015b
 | `setObjectCoordinateProvenance` | `SetObjectCoordinateProvenance` | PUT | `/api/v1/addresses/{kid}/provenance` | Bearer |
 | `setObjectCoordinates` | `SetObjectCoordinates` | PUT | `/api/v1/addresses/{kid}/coordinates` | Bearer |
 | `setServiceProfileField` | `SetServiceProfileField` | POST | `/api/v1/services/{serviceKid}/profile/{field}` | Bearer |
+| `setStreetView` | `SetStreetView` | POST | `/api/v1/settings/{resourceKid}/{group}/StreetView` | Bearer |
 | `setUnitSetting` | `SetUnitSetting` | POST | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}` | Bearer |
 | `startMyWallboardPlexPlayback` | `StartMyWallboardPlexPlayback` | GET | `/api/v1/session/me/wallboards/plex/start` | Bearer |
 | `startWallboardPairing` | `StartWallboardPairing` | POST | `/api/v1/wallboard/pairings` | Anonymous |

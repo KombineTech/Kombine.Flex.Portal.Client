@@ -265,6 +265,14 @@ export interface ActiveUnitCountResponse {
   "iconKid"?: string | null;
 }
 
+/** Plain text for one new note. The signed manager supplies the author identity. */
+export interface AddResourceNoteRequest {
+  /** text */
+  "text": string | null;
+  /** files */
+  "files"?: (string)[] | null;
+}
+
 /** Protected app CPU and memory percentages for the previous 24 hours, without provider identities. */
 export interface ApplicationLoadHistoryResponse {
   /** fromUtc */
@@ -547,6 +555,10 @@ export interface BankUserResponse {
   "email"?: string | null;
   /** sms */
   "sms"?: string | null;
+  /** Street address from eSetting.Address, empty when absent. */
+  "address"?: string | null;
+  /** Postal code and city from eSetting.Zip, empty when absent. */
+  "zip"?: string | null;
   /** Credential for an active resident, present only on authorized opt-in requests. */
   "activationCode"?: string | null;
   /** API-computed icon identity; use unchanged in the icon image URL. */
@@ -663,7 +675,7 @@ export interface CameraAvailabilityResponse {
   "canCapture"?: boolean;
 }
 
-/** One authorized capture; all object identifiers are canonical KIDs or opaque API tokens. */
+/** Current resource KID, stable captureId and opaque id for authorized content requests. CanMove indicates permission at the source. The API checks both resources on every move. */
 export interface CameraCaptureItem {
   /** id */
   "id"?: string | null;
@@ -691,6 +703,8 @@ export interface CameraCaptureItem {
   "locationName"?: string | null;
   /** unitName */
   "unitName"?: string | null;
+  /** canMove */
+  "canMove"?: boolean;
 }
 
 /** One bounded page. A degraded page may omit captures from an unavailable region; refresh from the beginning after recovery. */
@@ -719,7 +733,25 @@ export interface CameraConfirmationResponse {
   "processingPercent"?: number | null;
 }
 
-/** Immutable input for recorded photo, video or a paired Live Photo; tenant and owner are never client parameters. */
+/** Leave expectedCaptureId null to preview the next immutable legacy item without writing. */
+export interface CameraMigrationRequest {
+  /** cursor */
+  "cursor"?: string | null;
+  /** expectedCaptureId */
+  "expectedCaptureId"?: string | null;
+}
+
+/** Complete indicates a verified copy with a Log8 binding. A null nextCursor ends the inventory. */
+export interface CameraMigrationResult {
+  /** captureId */
+  "captureId"?: string | null;
+  /** complete */
+  "complete"?: boolean;
+  /** nextCursor */
+  "nextCursor"?: string | null;
+}
+
+/** Immutable input for a photo, video or paired Live Photo. Optional text adds a note of 1–1000 characters to the capture. For an image attached to a text note, set noteAttachment and omit text. Tenant and owner come from the authenticated manager session. */
 export interface CameraPrepareRequest {
   /** resourceKid */
   "resourceKid"?: string | null;
@@ -741,12 +773,20 @@ export interface CameraPrepareRequest {
   "motionLength"?: bigint | null;
   /** motionSha256 */
   "motionSha256"?: string | null;
+  /** text */
+  "text"?: string | null;
+  /** noteAttachment */
+  "noteAttachment"?: boolean;
 }
 
-/** Opaque signed ticket; retry with this exact token and unchanged original bytes. */
+/** Opaque signed ticket. Check textBound for captions or attachmentBound for note attachments before uploading. Retry with this exact token and unchanged original bytes. */
 export interface CameraPrepareResponse {
   /** uploadToken */
   "uploadToken"?: string | null;
+  /** textBound */
+  "textBound"?: boolean;
+  /** attachmentBound */
+  "attachmentBound"?: boolean;
 }
 
 /** Display metadata for the exact authorized camera resource, without parent or child data. */
@@ -765,7 +805,7 @@ export interface CameraResourceResponse {
   "longitude"?: number | null;
 }
 
-/** A complete media set exists in at least one region; the second copy continues independently. */
+/** Stable capture GUID (32 hex digits) and resource KID. A 200 response confirms a save or move. A 202 upload response acknowledges staging only. Poll ConfirmCameraCapture with the same ticket. */
 export interface CameraSaveResponse {
   /** captureId */
   "captureId"?: string | null;
@@ -985,6 +1025,16 @@ export interface DocumentUnitOption {
   "unitType"?: number | null;
 }
 
+/** Replacement text and the ms2000 of the note version the manager read. */
+export interface EditResourceNoteRequest {
+  /** text */
+  "text": string | null;
+  /** expectedMs2000 */
+  "expectedMs2000": bigint;
+  /** files */
+  "files"?: (string)[] | null;
+}
+
 /** Previous UTC day's total; Bytes is an unsigned decimal string to preserve uint64 precision. */
 export interface HostingBandwidth {
   /** dateUtc */
@@ -1067,6 +1117,42 @@ export interface InstallerActivity {
   "activeAtUtc"?: string;
 }
 
+/** Newest first. Pass both continuation values to request the next page. */
+export interface InstallerChangeHistoryResponse {
+  /** items */
+  "items"?: (InstallerChangeItem)[] | null;
+  /** nextBeforeMs2000 */
+  "nextBeforeMs2000"?: bigint | null;
+  /** nextBeforeUnit */
+  "nextBeforeUnit"?: number | null;
+}
+
+/** One installer write. A null Previous means no previous value is available within the permitted history. */
+export interface InstallerChangeItem {
+  /** unitId */
+  "unitId"?: number;
+  /** setting */
+  "setting"?: string | null;
+  /** changedUtc */
+  "changedUtc"?: string;
+  /** previous */
+  "previous"?: string | null;
+  /** current */
+  "current"?: string | null;
+  /** targetKid */
+  "targetKid"?: string | null;
+  /** settingGroup */
+  "settingGroup"?: string | null;
+}
+
+/** Continue with NextAfter even if this page contained only hidden fields. */
+export interface InstallerChangesResponse {
+  /** items */
+  "items"?: (InstallerFieldChange)[] | null;
+  /** nextAfter */
+  "nextAfter"?: bigint | null;
+}
+
 /** Authorized installer details and display hints for icon editing. Hints never authorize writes. */
 export interface InstallerDetailsResponse {
   /** installer */
@@ -1123,6 +1209,18 @@ export interface InstallerDirectoryResponse {
   "items"?: (InstallerDirectoryItem)[] | null;
   /** nextCursor */
   "nextCursor"?: string | null;
+}
+
+/** One visible field, grouped by unit (zero for location) within the surveillance window. */
+export interface InstallerFieldChange {
+  /** unitId */
+  "unitId"?: number;
+  /** setting */
+  "setting"?: string | null;
+  /** count */
+  "count"?: bigint;
+  /** latestUtc */
+  "latestUtc"?: string;
 }
 
 /** Desired exact Person icon and the opaque revision from GetInstaller. */
@@ -2049,6 +2147,16 @@ export interface ManagerThemeResponse {
   "themeMode"?: EThemeMode;
 }
 
+/** Use the current opaque item id and two canonical resource KIDs on this site. */
+export interface MoveCameraCaptureRequest {
+  /** id */
+  "id"?: string | null;
+  /** fromResourceKid */
+  "fromResourceKid"?: string | null;
+  /** toResourceKid */
+  "toResourceKid"?: string | null;
+}
+
 /** Moves one committed page between public and private layouts. Indexes are zero-based and bound to both revisions. ToPublic selects publication; SourceDisplayId then selects the private source instead of TargetDisplayId. */
 export interface MovePublicWallboardPageRequest {
   /** revision */
@@ -2597,6 +2705,66 @@ export interface ResidentNumberFormatPart {
   "step"?: number;
 }
 
+/** Visible resident whose stored number matches neither configured format. */
+export interface ResidentNumberMismatch {
+  /** kid */
+  "kid"?: string | null;
+  /** number */
+  "number"?: string | null;
+  /** name */
+  "name"?: string | null;
+}
+
+/** Up to 50 non-deleted residents in number order and the matching format revision. */
+export interface ResidentNumberMismatchPage {
+  /** revision */
+  "revision"?: string | null;
+  /** total */
+  "total"?: number;
+  /** items */
+  "items"?: (ResidentNumberMismatch)[] | null;
+}
+
+/** ResourceNote */
+export interface ResourceNote {
+  /** ms2000 */
+  "ms2000"?: bigint;
+  /** author */
+  "author"?: string | null;
+  /** text */
+  "text"?: string | null;
+  /** authorIconKid */
+  "authorIconKid"?: string | null;
+  /** media */
+  "media"?: string | null;
+  /** noteId */
+  "noteId"?: number | null;
+  /** canEdit */
+  "canEdit"?: boolean;
+  /** files */
+  "files"?: (string)[] | null;
+  /** scopeName */
+  "scopeName"?: string | null;
+  /** scopeKid */
+  "scopeKid"?: string | null;
+}
+
+/** ResourceNotesPage */
+export interface ResourceNotesPage {
+  /** items */
+  "items"?: (ResourceNote)[] | null;
+  /** nextBefore */
+  "nextBefore"?: bigint | null;
+  /** canWrite */
+  "canWrite"?: boolean;
+  /** canAttach */
+  "canAttach"?: boolean;
+  /** nextLocation */
+  "nextLocation"?: number | null;
+  /** nextUnit */
+  "nextUnit"?: number | null;
+}
+
 /** Catalog groups and current settings for a single authorized bank or location. */
 export interface ResourceSettingsResponse {
   /** kid */
@@ -2755,6 +2923,8 @@ export interface SettingNavigationResponse {
   "location"?: (string)[] | null;
   /** units */
   "units"?: Record<string, (string)[]> | null;
+  /** unitStates */
+  "unitStates"?: Record<string, (string)[]> | null;
 }
 
 /** Reconciled totals and supported formats for a closed settlement period. */
@@ -2821,6 +2991,18 @@ export interface StartWallboardPairing {
   "displayId"?: string | null;
   /** publicKey */
   "publicKey"?: string | null;
+}
+
+/** Five required camera setting names mapped to their values and expected revisions. */
+export interface StreetViewRequest {
+  /** fields */
+  "fields": Record<string, UnitSettingRequest> | null;
+}
+
+/** Confirmed heading, pitch, zoom, camera latitude and camera longitude, in that order. */
+export interface StreetViewResponse {
+  /** items */
+  "items"?: (BankSettingResponse)[] | null;
 }
 
 /** One alert with canonical object KIDs and a UTC last-contact or out-of-order timestamp. */
@@ -3233,6 +3415,8 @@ export interface UnitGroupFieldResponse {
   "valueFormat"?: string | null;
   /** pattern */
   "pattern"?: string | null;
+  /** createOnly */
+  "createOnly"?: boolean;
 }
 
 /** The authorized unit and one catalog-defined group, with read-only stored values. */
@@ -3377,6 +3561,28 @@ export interface UnitSettingResponse {
   "sync"?: number | null;
   /** changedBy */
   "changedBy"?: UnitSettingEditorResponse;
+}
+
+/** One reported value and its original Log4 timestamp. */
+export interface UnitStateHistoryItem {
+  /** value */
+  "value"?: string | null;
+  /** ms2000 */
+  "ms2000"?: bigint;
+}
+
+/** Read-only state history for one unit, newest values first. */
+export interface UnitStateHistoryResponse {
+  /** unitKid */
+  "unitKid"?: string | null;
+  /** group */
+  "group"?: string | null;
+  /** state */
+  "state"?: string | null;
+  /** items */
+  "items"?: (UnitStateHistoryItem)[] | null;
+  /** nextBeforeMs2000 */
+  "nextBeforeMs2000"?: bigint | null;
 }
 
 /** Visible authorized main terminal identified by a canonical unit KID; no extra access is granted. */
@@ -4640,6 +4846,10 @@ export interface GetBankLocationsOptions {
   includeAccessMasks?: boolean;
 }
 
+export interface GetBankResidentNumberMismatchesOptions {
+  offset?: number;
+}
+
 export interface SearchBanksOptions {
   q?: string;
 }
@@ -4714,6 +4924,10 @@ export interface GetCameraCapturesOptions {
 export interface GetCameraCaptureContentOptions {
   part?: string;
   range?: string;
+}
+
+export interface GetCameraNoteOptions {
+  resourceKid?: string;
 }
 
 export interface GetChecklistOptions {
@@ -4806,6 +5020,15 @@ export interface GetInstallersOptions {
   includeActivationCode?: boolean;
 }
 
+export interface GetInstallerChangesOptions {
+  after?: bigint;
+}
+
+export interface GetInstallerChangeHistoryOptions {
+  beforeMs2000?: bigint;
+  beforeUnit?: number;
+}
+
 export interface GetBankLocationCreationOptions {
   requestId?: string;
 }
@@ -4880,6 +5103,11 @@ export interface GetUnitSettingHistoryOptions {
   limit?: number;
 }
 
+export interface GetUnitStateHistoryOptions {
+  beforeMs2000?: bigint;
+  limit?: number;
+}
+
 export interface GetUnitIconsOptions {
   kid?: (string)[];
 }
@@ -4950,6 +5178,20 @@ export interface GetMyManagerWallboardDisplayOptions {
 
 export interface GetPublicWallboardOptions {
   after?: string;
+}
+
+export interface GetResourceNotePresenceOptions {
+  kid?: (string)[];
+  textOnly?: boolean;
+}
+
+export interface GetResourceNotesOptions {
+  before?: bigint;
+  limit?: number;
+  textOnly?: boolean;
+  includeChildren?: boolean;
+  beforeLocation?: number;
+  beforeUnit?: number;
 }
 
 export interface GetResourceSettingHistoryOptions {

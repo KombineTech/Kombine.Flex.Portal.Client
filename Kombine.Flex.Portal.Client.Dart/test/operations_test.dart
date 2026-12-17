@@ -563,6 +563,24 @@ void main() {
     expect(sends, 1);
   });
 
+  test("wire GetBankResidentNumberMismatches", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/banks/fixture%20%2F%C3%A6%3F%26/resident-number-formats/mismatches");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["offset"], <Object?>["7"]);
+      return http.Response(encodeApiJson(<String, Object?>{"revision": null, "total": 7, "items": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getBankResidentNumberMismatches(bankKid: "fixture /\u00e6?&", offset: 7);
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"revision": null, "total": 7, "items": null}));
+    expect(sends, 1);
+  });
+
   test("wire SearchBanks", () async {
     var sends = 0;
     final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
@@ -834,13 +852,13 @@ void main() {
       expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/camera/prepare");
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
-      expect(request.body, encodeApiJson(<String, Object?>{"resourceKid": null, "kind": null, "originalFileName": null, "originalNameAvailable": false, "capturedAtUtc": "2026-10-20T10:00:00Z", "mediaLength": BigInt.parse('9007199254740993'), "mediaSha256": null, "sensorData": <String, Object?>{}, "motionLength": null, "motionSha256": null}));
+      expect(request.body, encodeApiJson(<String, Object?>{"resourceKid": null, "kind": null, "originalFileName": null, "originalNameAvailable": false, "capturedAtUtc": "2026-10-20T10:00:00Z", "mediaLength": BigInt.parse('9007199254740993'), "mediaSha256": null, "sensorData": <String, Object?>{}, "motionLength": null, "motionSha256": null, "text": null, "noteAttachment": false}));
       expect(request.headers['content-type'], contains('application/json'));
-      return http.Response(encodeApiJson(<String, Object?>{"uploadToken": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"uploadToken": null, "textBound": false, "attachmentBound": false}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
-    final result = await client.prepareCameraCapture(body: <String, Object?>{"resourceKid": null, "kind": null, "originalFileName": null, "originalNameAvailable": false, "capturedAtUtc": "2026-10-20T10:00:00Z", "mediaLength": BigInt.parse('9007199254740993'), "mediaSha256": null, "sensorData": <String, Object?>{}, "motionLength": null, "motionSha256": null});
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"uploadToken": null}));
+    final result = await client.prepareCameraCapture(body: <String, Object?>{"resourceKid": null, "kind": null, "originalFileName": null, "originalNameAvailable": false, "capturedAtUtc": "2026-10-20T10:00:00Z", "mediaLength": BigInt.parse('9007199254740993'), "mediaSha256": null, "sensorData": <String, Object?>{}, "motionLength": null, "motionSha256": null, "text": null, "noteAttachment": false});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"uploadToken": null, "textBound": false, "attachmentBound": false}));
     expect(sends, 1);
   });
 
@@ -934,6 +952,62 @@ void main() {
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getRecentCameraPhotoMetadata(id: "fixture /\u00e6?&");
     expect(await result.chunks.expand((chunk) => chunk).toList(), [1, 2, 3]);
+    expect(sends, 1);
+  });
+
+  test("wire GetCameraNote", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/camera/notes/fixture%20%2F%C3%A6%3F%26");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["resourceKid"], <Object?>["fixture"]);
+      return http.Response(encodeApiJson(<String, Object?>{"id": null, "captureId": null, "resourceKid": null, "ownerKid": null, "fileName": null, "kind": null, "capturedAtUtc": "2026-10-20T10:00:00Z", "hasPreview": false, "hasMotion": false, "hasPlayback": false, "bankName": null, "locationName": null, "unitName": null, "canMove": false}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getCameraNote(media: "fixture /\u00e6?&", resourceKid: "fixture");
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"id": null, "captureId": null, "resourceKid": null, "ownerKid": null, "fileName": null, "kind": null, "capturedAtUtc": "2026-10-20T10:00:00Z", "hasPreview": false, "hasMotion": false, "hasPlayback": false, "bankName": null, "locationName": null, "unitName": null, "canMove": false}));
+    expect(sends, 1);
+  });
+
+  test("wire MoveCameraCapture", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/camera/move");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"id": null, "fromResourceKid": null, "toResourceKid": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"captureId": null, "resourceKid": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.moveCameraCapture(body: <String, Object?>{"id": null, "fromResourceKid": null, "toResourceKid": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"captureId": null, "resourceKid": null}));
+    expect(sends, 1);
+  });
+
+  test("wire MigrateCameraCapture", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/camera/migration");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"cursor": null, "expectedCaptureId": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"captureId": null, "complete": false, "nextCursor": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.migrateCameraCapture(body: <String, Object?>{"cursor": null, "expectedCaptureId": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"captureId": null, "complete": false, "nextCursor": null}));
     expect(sends, 1);
   });
 
@@ -1342,6 +1416,43 @@ void main() {
     expect(sends, 1);
   });
 
+  test("wire GetInstallerChanges", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/installers/fixture%20%2F%C3%A6%3F%26/changes/fixture%20%2F%C3%A6%3F%26");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["after"], <Object?>["9007199254740993"]);
+      return http.Response(encodeApiJson(<String, Object?>{"items": null, "nextAfter": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getInstallerChanges(installerKid: "fixture /\u00e6?&", locationKid: "fixture /\u00e6?&", after: BigInt.parse('9007199254740993'));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null, "nextAfter": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetInstallerChangeHistory", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/installers/fixture%20%2F%C3%A6%3F%26/changes/fixture%20%2F%C3%A6%3F%26/history");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["beforeMs2000"], <Object?>["9007199254740993"]);
+      expect(request.url.queryParametersAll["beforeUnit"], <Object?>["7"]);
+      return http.Response(encodeApiJson(<String, Object?>{"items": null, "nextBeforeMs2000": null, "nextBeforeUnit": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getInstallerChangeHistory(installerKid: "fixture /\u00e6?&", locationKid: "fixture /\u00e6?&", beforeMs2000: BigInt.parse('9007199254740993'), beforeUnit: 7);
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null, "nextBeforeMs2000": null, "nextBeforeUnit": null}));
+    expect(sends, 1);
+  });
+
   test("wire GetInstaller", () async {
     var sends = 0;
     final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
@@ -1738,6 +1849,25 @@ void main() {
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getUnitSettingHistory(unitKid: "fixture /\u00e6?&", group: "fixture /\u00e6?&", setting: "fixture /\u00e6?&", beforeMs2000: BigInt.parse('9007199254740993'), limit: 7);
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"unitKid": null, "group": null, "setting": null, "items": null, "nextBeforeMs2000": null, "valueFormat": null}));
+    expect(sends, 1);
+  });
+
+  test("wire GetUnitStateHistory", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/units/fixture%20%2F%C3%A6%3F%26/groups/states/fixture%20%2F%C3%A6%3F%26/fixture%20%2F%C3%A6%3F%26/history");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["beforeMs2000"], <Object?>["9007199254740993"]);
+      expect(request.url.queryParametersAll["limit"], <Object?>["7"]);
+      return http.Response(encodeApiJson(<String, Object?>{"unitKid": null, "group": null, "state": null, "items": null, "nextBeforeMs2000": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getUnitStateHistory(unitKid: "fixture /\u00e6?&", group: "fixture /\u00e6?&", state: "fixture /\u00e6?&", beforeMs2000: BigInt.parse('9007199254740993'), limit: 7);
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"unitKid": null, "group": null, "state": null, "items": null, "nextBeforeMs2000": null}));
     expect(sends, 1);
   });
 
@@ -2622,6 +2752,86 @@ void main() {
     expect(sends, 1);
   });
 
+  test("wire GetResourceNotePresence", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/notes/presence");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["kid"], <Object?>["fixture"]);
+      expect(request.url.queryParametersAll["textOnly"], <Object?>["false"]);
+      return http.Response(encodeApiJson(<Object?>["fixture"]), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getResourceNotePresence(kid: <String>["fixture"], textOnly: false);
+    expect(encodeApiJson(result), encodeApiJson(<Object?>["fixture"]));
+    expect(sends, 1);
+  });
+
+  test("wire GetResourceNotes", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "GET");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/notes/fixture%20%2F%C3%A6%3F%26");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.url.queryParametersAll["before"], <Object?>["9007199254740993"]);
+      expect(request.url.queryParametersAll["limit"], <Object?>["7"]);
+      expect(request.url.queryParametersAll["textOnly"], <Object?>["false"]);
+      expect(request.url.queryParametersAll["includeChildren"], <Object?>["false"]);
+      expect(request.url.queryParametersAll["beforeLocation"], <Object?>["7"]);
+      expect(request.url.queryParametersAll["beforeUnit"], <Object?>["7"]);
+      return http.Response(encodeApiJson(<String, Object?>{"items": null, "nextBefore": null, "canWrite": false, "canAttach": false, "nextLocation": null, "nextUnit": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.getResourceNotes(kid: "fixture /\u00e6?&", before: BigInt.parse('9007199254740993'), limit: 7, textOnly: false, includeChildren: false, beforeLocation: 7, beforeUnit: 7);
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null, "nextBefore": null, "canWrite": false, "canAttach": false, "nextLocation": null, "nextUnit": null}));
+    expect(sends, 1);
+  });
+
+  test("wire AddResourceNote", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/notes/fixture%20%2F%C3%A6%3F%26");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"text": null, "files": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"ms2000": BigInt.parse('9007199254740993'), "author": null, "text": null, "authorIconKid": null, "media": null, "noteId": null, "canEdit": false, "files": null, "scopeName": null, "scopeKid": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.addResourceNote(kid: "fixture /\u00e6?&", body: <String, Object?>{"text": null, "files": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"ms2000": BigInt.parse('9007199254740993'), "author": null, "text": null, "authorIconKid": null, "media": null, "noteId": null, "canEdit": false, "files": null, "scopeName": null, "scopeKid": null}));
+    expect(sends, 1);
+  });
+
+  test("wire EditResourceNote", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/notes/fixture%20%2F%C3%A6%3F%26/edit");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"text": null, "expectedMs2000": BigInt.parse('9007199254740993'), "files": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"ms2000": BigInt.parse('9007199254740993'), "author": null, "text": null, "authorIconKid": null, "media": null, "noteId": null, "canEdit": false, "files": null, "scopeName": null, "scopeKid": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.editResourceNote(kid: "fixture /\u00e6?&", body: <String, Object?>{"text": null, "expectedMs2000": BigInt.parse('9007199254740993'), "files": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"ms2000": BigInt.parse('9007199254740993'), "author": null, "text": null, "authorIconKid": null, "media": null, "noteId": null, "canEdit": false, "files": null, "scopeName": null, "scopeKid": null}));
+    expect(sends, 1);
+  });
+
   test("wire GetSettingNavigation", () async {
     var sends = 0;
     final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
@@ -2632,11 +2842,11 @@ void main() {
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
 
-      return http.Response(encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null, "unitStates": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getSettingNavigation();
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null, "unitStates": null}));
     expect(sends, 1);
   });
 
@@ -2693,6 +2903,25 @@ void main() {
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.setBankSetting(resourceKid: "fixture /\u00e6?&", group: "fixture /\u00e6?&", setting: "fixture /\u00e6?&", body: <String, Object?>{"value": null, "expectedRevision": null});
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"kid": null, "group": null, "setting": null, "value": null, "ms2000": BigInt.parse('9007199254740993'), "revision": null, "sync": null, "changedBy": <String, Object?>{"kid": null, "kind": null, "name": null, "iconKid": null}}));
+    expect(sends, 1);
+  });
+
+  test("wire SetStreetView", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/settings/fixture%20%2F%C3%A6%3F%26/fixture%20%2F%C3%A6%3F%26/StreetView");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<String, Object?>{"fields": null}));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response(encodeApiJson(<String, Object?>{"items": null}), 200);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    final result = await client.setStreetView(resourceKid: "fixture /\u00e6?&", group: "fixture /\u00e6?&", body: <String, Object?>{"fields": null});
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"items": null}));
     expect(sends, 1);
   });
 

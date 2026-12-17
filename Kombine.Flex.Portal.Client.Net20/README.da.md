@@ -1,3 +1,5 @@
+Version 0.36.8 tilføjer kontrol af beboernumre, noter, håndtering af kamerafiler, installatøraktivitet, statushistorik for enheder og indstillinger for Street View.
+
 Version 0.36.7 tilføjer opslag af installatørbrikker med adgangskontrol.
 
 Version 0.36.6 tilføjer valgfrie beboernummermasker til bankens lokationsliste og beskriver maskesøgning i beboerlisten.

@@ -474,6 +474,25 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (BankNumberFormatsResponse)SendJson("PUT", path, body, headers, 200, typeof(BankNumberFormatsResponse));
         }
 
+        /// <summary>List non-deleted residents whose stored numbers match neither configured bank format.</summary>
+        public ResidentNumberMismatchPage GetBankResidentNumberMismatches(string @bankKid)
+        {
+            return GetBankResidentNumberMismatches(@bankKid, null);
+        }
+
+        /// <summary>List non-deleted residents whose stored numbers match neither configured bank format.</summary>
+        public ResidentNumberMismatchPage GetBankResidentNumberMismatches(string @bankKid, GetBankResidentNumberMismatchesOptions options)
+        {
+            string path = "api/v1/banks/{bankKid}/resident-number-formats/mismatches";
+            path = path.Replace("{bankKid}", PathValue(@bankKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "offset", options.Offset);
+            }
+            return (ResidentNumberMismatchPage)SendJson("GET", path, null, headers, 200, typeof(ResidentNumberMismatchPage));
+        }
+
         /// <summary>Search current bank names and settlement emails; literal case-insensitive substring matching.</summary>
         public SearchResults SearchBanks()
         {
@@ -787,6 +806,41 @@ namespace Kombine.Flex.Portal.Client.Net45
             path = path.Replace("{id}", PathValue(@id));
             Dictionary<string, string> headers = new Dictionary<string, string>();
             return SendDownload("GET", path, null, headers, 200);
+        }
+
+        /// <summary>Open a media note on one bank, location or unit.</summary>
+        public CameraCaptureItem GetCameraNote(string @media)
+        {
+            return GetCameraNote(@media, null);
+        }
+
+        /// <summary>Open a media note on one bank, location or unit.</summary>
+        public CameraCaptureItem GetCameraNote(string @media, GetCameraNoteOptions options)
+        {
+            string path = "api/v1/camera/notes/{media}";
+            path = path.Replace("{media}", PathValue(@media));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "resourceKid", options.ResourceKid);
+            }
+            return (CameraCaptureItem)SendJson("GET", path, null, headers, 200, typeof(CameraCaptureItem));
+        }
+
+        /// <summary>Move one capture between two authorized resources on this site.</summary>
+        public CameraSaveResponse MoveCameraCapture(MoveCameraCaptureRequest body)
+        {
+            string path = "api/v1/camera/move";
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (CameraSaveResponse)SendJson("POST", path, body, headers, 200, typeof(CameraSaveResponse));
+        }
+
+        /// <summary>Inspect the next legacy capture or copy it to verified GUID storage and append its note.</summary>
+        public CameraMigrationResult MigrateCameraCapture(CameraMigrationRequest body)
+        {
+            string path = "api/v1/camera/migration";
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (CameraMigrationResult)SendJson("POST", path, body, headers, 200, typeof(CameraMigrationResult));
         }
 
         /// <summary>List authorized settlement periods requiring attention, as in DatPro2 Checklist1.</summary>
@@ -1123,6 +1177,47 @@ namespace Kombine.Flex.Portal.Client.Net45
             path = path.Replace("{installerKid}", PathValue(@installerKid));
             Dictionary<string, string> headers = new Dictionary<string, string>();
             return (InstallerActivity[])SendJson("GET", path, null, headers, 200, typeof(InstallerActivity[]));
+        }
+
+        /// <summary>Read an installer's changed settings for one authorized location, grouped by unit and field.</summary>
+        public InstallerChangesResponse GetInstallerChanges(string @installerKid, string @locationKid)
+        {
+            return GetInstallerChanges(@installerKid, @locationKid, null);
+        }
+
+        /// <summary>Read an installer's changed settings for one authorized location, grouped by unit and field.</summary>
+        public InstallerChangesResponse GetInstallerChanges(string @installerKid, string @locationKid, GetInstallerChangesOptions options)
+        {
+            string path = "api/v1/installers/{installerKid}/changes/{locationKid}";
+            path = path.Replace("{installerKid}", PathValue(@installerKid));
+            path = path.Replace("{locationKid}", PathValue(@locationKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "after", options.After);
+            }
+            return (InstallerChangesResponse)SendJson("GET", path, null, headers, 200, typeof(InstallerChangesResponse));
+        }
+
+        /// <summary>Read individual changes made by a visible installer, newest first, 25 per page.</summary>
+        public InstallerChangeHistoryResponse GetInstallerChangeHistory(string @installerKid, string @locationKid)
+        {
+            return GetInstallerChangeHistory(@installerKid, @locationKid, null);
+        }
+
+        /// <summary>Read individual changes made by a visible installer, newest first, 25 per page.</summary>
+        public InstallerChangeHistoryResponse GetInstallerChangeHistory(string @installerKid, string @locationKid, GetInstallerChangeHistoryOptions options)
+        {
+            string path = "api/v1/installers/{installerKid}/changes/{locationKid}/history";
+            path = path.Replace("{installerKid}", PathValue(@installerKid));
+            path = path.Replace("{locationKid}", PathValue(@locationKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "beforeMs2000", options.BeforeMs2000);
+                path = AddQuery(path, "beforeUnit", options.BeforeUnit);
+            }
+            return (InstallerChangeHistoryResponse)SendJson("GET", path, null, headers, 200, typeof(InstallerChangeHistoryResponse));
         }
 
         /// <summary>Read one installer and the same Person icon catalog used for administrators.</summary>
@@ -1470,6 +1565,28 @@ namespace Kombine.Flex.Portal.Client.Net45
                 path = AddQuery(path, "limit", options.Limit);
             }
             return (UnitSettingHistoryResponse)SendJson("GET", path, null, headers, 200, typeof(UnitSettingHistoryResponse));
+        }
+
+        /// <summary>Read a bounded page of reported values for one declared unit state.</summary>
+        public UnitStateHistoryResponse GetUnitStateHistory(string @unitKid, string @group, string @state)
+        {
+            return GetUnitStateHistory(@unitKid, @group, @state, null);
+        }
+
+        /// <summary>Read a bounded page of reported values for one declared unit state.</summary>
+        public UnitStateHistoryResponse GetUnitStateHistory(string @unitKid, string @group, string @state, GetUnitStateHistoryOptions options)
+        {
+            string path = "api/v1/units/{unitKid}/groups/states/{group}/{state}/history";
+            path = path.Replace("{unitKid}", PathValue(@unitKid));
+            path = path.Replace("{group}", PathValue(@group));
+            path = path.Replace("{state}", PathValue(@state));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "beforeMs2000", options.BeforeMs2000);
+                path = AddQuery(path, "limit", options.Limit);
+            }
+            return (UnitStateHistoryResponse)SendJson("GET", path, null, headers, 200, typeof(UnitStateHistoryResponse));
         }
 
         /// <summary>Resolve up to 32 visible unit icons, adding the online/offline under-icon on demand.</summary>
@@ -2028,7 +2145,68 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (WallboardDisplayResponse)SendJson("GET", path, null, headers, 200, typeof(WallboardDisplayResponse));
         }
 
-        /// <summary>List catalog group names for workspace navigation. Contains no settings or resource identifiers.</summary>
+        /// <summary>Find requested resources with at least one readable note.</summary>
+        public string[] GetResourceNotePresence()
+        {
+            return GetResourceNotePresence(null);
+        }
+
+        /// <summary>Find requested resources with at least one readable note.</summary>
+        public string[] GetResourceNotePresence(GetResourceNotePresenceOptions options)
+        {
+            string path = "api/v1/notes/presence";
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "kid", options.Kid);
+                path = AddQuery(path, "textOnly", options.TextOnly);
+            }
+            return (string[])SendJson("GET", path, null, headers, 200, typeof(string[]));
+        }
+
+        /// <summary>List one resource's notes, newest first.</summary>
+        public ResourceNotesPage GetResourceNotes(string @kid)
+        {
+            return GetResourceNotes(@kid, null);
+        }
+
+        /// <summary>List one resource's notes, newest first.</summary>
+        public ResourceNotesPage GetResourceNotes(string @kid, GetResourceNotesOptions options)
+        {
+            string path = "api/v1/notes/{kid}";
+            path = path.Replace("{kid}", PathValue(@kid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            if (options != null)
+            {
+                path = AddQuery(path, "before", options.Before);
+                path = AddQuery(path, "limit", options.Limit);
+                path = AddQuery(path, "textOnly", options.TextOnly);
+                path = AddQuery(path, "includeChildren", options.IncludeChildren);
+                path = AddQuery(path, "beforeLocation", options.BeforeLocation);
+                path = AddQuery(path, "beforeUnit", options.BeforeUnit);
+            }
+            return (ResourceNotesPage)SendJson("GET", path, null, headers, 200, typeof(ResourceNotesPage));
+        }
+
+        /// <summary>Append a plain-text note to exactly one resource.</summary>
+        public ResourceNote AddResourceNote(string @kid, AddResourceNoteRequest body)
+        {
+            string path = "api/v1/notes/{kid}";
+            path = path.Replace("{kid}", PathValue(@kid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (ResourceNote)SendJson("POST", path, body, headers, 200, typeof(ResourceNote));
+        }
+
+        /// <summary>Save a new version of one editable plain-text note.</summary>
+        public ResourceNote EditResourceNote(string @kid, EditResourceNoteRequest body)
+        {
+            string path = "api/v1/notes/{kid}/edit";
+            path = path.Replace("{kid}", PathValue(@kid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (ResourceNote)SendJson("POST", path, body, headers, 200, typeof(ResourceNote));
+        }
+
+        /// <summary>List setting groups and unit state groups by type for workspace navigation. Display unitStates after units. Contains no values or resource identifiers.</summary>
         public SettingNavigationResponse GetSettingNavigation()
         {
             string path = "api/v1/settings/navigation";
@@ -2068,7 +2246,7 @@ namespace Kombine.Flex.Portal.Client.Net45
             return (UnitSettingHistoryResponse)SendJson("GET", path, null, headers, 200, typeof(UnitSettingHistoryResponse));
         }
 
-        /// <summary>Save one editable organization or location Core field using the revision from GetResourceSettings.</summary>
+        /// <summary>Save one editable Core or location Street View field using the revision from GetResourceSettings.</summary>
         public BankSettingResponse SetBankSetting(string @resourceKid, string @group, string @setting, UnitSettingRequest body)
         {
             string path = "api/v1/settings/{resourceKid}/{group}/{setting}";
@@ -2077,6 +2255,16 @@ namespace Kombine.Flex.Portal.Client.Net45
             path = path.Replace("{setting}", PathValue(@setting));
             Dictionary<string, string> headers = new Dictionary<string, string>();
             return (BankSettingResponse)SendJson("POST", path, body, headers, 200, typeof(BankSettingResponse));
+        }
+
+        /// <summary>Save the five Street View settings for a location in one revision-checked transaction.</summary>
+        public StreetViewResponse SetStreetView(string @resourceKid, string @group, StreetViewRequest body)
+        {
+            string path = "api/v1/settings/{resourceKid}/{group}/StreetView";
+            path = path.Replace("{resourceKid}", PathValue(@resourceKid));
+            path = path.Replace("{group}", PathValue(@group));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            return (StreetViewResponse)SendJson("POST", path, body, headers, 200, typeof(StreetViewResponse));
         }
 
         /// <summary>Count the complete filtered export selection using the same directory authorization and visibility.</summary>

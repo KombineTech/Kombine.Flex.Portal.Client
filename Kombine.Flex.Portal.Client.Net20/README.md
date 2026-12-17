@@ -1,3 +1,5 @@
+Version 0.36.8 adds resident number checks, notes, camera file management, installer activity, unit state history and Street View settings.
+
 Version 0.36.7 adds the authorized installer tag review operation.
 
 Version 0.36.6 adds optional resident-number masks to the bank location listing and documents mask searches in the resident list.

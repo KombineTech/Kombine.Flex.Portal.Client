@@ -100,6 +100,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- `description` uses decoded `Kombine.Flex.FlexDto.KrumbValue.TransactionLine.ToString()` text, with numeric localization placeholders resolved by the API.
         /// <br/>- Safely displayable text-only legacy descriptions remain supported; absent DTO text uses a safe fallback. Raw JSON and payment identifiers are never exposed.
         /// <br/>- `LawAccountingYears` and `LawSurveillanceDays` come from tenant Log24 with positive manager Log7 overrides.
+        /// <br/>- Electrolux installer IDs 1–999 use bank 333 for `userName` only. The posting bank and user KID stay unchanged.
         /// <br/>- Expired identities become the GDPR user KID with empty names/numbers, safe description and `isAnonymized=true`.
         /// <br/>- An explicit `userKid` excludes expired entries. Amounts remain in unfiltered bank totals. Zero/missing retention means no identity retention.
         /// <br/>- `paymentKind` is Credit, ReserveRefund or Managed, or empty. Payment identifiers are never returned.
@@ -615,6 +616,20 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// List non-deleted residents whose stored numbers match neither configured bank format.
+        /// </summary>
+        /// <remarks>
+        /// Requires the same access as GetBankResidentNumberFormats plus Users2 and User Read.
+        /// <br/>            Skip offset residents (default 0), return up to 50 ordered by number and identity.
+        /// <br/>            Missing numbers are included when formats are configured. Unrestricted formats return no mismatches.
+        /// <br/>            Location masks and the step for generating new numbers do not affect validation. Residents may be cached for 60 seconds.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResidentNumberMismatchPage> GetBankResidentNumberMismatchesAsync(string bankKid, int? offset = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Search current bank names and settlement emails; literal case-insensitive substring matching.
         /// </summary>
         /// <remarks>
@@ -720,6 +735,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Ordinary users only, including `eUserId.UsersLast`. Deleted users follow **RetentionDays**.
         /// <br/>- `email` is the current Log7 `eSetting.Email` (2800), decoded from JSON or legacy plain text.
         /// <br/>- `sms` is the current Log7 `eSetting.SMS` number, decoded without changing its format. Missing email/SMS values are empty.
+        /// <br/>- `address` and `zip` contain the resident's street address and postal code/city from Log7, or empty strings when absent.
         /// <br/>
         /// <br/>### Paging
         /// <br/>
@@ -733,11 +749,12 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- `direction`: `asc` or `desc`. User identity breaks ties.
         /// <br/>- Number orders numeric values before text. Text comparison is ordinal and case-insensitive.
         /// <br/>- Location uses the lowest permitted Access/NoAccess location. Missing values and not-deleted users sort first in ascending order.
-        /// <br/>- Sorted mode uses a **four-setting index cached for one minute** and reads details only for the selected page.
+        /// <br/>- Sorted mode uses a **shared index cached for one minute** and reads details only for the selected page.
         /// <br/>
         /// <br/>### Text and identity filters
         /// <br/>
-        /// <br/>- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.
+        /// <br/>- `filter`: optional case-insensitive substring in **Number, Name or Address**, at most **200 characters**, with surrounding whitespace trimmed.
+        /// <br/>  With Notes access, free text also matches current, visible resident notes. Note content is not returned.
         /// <br/>  Numeric masks such as `02-03-0040&gt;0055-???` and filters prefixed with `mask:` match the whole **Number** using the location-mask rules.
         /// <br/>- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.
         /// <br/>- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.
@@ -879,7 +896,20 @@ namespace Kombine.Flex.Portal.Client
         /// Prepare a bounded, immutable capture plan including optional weather.
         /// </summary>
         /// <remarks>
-        /// Requires Camera1 plus resource Read and Write. Hash original bytes with SHA-256. For kind live-photo, provide motionLength and motionSha256 for the original QuickTime movie companion. The signed uploadToken binds both files, metadata, owner and tenant. Retain the token and identical bytes for retries; tokens expire after 24 hours. Weather failure does not prevent capture. Imported media may use capturedAtUtc from Unix epoch through five minutes ahead of server time. Declare inferred timestamps in sensorData.timestampSource and do not attach current device sensors to historical media.
+        /// Requires Camera1 plus resource Read and Write on a bank, location or unit with bank number at least 1000.
+        /// <br/>Omit text for a media-only note. Optional text accepts 1–1000 characters and cannot be blank.
+        /// <br/>A caption also requires Notes (92) and, for units, Location Read. Invalid text returns 400 and missing permission 403.
+        /// <br/>When sending text, require textBound=true in this response before uploading any bytes.
+        /// <br/>To attach a private photo to a text note, set noteAttachment=true, kind=photo and omit text.
+        /// <br/>This also requires Notes and, for units, Location Read. Require attachmentBound=true before
+        /// <br/>uploading bytes. After confirmation, use the captureId from SaveCameraCapture as a hyphenated GUID in the note.
+        /// <br/>For resident notes, supply the exact resident KID with Users2, User Read and Write, and bank-wide
+        /// <br/>Camera1 Read and Write. Resident files cannot be moved or listed in the camera gallery.
+        /// <br/>Hash original bytes with SHA-256. For kind live-photo, provide motionLength and motionSha256 for the original
+        /// <br/>QuickTime movie companion. The signed uploadToken binds the files, metadata, optional text, owner and tenant.
+        /// <br/>Retain the token and identical bytes for retries. Tokens expire after 24 hours. Weather failure does not prevent capture.
+        /// <br/>Imported media may use capturedAtUtc from Unix epoch through five minutes ahead of server time. Declare inferred
+        /// <br/>timestamps in sensorData.timestampSource and omit current device sensors for historical media.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -890,7 +920,11 @@ namespace Kombine.Flex.Portal.Client
         /// Save camera media synchronously, or accept bounded background processing.
         /// </summary>
         /// <remarks>
-        /// Multipart fields: uploadToken from PrepareCameraCapture and original (binary file); live-photo additionally requires motion (original JPEG plus QuickTime MOV). Every component is bounded, hashed and decoded server-side. Success confirms the full set, generated thumbnail, optional playback derivative and JSON in one private region. FRA/AMS origin filenames remain unchanged when replicated. No camera database or public storage link is used.
+        /// Send uploadToken from PrepareCameraCapture and original (binary file) as multipart fields.
+        /// <br/>Live Photos also require motion (QuickTime MOV). Supply any caption at preparation only.
+        /// <br/>Private note attachments require Notes and, for units, Location Read throughout upload and confirmation.
+        /// <br/>HTTP 200 confirms the complete media set in one private region and a committed resource note.
+        /// <br/>HTTP 202 acknowledges staging only. Use ConfirmCameraCapture with the same ticket to check publication.
         /// </remarks>
         /// <param name="background">When true, 202 acknowledges validated temporary staging only. Poll ConfirmCameraCapture with the same ticket; retain original bytes until confirmed. Host restart may require retry. Default false retains synchronous 200 confirmation.</param>
         /// <param name="uploadToken">Unchanged token from PrepareCameraCapture.</param>
@@ -905,7 +939,13 @@ namespace Kombine.Flex.Portal.Client
         /// List own tenant captures, or all authorized captures on one exact bank, location or unit.
         /// </summary>
         /// <remarks>
-        /// Camera1 and resource Read are required. Both Spaces regions are queried. A degraded response is not proof of an empty collection. Pass nextCursor unchanged with the same resourceKid; pages can be empty after authorization filtering. Captures are ordered newest first. Nullable bankName, locationName and unitName describe the current resource hierarchy; each name requires that object's Read permission, scope and retention visibility. Inapplicable or unauthorized names are null. Unit names resolve localized placeholders. No storage URLs or credentials are returned.
+        /// Requires Camera1 and resource Read. Both regions are queried. A degraded result may omit captures.
+        /// <br/>A note attachment additionally requires Notes and, for units, Location Read on its current resource.
+        /// <br/>Pass nextCursor unchanged with the same resourceKid, even after an empty filtered page. Captures are newest first.
+        /// <br/>Nullable bankName, locationName and unitName describe the current resource hierarchy. Each name requires that
+        /// <br/>object's Read permission, scope and retention visibility. Unit names resolve localized placeholders.
+        /// <br/>The stable captureId contains 32 hex digits. Use the opaque id for content and moves. The canMove flag describes
+        /// <br/>source access only. MoveCameraCapture checks the source and destination again. Refresh both lists after a move.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -916,7 +956,10 @@ namespace Kombine.Flex.Portal.Client
         /// Confirm publication of an exact prepared capture after an uncertain upload response.
         /// </summary>
         /// <remarks>
-        /// Requires the original uploadToken, its authenticated owner and current Camera1/resource Read and Write. confirmed=false is not proof of failure; retain the original bytes and ticket for retry. No media is uploaded by this operation.
+        /// Requires the original uploadToken, its authenticated owner and current Camera1/resource Read and Write.
+        /// <br/>            A positive confirmation requires the capture and its active note on the prepared resource. A move can therefore
+        /// <br/>            change the result. If unconfirmed, check the current listing and keep the original ticket and bytes.
+        /// <br/>            This operation uploads no media.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -927,7 +970,12 @@ namespace Kombine.Flex.Portal.Client
         /// Stream one capture component through the API, with current resource authorization.
         /// </summary>
         /// <remarks>
-        /// id is an opaque, short-lived identity from GetCameraCaptures. part is original, thumbnail, metadata, motion, motion-playback, playback or preview. QuickTime and WebM originals have a separate H.264/AAC playback part; Live Photo motion uses motion-playback. Missing copies fall back to the other region. No redirects or public Spaces links.
+        /// Use the opaque, short-lived id from GetCameraCaptures or GetCameraNote. After a move the old id can return 404.
+        /// <br/>Note attachments require Notes and, for units, Location Read on the current resource.
+        /// <br/>Refresh the listing for the current resource. The metadata part reports the current resourceKid.
+        /// <br/>Available parts are original, thumbnail, metadata, motion, motion-playback, playback and preview, depending on kind.
+        /// <br/>QuickTime and WebM originals have a separate H.264/AAC playback part. Live Photo motion uses motion-playback.
+        /// <br/>Missing copies fall back to the other region. No redirects or public Spaces links.
         /// </remarks>
         /// <param name="range">Optional single byte range, for example bytes=0-1023. Valid ranges return 206; invalid ranges return 416.</param>
         /// <returns>OK</returns>
@@ -944,6 +992,47 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<FileResponse> GetRecentCameraPhotoMetadataAsync(string id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Open a media note on one bank, location or unit.
+        /// </summary>
+        /// <remarks>
+        /// Requires Notes and Camera1 read access on the exact current target, and Location Read for unit notes.
+        /// <br/>            Resident files require the current active resident KID, Users2 and User Read, and bank-wide Camera1 Read.
+        /// <br/>            The media value is the hyphenated GUID returned by GetResourceNotes. A stale location cannot open a moved capture.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<CameraCaptureItem> GetCameraNoteAsync(string media, string? resourceKid = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Move one capture between two authorized resources on this site.
+        /// </summary>
+        /// <remarks>
+        /// Send id from GetCameraCaptures, fromResourceKid and toResourceKid. Both targets require Camera1,
+        /// <br/>            Read and Write. Captions and private note attachments also require Notes on both resources.
+        /// <br/>            Existing legacy files are first copied and verified.
+        /// <br/>            A move appends Log8 records atomically. After an uncertain response refresh both listings before retrying.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<CameraSaveResponse> MoveCameraCaptureAsync(MoveCameraCaptureRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Inspect the next legacy capture or copy it to verified GUID storage and append its note.
+        /// </summary>
+        /// <remarks>
+        /// Operator action for a whole-site manager with Notes and Camera1. Pass the previous nextCursor or omit
+        /// <br/>            it to start. A dry run is the default. To migrate, send the same cursor and the exact expectedCaptureId
+        /// <br/>            returned by the preview. Conflicts stop processing. Requires current resource Read and Write. Entries with
+        /// <br/>            an active Log8 link are skipped. Old objects are never deleted.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<CameraMigrationResult> MigrateCameraCaptureAsync(CameraMigrationRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -1385,6 +1474,33 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Read an installer's changed settings for one authorized location, grouped by unit and field.
+        /// </summary>
+        /// <remarks>
+        /// Requires installer, directory and settings access. Returns counts and latest times only, within
+        /// <br/>            the surveillance period. Follow nextAfter until null. No setting values, credentials or tag IDs.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<InstallerChangesResponse> GetInstallerChangesAsync(string installerKid, string locationKid, long? after = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read individual changes made by a visible installer, newest first, 25 per page.
+        /// </summary>
+        /// <remarks>
+        /// Same access as GetInstallerChanges. Previous is the last earlier value for the same location,
+        /// <br/>            unit and setting by any author, or null when unavailable. Both values are restricted to the surveillance
+        /// <br/>            period and readable catalog fields. TargetKid identifies the unit or, for UnitId zero, the location.
+        /// <br/>            SettingGroup is its visible catalog group, or null to open the target overview.
+        /// <br/>            Follow both continuation parameters until null.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<InstallerChangeHistoryResponse> GetInstallerChangeHistoryAsync(string installerKid, string locationKid, long? beforeMs2000 = null, int? beforeUnit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Read one installer and the same Person icon catalog used for administrators.
         /// </summary>
         /// <remarks>
@@ -1817,8 +1933,9 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Values and limits
         /// <br/>- Bounded Log24 reads for declared current-unit fields; newest MS2000 per field, no default substitution. Settings join the exact bank Log2 record for `sync` (only 1 means acknowledged) and batch current Log7 editor names/icons into `changedBy`. Missing sync is null, never success.
         /// <br/>- `changedBy` is null when no editor is recorded (UserId zero); display no user icon or name in that case. Unknown nonzero editors retain their display identity even without a KID.
-        /// <br/>- `canReadHistory` identifies fields supported by GetUnitSettingHistory. Fetch history only on demand. Sync-only changes and editor label changes do not invalidate the value revision or change MS2000.
-        /// <br/>- `hasHistory` indicates that the setting has at least one bank Log2 history record. Show history controls only when both canReadHistory and hasHistory are true.
+        /// <br/>- `canReadHistory` identifies fields supported by GetUnitSettingHistory or GetUnitStateHistory. Fetch history only on demand. Sync-only changes and editor label changes do not invalidate the value revision or change MS2000.
+        /// <br/>- `hasHistory` indicates at least one bank history record in Log2 for settings or Log4 for states. Show history controls only when both canReadHistory and hasHistory are true.
+        /// <br/>- When `createOnly` is true, the field accepts one initial non-empty value. This applies to missing PriceModifier and PriceRound on type 52. A stored zero counts as a value.
         /// <br/>- Settings include `canEdit`, per-field `revision` and input constraints. Use SetUnitSetting to save; Unit Write is required. States are always read-only. Dynamic-option and other-scope editors are not supported.
         /// <br/>- Optional `valueFormat` selects a display/editor; Price comes from AttributeMetaRegEx(RegExs.Price). Display raw value/100 with two decimals, convert back exactly before saving. `pattern` is a .NET regex on raw storage text, never display text. Minimum/maximum also use raw units. Null/unknown formats use ordinary presentation. Empty optional values stay empty.
         /// <br/>- `valueStatus` is stored, missing, other-scope or redacted. A stored null/empty value remains stored. MainUnit/other-object bindings have no value; this endpoint does not infer their owning KID or borrow the current unit's value.
@@ -1853,6 +1970,26 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<UnitSettingHistoryResponse> GetUnitSettingHistoryAsync(string unitKid, string group, string setting, long? beforeMs2000 = null, int? limit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read a bounded page of reported values for one declared unit state.
+        /// </summary>
+        /// <remarks>
+        /// ### Access and scope
+        /// <br/>- The active manager needs an assigned Tab, Location Read, Unit Read and a matching location grant.
+        /// <br/>- The canonical unit KID must belong to this site. The unit and location must be visible within RetentionDays.
+        /// <br/>- Use an exact group and state name returned by GetUnitGroup for kind `states`. Only fields bound to this unit are eligible.
+        /// <br/>### Paging and values
+        /// <br/>- Fetch on demand. Values come from the bank's Log4, newest MS2000 first. Each item contains only `value` and `ms2000`.
+        /// <br/>- States are read-only. There is no restore operation, editor identity, sync flag or write revision.
+        /// <br/>- `limit` is 1–50 (default 25). Pass `nextBeforeMs2000` as the exclusive `beforeMs2000` cursor until null.
+        /// <br/>### Errors
+        /// <br/>- 400 invalid input or foreign KID. 401 login required. 403 missing permission. 404 unavailable unit, group or state. 503 storage failure.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<UnitStateHistoryResponse> GetUnitStateHistoryAsync(string unitKid, string group, string state, long? beforeMs2000 = null, int? limit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -2888,7 +3025,89 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// List catalog group names for workspace navigation. Contains no settings or resource identifiers.
+        /// Find requested resources with at least one readable note.
+        /// </summary>
+        /// <remarks>
+        /// Repeat kid for 1–32 distinct canonical organization, location, unit or resident KIDs from this tenant.
+        /// <br/>Requires a manager session and Notes (92). Each resource must meet the GetResourceNotes
+        /// <br/>scope, Read and visibility checks. Missing, expired or inaccessible resources are omitted.
+        /// <br/>A media note contributes to presence only with Camera1 read access on the same resource.
+        /// <br/>Set textOnly=true to count only notes without media.
+        /// <br/>Returns only matching KID strings, or an empty array. No note content or counts are returned.
+        /// <br/>Invalid, duplicate or foreign KIDs reject the batch (400). Limit 60 batches/minute per manager.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<string>> GetResourceNotePresenceAsync(System.Collections.Generic.IEnumerable<string>? kid = null, bool? textOnly = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// List one resource's notes, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Requires Notes (92), an appropriate tenant, bank or location grant, and target Read.
+        /// <br/>Unit notes also require Location Read. A location grant cannot open its bank's notes.
+        /// <br/>Resident notes require Users2 and User Read. Location-only grants require a matching resident association.
+        /// <br/>Resident photos additionally require Camera1 and bank-wide access to the parent bank.
+        /// <br/>Use includeChildren=true with textOnly=true for a read-only view of visible descendant notes.
+        /// <br/>Keep nextBefore, nextLocation and nextUnit together as before, beforeLocation and beforeUnit
+        /// <br/>on the next page. Child notes include scopeName and scopeKid. Use scopeKid for a separately authorized child preview.
+        /// <br/>Items can contain text, a media GUID or both. Media-only notes have empty text. New notes use the
+        /// <br/>current author name and older notes retain their recorded name. Media notes also require Camera1 read
+        /// <br/>access. Send the hyphenated media GUID and the same resource KID to GetCameraNote for a current capture id.
+        /// <br/>Set textOnly=true to exclude standalone media and captions before pagination.
+        /// <br/>Authorized readers still receive current attachment GUIDs in files. Use GetCameraNote to open each one.
+        /// <br/>Supply the canonical KID. Limit is 1–50 (default 25). Pass nextBefore as before for older
+        /// <br/>notes until null. Timestamps are milliseconds since 2000-01-01 UTC. NoteId, when present, is a
+        /// <br/>signed integer scoped to the resource, including each resident. CanWrite and each item's CanEdit
+        /// <br/>are hints. Use the item's ms2000 for edits,
+        /// <br/>including older editable notes without a noteId. Only the current version of a note is listed.
+        /// <br/>A missing, inaccessible parent or expired resource returns 404. Limit 60 reads/minute per manager.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResourceNotesPage> GetResourceNotesAsync(string kid, long? before = null, int? limit = null, bool? textOnly = null, bool? includeChildren = null, int? beforeLocation = null, int? beforeUnit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Append a plain-text note to exactly one resource.
+        /// </summary>
+        /// <remarks>
+        /// Requires GetResourceNotes access and target Write, checked in the storage transaction.
+        /// <br/>To attach photos when canAttach is true, use PrepareCameraCapture with noteAttachment=true.
+        /// <br/>Verify attachmentBound=true before uploading. After confirmation pass up to 10 new GUIDs in files.
+        /// <br/>Send {"text":"Inspected today"} with 1–1000 characters. Blank text and control characters
+        /// <br/>other than line breaks and tabs are invalid. Returns the saved note including noteId and ms2000.
+        /// <br/>Limit 10 writes/minute per manager. On 409, 503 or lost response, read before deciding to
+        /// <br/>submit again. Do not retry automatically. Use EditResourceNote to revise an editable note.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResourceNote> AddResourceNoteAsync(string kid, AddResourceNoteRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save a new version of one editable plain-text note.
+        /// </summary>
+        /// <remarks>
+        /// Requires GetResourceNotes access and target Write, rechecked in the storage transaction.
+        /// <br/>Send {"text":"Inspected again","expectedMs2000":840000000000} with the current item's ms2000
+        /// <br/>on the same resource. Text follows AddResourceNote rules. Do not send noteId or author.
+        /// <br/>To delete, send an explicit empty string for text and no files. The receipt has empty text,
+        /// <br/>canEdit=false and a new ms2000. Earlier versions and stored files are retained.
+        /// <br/>Optional files accepts only new private photo GUIDs as on AddResourceNote (10 total).
+        /// <br/>The receipt includes only new file IDs. Read again for all visible attachments.
+        /// <br/>Returns the saved note with a new ms2000. A stale version or a media note returns 409. Edits share the limit
+        /// <br/>of 10 note writes/minute per manager. On 409, 503 or lost response, read again before
+        /// <br/>deciding whether to submit another edit. Never retry automatically.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ResourceNote> EditResourceNoteAsync(string kid, EditResourceNoteRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// List setting groups and unit state groups by type for workspace navigation. Display unitStates after units. Contains no values or resource identifiers.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -2920,15 +3139,37 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Save one editable organization or location Core field using the revision from GetResourceSettings.
+        /// Save one editable Core or location Street View field using the revision from GetResourceSettings.
         /// </summary>
         /// <remarks>
         /// Requires Bank1 or Bank2, a matching grant, and Read and Write for the target scope. Rechecks permissions,
-        /// <br/>            visibility and revision in the Log2 transaction. Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore. Reload after a conflict or uncertain result.
+        /// <br/>            visibility and revision in the Log2 transaction. Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.
+        /// <br/>            Address accepts only StreetViewHeading [0,360), StreetViewPitch and StreetViewLatitude [-90,90],
+        /// <br/>            StreetViewLongitude [-180,180] and nonnegative StreetViewZoom. Use decimal degrees for camera coordinates.
+        /// <br/>            Camera positions must be within 100 metres of the stored location. An unset camera coordinate uses the corresponding
+        /// <br/>            location coordinate for validation. Camera changes never perform geocoding or move the location.
+        /// <br/>            Reload after a conflict or uncertain result.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<BankSettingResponse> SetBankSettingAsync(string resourceKid, string group, string setting, UnitSettingRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save the five Street View settings for a location in one revision-checked transaction.
+        /// </summary>
+        /// <remarks>
+        /// Use the location KID and group Address. Requires Bank1 or Bank2, Location Read and Write, and a matching grant.
+        /// <br/>Send a fields object with exactly StreetViewHeading, StreetViewPitch, StreetViewZoom, StreetViewLatitude and
+        /// <br/>StreetViewLongitude. Each property contains value (numeric text) and expectedRevision from GetResourceSettings.
+        /// <br/>Heading is in [0,360), pitch in [-90,90], zoom is nonnegative, and camera coordinates are decimal degrees.
+        /// <br/>The camera must be within 100 metres of the stored location. No geocoding or location coordinate update occurs.
+        /// <br/>Returns all five results in the order above. Invalid input or a missing location coordinate returns 400.
+        /// <br/>A stale revision rejects the entire change with 409. Reload after a conflict or uncertain result before editing again.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<StreetViewResponse> SetStreetViewAsync(string resourceKid, string group, StreetViewRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -3690,7 +3931,8 @@ namespace Kombine.Flex.Portal.Client
         /// ### Access
         /// <br/>- Requires an active manager, an assigned Tab, matching location grant, Location Read, Unit Read and Unit Write.
         /// <br/>- Account, credential, permissions, retention and effective unit type are rechecked under database locks before writing.
-        /// <br/>- Only fields declared in this type's setting group can be written. States, hidden, device-owned, read-only, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.
+        /// <br/>- Only fields declared in this type's setting group can be written. States, hidden, device-owned, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.
+        /// <br/>- Read-only fields cannot be changed. When GetUnitGroup reports `createOnly`, a missing type 52 PriceModifier or PriceRound can receive one non-empty value. Re-read the field after creation.
         /// <br/>### Request and result
         /// <br/>- Send `value` as invariant text (maximum 4096 characters) and `expectedRevision` from GetUnitGroup for this field.
         /// <br/>- Price editors send raw minor units: displayed 12.50 becomes value "1250". RegExs.Price validates this raw value, not the displayed amount. Responses remain raw; decimal display text is invalid input.
@@ -4846,7 +5088,7 @@ namespace Kombine.Flex.Portal.Client
         /// Get the ten newest photos, including Live Photo stills, newest first.
         /// </summary>
         /// <remarks>
-        /// No login or tenant parameter. Includes existing captures from both regional indexes, deduplicated. Cached for 60 seconds. Only thumbnails are public; original media, owner, filenames and sensor metadata remain protected. Workspace paths require normal manager Camera1 and resource Read permissions when opened. Returns 503 if a complete bounded snapshot cannot be established (10,000 index entries or 200 candidate manifests maximum). Videos are excluded.
+        /// No login or tenant parameter. Includes existing captures from both regional indexes, deduplicated. Cached for 60 seconds. Only thumbnails are public; original media, owner, filenames and sensor metadata remain protected. Workspace paths require normal manager Camera1 and resource Read permissions when opened. Returns 503 if a complete bounded snapshot cannot be established (10,000 index entries or 200 candidate manifests maximum). Videos, captioned notes and captures moved away from their original resource are excluded.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -5437,6 +5679,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- `description` uses decoded `Kombine.Flex.FlexDto.KrumbValue.TransactionLine.ToString()` text, with numeric localization placeholders resolved by the API.
         /// <br/>- Safely displayable text-only legacy descriptions remain supported; absent DTO text uses a safe fallback. Raw JSON and payment identifiers are never exposed.
         /// <br/>- `LawAccountingYears` and `LawSurveillanceDays` come from tenant Log24 with positive manager Log7 overrides.
+        /// <br/>- Electrolux installer IDs 1–999 use bank 333 for `userName` only. The posting bank and user KID stay unchanged.
         /// <br/>- Expired identities become the GDPR user KID with empty names/numbers, safe description and `isAnonymized=true`.
         /// <br/>- An explicit `userKid` excludes expired entries. Amounts remain in unfiltered bank totals. Zero/missing retention means no identity retention.
         /// <br/>- `paymentKind` is Credit, ReserveRefund or Managed, or empty. Payment identifiers are never returned.
@@ -9260,6 +9503,143 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// List non-deleted residents whose stored numbers match neither configured bank format.
+        /// </summary>
+        /// <remarks>
+        /// Requires the same access as GetBankResidentNumberFormats plus Users2 and User Read.
+        /// <br/>            Skip offset residents (default 0), return up to 50 ordered by number and identity.
+        /// <br/>            Missing numbers are included when formats are configured. Unrestricted formats return no mismatches.
+        /// <br/>            Location masks and the step for generating new numbers do not affect validation. Residents may be cached for 60 seconds.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResidentNumberMismatchPage> GetBankResidentNumberMismatchesAsync(string bankKid, int? offset = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (bankKid == null)
+                throw new System.ArgumentNullException("bankKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/banks/{bankKid}/resident-number-formats/mismatches"
+                    urlBuilder_.Append("api/v1/banks/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bankKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/resident-number-formats/mismatches");
+                    urlBuilder_.Append('?');
+                    if (offset != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("offset")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(offset, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResidentNumberMismatchPage>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Search current bank names and settlement emails; literal case-insensitive substring matching.
         /// </summary>
         /// <remarks>
@@ -10106,6 +10486,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- Ordinary users only, including `eUserId.UsersLast`. Deleted users follow **RetentionDays**.
         /// <br/>- `email` is the current Log7 `eSetting.Email` (2800), decoded from JSON or legacy plain text.
         /// <br/>- `sms` is the current Log7 `eSetting.SMS` number, decoded without changing its format. Missing email/SMS values are empty.
+        /// <br/>- `address` and `zip` contain the resident's street address and postal code/city from Log7, or empty strings when absent.
         /// <br/>
         /// <br/>### Paging
         /// <br/>
@@ -10119,11 +10500,12 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>- `direction`: `asc` or `desc`. User identity breaks ties.
         /// <br/>- Number orders numeric values before text. Text comparison is ordinal and case-insensitive.
         /// <br/>- Location uses the lowest permitted Access/NoAccess location. Missing values and not-deleted users sort first in ascending order.
-        /// <br/>- Sorted mode uses a **four-setting index cached for one minute** and reads details only for the selected page.
+        /// <br/>- Sorted mode uses a **shared index cached for one minute** and reads details only for the selected page.
         /// <br/>
         /// <br/>### Text and identity filters
         /// <br/>
-        /// <br/>- `filter`: optional case-insensitive substring in **Number OR Name**, at most **200 characters**, with surrounding whitespace trimmed.
+        /// <br/>- `filter`: optional case-insensitive substring in **Number, Name or Address**, at most **200 characters**, with surrounding whitespace trimmed.
+        /// <br/>  With Notes access, free text also matches current, visible resident notes. Note content is not returned.
         /// <br/>  Numeric masks such as `02-03-0040&gt;0055-???` and filters prefixed with `mask:` match the whole **Number** using the location-mask rules.
         /// <br/>- A full resident KID or its readable user ID in `filter` matches only that resident in the selected bank.
         /// <br/>- Wildcards: `*` matches zero or more characters; `?` matches one. Other symbols are literal.
@@ -11170,7 +11552,20 @@ namespace Kombine.Flex.Portal.Client
         /// Prepare a bounded, immutable capture plan including optional weather.
         /// </summary>
         /// <remarks>
-        /// Requires Camera1 plus resource Read and Write. Hash original bytes with SHA-256. For kind live-photo, provide motionLength and motionSha256 for the original QuickTime movie companion. The signed uploadToken binds both files, metadata, owner and tenant. Retain the token and identical bytes for retries; tokens expire after 24 hours. Weather failure does not prevent capture. Imported media may use capturedAtUtc from Unix epoch through five minutes ahead of server time. Declare inferred timestamps in sensorData.timestampSource and do not attach current device sensors to historical media.
+        /// Requires Camera1 plus resource Read and Write on a bank, location or unit with bank number at least 1000.
+        /// <br/>Omit text for a media-only note. Optional text accepts 1–1000 characters and cannot be blank.
+        /// <br/>A caption also requires Notes (92) and, for units, Location Read. Invalid text returns 400 and missing permission 403.
+        /// <br/>When sending text, require textBound=true in this response before uploading any bytes.
+        /// <br/>To attach a private photo to a text note, set noteAttachment=true, kind=photo and omit text.
+        /// <br/>This also requires Notes and, for units, Location Read. Require attachmentBound=true before
+        /// <br/>uploading bytes. After confirmation, use the captureId from SaveCameraCapture as a hyphenated GUID in the note.
+        /// <br/>For resident notes, supply the exact resident KID with Users2, User Read and Write, and bank-wide
+        /// <br/>Camera1 Read and Write. Resident files cannot be moved or listed in the camera gallery.
+        /// <br/>Hash original bytes with SHA-256. For kind live-photo, provide motionLength and motionSha256 for the original
+        /// <br/>QuickTime movie companion. The signed uploadToken binds the files, metadata, optional text, owner and tenant.
+        /// <br/>Retain the token and identical bytes for retries. Tokens expire after 24 hours. Weather failure does not prevent capture.
+        /// <br/>Imported media may use capturedAtUtc from Unix epoch through five minutes ahead of server time. Declare inferred
+        /// <br/>timestamps in sensorData.timestampSource and omit current device sensors for historical media.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -11321,7 +11716,11 @@ namespace Kombine.Flex.Portal.Client
         /// Save camera media synchronously, or accept bounded background processing.
         /// </summary>
         /// <remarks>
-        /// Multipart fields: uploadToken from PrepareCameraCapture and original (binary file); live-photo additionally requires motion (original JPEG plus QuickTime MOV). Every component is bounded, hashed and decoded server-side. Success confirms the full set, generated thumbnail, optional playback derivative and JSON in one private region. FRA/AMS origin filenames remain unchanged when replicated. No camera database or public storage link is used.
+        /// Send uploadToken from PrepareCameraCapture and original (binary file) as multipart fields.
+        /// <br/>Live Photos also require motion (QuickTime MOV). Supply any caption at preparation only.
+        /// <br/>Private note attachments require Notes and, for units, Location Read throughout upload and confirmation.
+        /// <br/>HTTP 200 confirms the complete media set in one private region and a committed resource note.
+        /// <br/>HTTP 202 acknowledges staging only. Use ConfirmCameraCapture with the same ticket to check publication.
         /// </remarks>
         /// <param name="background">When true, 202 acknowledges validated temporary staging only. Poll ConfirmCameraCapture with the same ticket; retain original bytes until confirmed. Host restart may require retry. Default false retains synchronous 200 confirmation.</param>
         /// <param name="uploadToken">Unchanged token from PrepareCameraCapture.</param>
@@ -11508,7 +11907,13 @@ namespace Kombine.Flex.Portal.Client
         /// List own tenant captures, or all authorized captures on one exact bank, location or unit.
         /// </summary>
         /// <remarks>
-        /// Camera1 and resource Read are required. Both Spaces regions are queried. A degraded response is not proof of an empty collection. Pass nextCursor unchanged with the same resourceKid; pages can be empty after authorization filtering. Captures are ordered newest first. Nullable bankName, locationName and unitName describe the current resource hierarchy; each name requires that object's Read permission, scope and retention visibility. Inapplicable or unauthorized names are null. Unit names resolve localized placeholders. No storage URLs or credentials are returned.
+        /// Requires Camera1 and resource Read. Both regions are queried. A degraded result may omit captures.
+        /// <br/>A note attachment additionally requires Notes and, for units, Location Read on its current resource.
+        /// <br/>Pass nextCursor unchanged with the same resourceKid, even after an empty filtered page. Captures are newest first.
+        /// <br/>Nullable bankName, locationName and unitName describe the current resource hierarchy. Each name requires that
+        /// <br/>object's Read permission, scope and retention visibility. Unit names resolve localized placeholders.
+        /// <br/>The stable captureId contains 32 hex digits. Use the opaque id for content and moves. The canMove flag describes
+        /// <br/>source access only. MoveCameraCapture checks the source and destination again. Refresh both lists after a move.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -11645,7 +12050,10 @@ namespace Kombine.Flex.Portal.Client
         /// Confirm publication of an exact prepared capture after an uncertain upload response.
         /// </summary>
         /// <remarks>
-        /// Requires the original uploadToken, its authenticated owner and current Camera1/resource Read and Write. confirmed=false is not proof of failure; retain the original bytes and ticket for retry. No media is uploaded by this operation.
+        /// Requires the original uploadToken, its authenticated owner and current Camera1/resource Read and Write.
+        /// <br/>            A positive confirmation requires the capture and its active note on the prepared resource. A move can therefore
+        /// <br/>            change the result. If unconfirmed, check the current listing and keep the original ticket and bytes.
+        /// <br/>            This operation uploads no media.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -11776,7 +12184,12 @@ namespace Kombine.Flex.Portal.Client
         /// Stream one capture component through the API, with current resource authorization.
         /// </summary>
         /// <remarks>
-        /// id is an opaque, short-lived identity from GetCameraCaptures. part is original, thumbnail, metadata, motion, motion-playback, playback or preview. QuickTime and WebM originals have a separate H.264/AAC playback part; Live Photo motion uses motion-playback. Missing copies fall back to the other region. No redirects or public Spaces links.
+        /// Use the opaque, short-lived id from GetCameraCaptures or GetCameraNote. After a move the old id can return 404.
+        /// <br/>Note attachments require Notes and, for units, Location Read on the current resource.
+        /// <br/>Refresh the listing for the current resource. The metadata part reports the current resourceKid.
+        /// <br/>Available parts are original, thumbnail, metadata, motion, motion-playback, playback and preview, depending on kind.
+        /// <br/>QuickTime and WebM originals have a separate H.264/AAC playback part. Live Photo motion uses motion-playback.
+        /// <br/>Missing copies fall back to the other region. No redirects or public Spaces links.
         /// </remarks>
         /// <param name="range">Optional single byte range, for example bytes=0-1023. Valid ranges return 206; invalid ranges return 416.</param>
         /// <returns>OK</returns>
@@ -12028,6 +12441,441 @@ namespace Kombine.Flex.Portal.Client
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Open a media note on one bank, location or unit.
+        /// </summary>
+        /// <remarks>
+        /// Requires Notes and Camera1 read access on the exact current target, and Location Read for unit notes.
+        /// <br/>            Resident files require the current active resident KID, Users2 and User Read, and bank-wide Camera1 Read.
+        /// <br/>            The media value is the hyphenated GUID returned by GetResourceNotes. A stale location cannot open a moved capture.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<CameraCaptureItem> GetCameraNoteAsync(string media, string? resourceKid = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (media == null)
+                throw new System.ArgumentNullException("media");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/camera/notes/{media}"
+                    urlBuilder_.Append("api/v1/camera/notes/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(media, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('?');
+                    if (resourceKid != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("resourceKid")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(resourceKid, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<CameraCaptureItem>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Move one capture between two authorized resources on this site.
+        /// </summary>
+        /// <remarks>
+        /// Send id from GetCameraCaptures, fromResourceKid and toResourceKid. Both targets require Camera1,
+        /// <br/>            Read and Write. Captions and private note attachments also require Notes on both resources.
+        /// <br/>            Existing legacy files are first copied and verified.
+        /// <br/>            A move appends Log8 records atomically. After an uncertain response refresh both listings before retrying.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<CameraSaveResponse> MoveCameraCaptureAsync(MoveCameraCaptureRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/camera/move"
+                    urlBuilder_.Append("api/v1/camera/move");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<CameraSaveResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Inspect the next legacy capture or copy it to verified GUID storage and append its note.
+        /// </summary>
+        /// <remarks>
+        /// Operator action for a whole-site manager with Notes and Camera1. Pass the previous nextCursor or omit
+        /// <br/>            it to start. A dry run is the default. To migrate, send the same cursor and the exact expectedCaptureId
+        /// <br/>            returned by the preview. Conflicts stop processing. Requires current resource Read and Write. Entries with
+        /// <br/>            an active Log8 link are skipped. Old objects are never deleted.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<CameraMigrationResult> MigrateCameraCaptureAsync(CameraMigrationRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/camera/migration"
+                    urlBuilder_.Append("api/v1/camera/migration");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<CameraMigrationResult>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 503)
@@ -15055,6 +15903,292 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
+        /// Read an installer's changed settings for one authorized location, grouped by unit and field.
+        /// </summary>
+        /// <remarks>
+        /// Requires installer, directory and settings access. Returns counts and latest times only, within
+        /// <br/>            the surveillance period. Follow nextAfter until null. No setting values, credentials or tag IDs.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<InstallerChangesResponse> GetInstallerChangesAsync(string installerKid, string locationKid, long? after = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (installerKid == null)
+                throw new System.ArgumentNullException("installerKid");
+
+            if (locationKid == null)
+                throw new System.ArgumentNullException("locationKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/installers/{installerKid}/changes/{locationKid}"
+                    urlBuilder_.Append("api/v1/installers/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(installerKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/changes/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('?');
+                    if (after != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("after")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(after, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<InstallerChangesResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read individual changes made by a visible installer, newest first, 25 per page.
+        /// </summary>
+        /// <remarks>
+        /// Same access as GetInstallerChanges. Previous is the last earlier value for the same location,
+        /// <br/>            unit and setting by any author, or null when unavailable. Both values are restricted to the surveillance
+        /// <br/>            period and readable catalog fields. TargetKid identifies the unit or, for UnitId zero, the location.
+        /// <br/>            SettingGroup is its visible catalog group, or null to open the target overview.
+        /// <br/>            Follow both continuation parameters until null.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<InstallerChangeHistoryResponse> GetInstallerChangeHistoryAsync(string installerKid, string locationKid, long? beforeMs2000 = null, int? beforeUnit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (installerKid == null)
+                throw new System.ArgumentNullException("installerKid");
+
+            if (locationKid == null)
+                throw new System.ArgumentNullException("locationKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/installers/{installerKid}/changes/{locationKid}/history"
+                    urlBuilder_.Append("api/v1/installers/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(installerKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/changes/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/history");
+                    urlBuilder_.Append('?');
+                    if (beforeMs2000 != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("beforeMs2000")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(beforeMs2000, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (beforeUnit != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("beforeUnit")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(beforeUnit, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<InstallerChangeHistoryResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
         /// Read one installer and the same Person icon catalog used for administrators.
         /// </summary>
         /// <remarks>
@@ -17836,8 +18970,9 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>### Values and limits
         /// <br/>- Bounded Log24 reads for declared current-unit fields; newest MS2000 per field, no default substitution. Settings join the exact bank Log2 record for `sync` (only 1 means acknowledged) and batch current Log7 editor names/icons into `changedBy`. Missing sync is null, never success.
         /// <br/>- `changedBy` is null when no editor is recorded (UserId zero); display no user icon or name in that case. Unknown nonzero editors retain their display identity even without a KID.
-        /// <br/>- `canReadHistory` identifies fields supported by GetUnitSettingHistory. Fetch history only on demand. Sync-only changes and editor label changes do not invalidate the value revision or change MS2000.
-        /// <br/>- `hasHistory` indicates that the setting has at least one bank Log2 history record. Show history controls only when both canReadHistory and hasHistory are true.
+        /// <br/>- `canReadHistory` identifies fields supported by GetUnitSettingHistory or GetUnitStateHistory. Fetch history only on demand. Sync-only changes and editor label changes do not invalidate the value revision or change MS2000.
+        /// <br/>- `hasHistory` indicates at least one bank history record in Log2 for settings or Log4 for states. Show history controls only when both canReadHistory and hasHistory are true.
+        /// <br/>- When `createOnly` is true, the field accepts one initial non-empty value. This applies to missing PriceModifier and PriceRound on type 52. A stored zero counts as a value.
         /// <br/>- Settings include `canEdit`, per-field `revision` and input constraints. Use SetUnitSetting to save; Unit Write is required. States are always read-only. Dynamic-option and other-scope editors are not supported.
         /// <br/>- Optional `valueFormat` selects a display/editor; Price comes from AttributeMetaRegEx(RegExs.Price). Display raw value/100 with two decimals, convert back exactly before saving. `pattern` is a .NET regex on raw storage text, never display text. Minimum/maximum also use raw units. Null/unknown formats use ordinary presentation. Empty optional values stay empty.
         /// <br/>- `valueStatus` is stored, missing, other-scope or redacted. A stored null/empty value remains stored. MainUnit/other-object bindings have no value; this endpoint does not infer their owning KID or borrow the current unit's value.
@@ -18071,6 +19206,167 @@ namespace Kombine.Flex.Portal.Client
                         if (status_ == 200)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<UnitSettingHistoryResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Service Unavailable", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Read a bounded page of reported values for one declared unit state.
+        /// </summary>
+        /// <remarks>
+        /// ### Access and scope
+        /// <br/>- The active manager needs an assigned Tab, Location Read, Unit Read and a matching location grant.
+        /// <br/>- The canonical unit KID must belong to this site. The unit and location must be visible within RetentionDays.
+        /// <br/>- Use an exact group and state name returned by GetUnitGroup for kind `states`. Only fields bound to this unit are eligible.
+        /// <br/>### Paging and values
+        /// <br/>- Fetch on demand. Values come from the bank's Log4, newest MS2000 first. Each item contains only `value` and `ms2000`.
+        /// <br/>- States are read-only. There is no restore operation, editor identity, sync flag or write revision.
+        /// <br/>- `limit` is 1–50 (default 25). Pass `nextBeforeMs2000` as the exclusive `beforeMs2000` cursor until null.
+        /// <br/>### Errors
+        /// <br/>- 400 invalid input or foreign KID. 401 login required. 403 missing permission. 404 unavailable unit, group or state. 503 storage failure.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<UnitStateHistoryResponse> GetUnitStateHistoryAsync(string unitKid, string group, string state, long? beforeMs2000 = null, int? limit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (unitKid == null)
+                throw new System.ArgumentNullException("unitKid");
+
+            if (group == null)
+                throw new System.ArgumentNullException("group");
+
+            if (state == null)
+                throw new System.ArgumentNullException("state");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/units/{unitKid}/groups/states/{group}/{state}/history"
+                    urlBuilder_.Append("api/v1/units/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(unitKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/groups/states/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(group, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('/');
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(state, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/history");
+                    urlBuilder_.Append('?');
+                    if (beforeMs2000 != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("beforeMs2000")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(beforeMs2000, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (limit != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("limit")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(limit, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnitStateHistoryResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -24464,7 +25760,644 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// List catalog group names for workspace navigation. Contains no settings or resource identifiers.
+        /// Find requested resources with at least one readable note.
+        /// </summary>
+        /// <remarks>
+        /// Repeat kid for 1–32 distinct canonical organization, location, unit or resident KIDs from this tenant.
+        /// <br/>Requires a manager session and Notes (92). Each resource must meet the GetResourceNotes
+        /// <br/>scope, Read and visibility checks. Missing, expired or inaccessible resources are omitted.
+        /// <br/>A media note contributes to presence only with Camera1 read access on the same resource.
+        /// <br/>Set textOnly=true to count only notes without media.
+        /// <br/>Returns only matching KID strings, or an empty array. No note content or counts are returned.
+        /// <br/>Invalid, duplicate or foreign KIDs reject the batch (400). Limit 60 batches/minute per manager.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<string>> GetResourceNotePresenceAsync(System.Collections.Generic.IEnumerable<string>? kid = null, bool? textOnly = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/notes/presence"
+                    urlBuilder_.Append("api/v1/notes/presence");
+                    urlBuilder_.Append('?');
+                    if (kid != null)
+                    {
+                            foreach (var item_ in kid) { urlBuilder_.Append(System.Uri.EscapeDataString("kid")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (textOnly != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("textOnly")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(textOnly, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<string>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// List one resource's notes, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Requires Notes (92), an appropriate tenant, bank or location grant, and target Read.
+        /// <br/>Unit notes also require Location Read. A location grant cannot open its bank's notes.
+        /// <br/>Resident notes require Users2 and User Read. Location-only grants require a matching resident association.
+        /// <br/>Resident photos additionally require Camera1 and bank-wide access to the parent bank.
+        /// <br/>Use includeChildren=true with textOnly=true for a read-only view of visible descendant notes.
+        /// <br/>Keep nextBefore, nextLocation and nextUnit together as before, beforeLocation and beforeUnit
+        /// <br/>on the next page. Child notes include scopeName and scopeKid. Use scopeKid for a separately authorized child preview.
+        /// <br/>Items can contain text, a media GUID or both. Media-only notes have empty text. New notes use the
+        /// <br/>current author name and older notes retain their recorded name. Media notes also require Camera1 read
+        /// <br/>access. Send the hyphenated media GUID and the same resource KID to GetCameraNote for a current capture id.
+        /// <br/>Set textOnly=true to exclude standalone media and captions before pagination.
+        /// <br/>Authorized readers still receive current attachment GUIDs in files. Use GetCameraNote to open each one.
+        /// <br/>Supply the canonical KID. Limit is 1–50 (default 25). Pass nextBefore as before for older
+        /// <br/>notes until null. Timestamps are milliseconds since 2000-01-01 UTC. NoteId, when present, is a
+        /// <br/>signed integer scoped to the resource, including each resident. CanWrite and each item's CanEdit
+        /// <br/>are hints. Use the item's ms2000 for edits,
+        /// <br/>including older editable notes without a noteId. Only the current version of a note is listed.
+        /// <br/>A missing, inaccessible parent or expired resource returns 404. Limit 60 reads/minute per manager.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResourceNotesPage> GetResourceNotesAsync(string kid, long? before = null, int? limit = null, bool? textOnly = null, bool? includeChildren = null, int? beforeLocation = null, int? beforeUnit = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (kid == null)
+                throw new System.ArgumentNullException("kid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/notes/{kid}"
+                    urlBuilder_.Append("api/v1/notes/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(kid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('?');
+                    if (before != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("before")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(before, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (limit != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("limit")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(limit, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (textOnly != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("textOnly")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(textOnly, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (includeChildren != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("includeChildren")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeChildren, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (beforeLocation != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("beforeLocation")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(beforeLocation, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (beforeUnit != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("beforeUnit")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(beforeUnit, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResourceNotesPage>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Append a plain-text note to exactly one resource.
+        /// </summary>
+        /// <remarks>
+        /// Requires GetResourceNotes access and target Write, checked in the storage transaction.
+        /// <br/>To attach photos when canAttach is true, use PrepareCameraCapture with noteAttachment=true.
+        /// <br/>Verify attachmentBound=true before uploading. After confirmation pass up to 10 new GUIDs in files.
+        /// <br/>Send {"text":"Inspected today"} with 1–1000 characters. Blank text and control characters
+        /// <br/>other than line breaks and tabs are invalid. Returns the saved note including noteId and ms2000.
+        /// <br/>Limit 10 writes/minute per manager. On 409, 503 or lost response, read before deciding to
+        /// <br/>submit again. Do not retry automatically. Use EditResourceNote to revise an editable note.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResourceNote> AddResourceNoteAsync(string kid, AddResourceNoteRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (kid == null)
+                throw new System.ArgumentNullException("kid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/notes/{kid}"
+                    urlBuilder_.Append("api/v1/notes/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(kid, System.Globalization.CultureInfo.InvariantCulture)));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResourceNote>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save a new version of one editable plain-text note.
+        /// </summary>
+        /// <remarks>
+        /// Requires GetResourceNotes access and target Write, rechecked in the storage transaction.
+        /// <br/>Send {"text":"Inspected again","expectedMs2000":840000000000} with the current item's ms2000
+        /// <br/>on the same resource. Text follows AddResourceNote rules. Do not send noteId or author.
+        /// <br/>To delete, send an explicit empty string for text and no files. The receipt has empty text,
+        /// <br/>canEdit=false and a new ms2000. Earlier versions and stored files are retained.
+        /// <br/>Optional files accepts only new private photo GUIDs as on AddResourceNote (10 total).
+        /// <br/>The receipt includes only new file IDs. Read again for all visible attachments.
+        /// <br/>Returns the saved note with a new ms2000. A stale version or a media note returns 409. Edits share the limit
+        /// <br/>of 10 note writes/minute per manager. On 409, 503 or lost response, read again before
+        /// <br/>deciding whether to submit another edit. Never retry automatically.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ResourceNote> EditResourceNoteAsync(string kid, EditResourceNoteRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (kid == null)
+                throw new System.ArgumentNullException("kid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/notes/{kid}/edit"
+                    urlBuilder_.Append("api/v1/notes/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(kid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/edit");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ResourceNote>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// List setting groups and unit state groups by type for workspace navigation. Display unitStates after units. Contains no values or resource identifiers.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -24840,11 +26773,16 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Save one editable organization or location Core field using the revision from GetResourceSettings.
+        /// Save one editable Core or location Street View field using the revision from GetResourceSettings.
         /// </summary>
         /// <remarks>
         /// Requires Bank1 or Bank2, a matching grant, and Read and Write for the target scope. Rechecks permissions,
-        /// <br/>            visibility and revision in the Log2 transaction. Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore. Reload after a conflict or uncertain result.
+        /// <br/>            visibility and revision in the Log2 transaction. Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.
+        /// <br/>            Address accepts only StreetViewHeading [0,360), StreetViewPitch and StreetViewLatitude [-90,90],
+        /// <br/>            StreetViewLongitude [-180,180] and nonnegative StreetViewZoom. Use decimal degrees for camera coordinates.
+        /// <br/>            Camera positions must be within 100 metres of the stored location. An unset camera coordinate uses the corresponding
+        /// <br/>            location coordinate for validation. Camera changes never perform geocoding or move the location.
+        /// <br/>            Reload after a conflict or uncertain result.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -24908,6 +26846,159 @@ namespace Kombine.Flex.Portal.Client
                         if (status_ == 200)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<BankSettingResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save the five Street View settings for a location in one revision-checked transaction.
+        /// </summary>
+        /// <remarks>
+        /// Use the location KID and group Address. Requires Bank1 or Bank2, Location Read and Write, and a matching grant.
+        /// <br/>Send a fields object with exactly StreetViewHeading, StreetViewPitch, StreetViewZoom, StreetViewLatitude and
+        /// <br/>StreetViewLongitude. Each property contains value (numeric text) and expectedRevision from GetResourceSettings.
+        /// <br/>Heading is in [0,360), pitch in [-90,90], zoom is nonnegative, and camera coordinates are decimal degrees.
+        /// <br/>The camera must be within 100 metres of the stored location. No geocoding or location coordinate update occurs.
+        /// <br/>Returns all five results in the order above. Invalid input or a missing location coordinate returns 400.
+        /// <br/>A stale revision rejects the entire change with 409. Reload after a conflict or uncertain result before editing again.
+        /// </remarks>
+        /// <returns>OK</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<StreetViewResponse> SetStreetViewAsync(string resourceKid, string group, StreetViewRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (resourceKid == null)
+                throw new System.ArgumentNullException("resourceKid");
+
+            if (group == null)
+                throw new System.ArgumentNullException("group");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/settings/{resourceKid}/{group}/StreetView"
+                    urlBuilder_.Append("api/v1/settings/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(resourceKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('/');
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(group, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/StreetView");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<StreetViewResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -30408,7 +32499,8 @@ namespace Kombine.Flex.Portal.Client
         /// ### Access
         /// <br/>- Requires an active manager, an assigned Tab, matching location grant, Location Read, Unit Read and Unit Write.
         /// <br/>- Account, credential, permissions, retention and effective unit type are rechecked under database locks before writing.
-        /// <br/>- Only fields declared in this type's setting group can be written. States, hidden, device-owned, read-only, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.
+        /// <br/>- Only fields declared in this type's setting group can be written. States, hidden, device-owned, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.
+        /// <br/>- Read-only fields cannot be changed. When GetUnitGroup reports `createOnly`, a missing type 52 PriceModifier or PriceRound can receive one non-empty value. Re-read the field after creation.
         /// <br/>### Request and result
         /// <br/>- Send `value` as invariant text (maximum 4096 characters) and `expectedRevision` from GetUnitGroup for this field.
         /// <br/>- Price editors send raw minor units: displayed 12.50 becomes value "1250". RegExs.Price validates this raw value, not the displayed amount. Responses remain raw; decimal display text is invalid input.
@@ -39439,7 +41531,7 @@ namespace Kombine.Flex.Portal.Client
         /// Get the ten newest photos, including Live Photo stills, newest first.
         /// </summary>
         /// <remarks>
-        /// No login or tenant parameter. Includes existing captures from both regional indexes, deduplicated. Cached for 60 seconds. Only thumbnails are public; original media, owner, filenames and sensor metadata remain protected. Workspace paths require normal manager Camera1 and resource Read permissions when opened. Returns 503 if a complete bounded snapshot cannot be established (10,000 index entries or 200 candidate manifests maximum). Videos are excluded.
+        /// No login or tenant parameter. Includes existing captures from both regional indexes, deduplicated. Cached for 60 seconds. Only thumbnails are public; original media, owner, filenames and sensor metadata remain protected. Workspace paths require normal manager Camera1 and resource Read permissions when opened. Returns 503 if a complete bounded snapshot cannot be established (10,000 index entries or 200 candidate manifests maximum). Videos, captioned notes and captures moved away from their original resource are excluded.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -41478,6 +43570,21 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// Plain text for one new note. The signed manager supplies the author identity.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AddResourceNoteRequest
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string? Text { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("files")]
+        public System.Collections.Generic.ICollection<System.Guid>? Files { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Protected app CPU and memory percentages for the previous 24 hours, without provider identities.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -42092,6 +44199,18 @@ namespace Kombine.Flex.Portal.Client
         public string? Sms { get; set; } = default!;
 
         /// <summary>
+        /// Street address from eSetting.Address, empty when absent.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("address")]
+        public string? Address { get; set; } = default!;
+
+        /// <summary>
+        /// Postal code and city from eSetting.Zip, empty when absent.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("zip")]
+        public string? Zip { get; set; } = default!;
+
+        /// <summary>
         /// Credential for an active resident, present only on authorized opt-in requests.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("activationCode")]
@@ -42300,7 +44419,8 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
-    /// One authorized capture; all object identifiers are canonical KIDs or opaque API tokens.
+    /// Current resource KID, stable captureId and opaque id for authorized content requests.
+    /// <br/>            CanMove indicates permission at the source. The API checks both resources on every move.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CameraCaptureItem
@@ -42344,6 +44464,9 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("unitName")]
         public string? UnitName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("canMove")]
+        public bool? CanMove { get; set; } = default!;
 
     }
 
@@ -42396,7 +44519,42 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
-    /// Immutable input for recorded photo, video or a paired Live Photo; tenant and owner are never client parameters.
+    /// Leave expectedCaptureId null to preview the next immutable legacy item without writing.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CameraMigrationRequest
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        public string? Cursor { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("expectedCaptureId")]
+        public string? ExpectedCaptureId { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Complete indicates a verified copy with a Log8 binding. A null nextCursor ends the inventory.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CameraMigrationResult
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("captureId")]
+        public string? CaptureId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("complete")]
+        public bool? Complete { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextCursor")]
+        public string? NextCursor { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Immutable input for a photo, video or paired Live Photo. Optional text adds a note of 1–1000
+    /// <br/>            characters to the capture. For an image attached to a text note, set noteAttachment and omit text.
+    /// <br/>            Tenant and owner come from the authenticated manager session.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CameraPrepareRequest
@@ -42435,10 +44593,17 @@ namespace Kombine.Flex.Portal.Client
         [System.Text.Json.Serialization.JsonPropertyName("motionSha256")]
         public string? MotionSha256 { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string? Text { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("noteAttachment")]
+        public bool? NoteAttachment { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// Opaque signed ticket; retry with this exact token and unchanged original bytes.
+    /// Opaque signed ticket. Check textBound for captions or attachmentBound for note attachments
+    /// <br/>            before uploading. Retry with this exact token and unchanged original bytes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CameraPrepareResponse
@@ -42446,6 +44611,12 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("uploadToken")]
         public string? UploadToken { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("textBound")]
+        public bool? TextBound { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("attachmentBound")]
+        public bool? AttachmentBound { get; set; } = default!;
 
     }
 
@@ -42495,7 +44666,8 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
-    /// A complete media set exists in at least one region; the second copy continues independently.
+    /// Stable capture GUID (32 hex digits) and resource KID. A 200 response confirms a save or move.
+    /// <br/>            A 202 upload response acknowledges staging only. Poll ConfirmCameraCapture with the same ticket.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CameraSaveResponse
@@ -42903,6 +45075,24 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// Replacement text and the ms2000 of the note version the manager read.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class EditResourceNoteRequest
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string? Text { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("expectedMs2000")]
+        public long ExpectedMs2000 { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("files")]
+        public System.Collections.Generic.ICollection<System.Guid>? Files { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Previous UTC day's total; Bytes is an unsigned decimal string to preserve uint64 precision.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -43060,6 +45250,69 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// Newest first. Pass both continuation values to request the next page.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class InstallerChangeHistoryResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<InstallerChangeItem>? Items { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextBeforeMs2000")]
+        public long? NextBeforeMs2000 { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextBeforeUnit")]
+        public int? NextBeforeUnit { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One installer write. A null Previous means no previous value is available within the permitted history.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class InstallerChangeItem
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("unitId")]
+        public int? UnitId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("setting")]
+        public string? Setting { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("changedUtc")]
+        public System.DateTimeOffset? ChangedUtc { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("previous")]
+        public string? Previous { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("current")]
+        public string? Current { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("targetKid")]
+        public string? TargetKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("settingGroup")]
+        public string? SettingGroup { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Continue with NextAfter even if this page contained only hidden fields.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class InstallerChangesResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<InstallerFieldChange>? Items { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextAfter")]
+        public long? NextAfter { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Authorized installer details and display hints for icon editing. Hints never authorize writes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -43178,6 +45431,27 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("nextCursor")]
         public string? NextCursor { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One visible field, grouped by unit (zero for location) within the surveillance window.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class InstallerFieldChange
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("unitId")]
+        public int? UnitId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("setting")]
+        public string? Setting { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("count")]
+        public long? Count { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("latestUtc")]
+        public System.DateTimeOffset? LatestUtc { get; set; } = default!;
 
     }
 
@@ -45276,6 +47550,24 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// Use the current opaque item id and two canonical resource KIDs on this site.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MoveCameraCaptureRequest
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("fromResourceKid")]
+        public string? FromResourceKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("toResourceKid")]
+        public string? ToResourceKid { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Moves one committed page between public and private layouts. Indexes are zero-based and bound to both revisions. ToPublic selects publication; SourceDisplayId then selects the private source instead of TargetDisplayId.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -46255,6 +48547,102 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// Visible resident whose stored number matches neither configured format.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentNumberMismatch
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("kid")]
+        public string? Kid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("number")]
+        public string? Number { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Up to 50 non-deleted residents in number order and the matching format revision.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResidentNumberMismatchPage
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public string? Revision { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("total")]
+        public int? Total { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<ResidentNumberMismatch>? Items { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResourceNote
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("ms2000")]
+        public long? Ms2000 { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("author")]
+        public string? Author { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string? Text { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("authorIconKid")]
+        public string? AuthorIconKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("media")]
+        public string? Media { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("noteId")]
+        public int? NoteId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("canEdit")]
+        public bool? CanEdit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("files")]
+        public System.Collections.Generic.ICollection<string>? Files { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("scopeName")]
+        public string? ScopeName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("scopeKid")]
+        public string? ScopeKid { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ResourceNotesPage
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<ResourceNote>? Items { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextBefore")]
+        public long? NextBefore { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("canWrite")]
+        public bool? CanWrite { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("canAttach")]
+        public bool? CanAttach { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextLocation")]
+        public int? NextLocation { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextUnit")]
+        public int? NextUnit { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Catalog groups and current settings for a single authorized bank or location.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -46555,6 +48943,9 @@ namespace Kombine.Flex.Portal.Client
         [System.Text.Json.Serialization.JsonPropertyName("units")]
         public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<string>>? Units { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("unitStates")]
+        public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<string>>? UnitStates { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -46728,6 +49119,30 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("publicKey")]
         public string? PublicKey { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Five required camera setting names mapped to their values and expected revisions.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StreetViewRequest
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("fields")]
+        public System.Collections.Generic.IDictionary<string, UnitSettingRequest>? Fields { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Confirmed heading, pitch, zoom, camera latitude and camera longitude, in that order.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StreetViewResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<BankSettingResponse>? Items { get; set; } = default!;
 
     }
 
@@ -47521,6 +49936,9 @@ namespace Kombine.Flex.Portal.Client
         [System.Text.Json.Serialization.JsonPropertyName("pattern")]
         public string? Pattern { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("createOnly")]
+        public bool? CreateOnly { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -47775,6 +50193,45 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("changedBy")]
         public UnitSettingEditorResponse? ChangedBy { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One reported value and its original Log4 timestamp.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class UnitStateHistoryItem
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public string? Value { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ms2000")]
+        public long? Ms2000 { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Read-only state history for one unit, newest values first.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class UnitStateHistoryResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("unitKid")]
+        public string? UnitKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<UnitStateHistoryItem>? Items { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextBeforeMs2000")]
+        public long? NextBeforeMs2000 { get; set; } = default!;
 
     }
 
