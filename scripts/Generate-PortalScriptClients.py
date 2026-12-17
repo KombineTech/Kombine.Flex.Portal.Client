@@ -33,17 +33,17 @@ def reference_schema(schema):
     return schema
 
 
-def kind(s, language):
+def kind(s, language, prefix=''):
     s = reference_schema(s)
     if '$ref' in s:
-        t = type_name(s['$ref'].split('/')[-1])
+        t = prefix + type_name(s['$ref'].split('/')[-1])
     else:
         t = s.get('type')
         if t == 'array':
-            t = ('list[' + kind(s['items'], language) + ']') if language == 'py' else '(' + kind(s['items'], language) + ')[]'
+            t = ('list[' + kind(s['items'], language) + ']') if language == 'py' else '(' + kind(s['items'], language, prefix) + ')[]'
         elif t == 'object':
             inner = s.get('additionalProperties')
-            t = ('dict[str, ' + kind(inner, language) + ']') if isinstance(inner, dict) and language == 'py' else ('Record<string, ' + kind(inner, language) + '>') if isinstance(inner, dict) else 'Any' if language == 'py' else 'unknown'
+            t = ('dict[str, ' + kind(inner, language) + ']') if isinstance(inner, dict) and language == 'py' else ('Record<string, ' + kind(inner, language, prefix) + '>') if isinstance(inner, dict) else 'Any' if language == 'py' else 'unknown'
         else:
             t = {'string': 'str', 'integer': 'int', 'number': 'float', 'boolean': 'bool'}.get(t, 'Any') if language == 'py' else {'string': 'string', 'integer': 'bigint' if s.get('format') == 'int64' else 'number', 'number': 'number', 'boolean': 'boolean'}.get(t, 'unknown')
     return t + (' | None' if language == 'py' else ' | null') if s.get('nullable') else t
@@ -119,7 +119,7 @@ for path, methods in contract['paths'].items():
             tsargs.append('body: FormData')
         if body:
             pyargs.append('body: ' + kind(body, 'py'))
-            tsargs.append('body: Models.' + kind(body, 'ts'))
+            tsargs.append('body: ' + kind(body, 'ts', 'Models.'))
         if qp:
             pyargs += ['*'] + [snake(p['name']) + ': ' + kind(p['schema'], 'py') + ' | None = None' for p in qp]
             opt_name = oid + 'Options'

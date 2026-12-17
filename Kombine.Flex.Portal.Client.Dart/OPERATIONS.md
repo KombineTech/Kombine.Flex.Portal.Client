@@ -1,6 +1,6 @@
 # Portal Dart operations
 
-278 operations. OpenAPI SHA-256: `52524b58a5b44760c6c54c44b4bd85def512672a0fd0e2447950ccac7c7a731e`.
+279 operations. OpenAPI SHA-256: `72a2505e25032fbca8f3296a740639232f6685875c74e43952c32e9a3de8c214`.
 
 | Stable operation ID | Dart method | HTTP | Path |
 | --- | --- | --- | --- |
@@ -190,6 +190,7 @@
 | `GetUnits` | `getUnits` | GET | `/api/v1/units` |
 | `GetTerminals` | `getTerminals` | GET | `/api/v1/terminals` |
 | `SetUnitSetting` | `setUnitSetting` | POST | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}` |
+| `SetControllerOpeningHours` | `setControllerOpeningHours` | POST | `/api/v1/controllers/{controllerKid}/opening-hours` |
 | `GetBankUserBalances` | `getBankUserBalances` | POST | `/api/v1/banks/{bankKid}/users/balances` |
 | `GetBankUserNumberForNewUser` | `getBankUserNumberForNewUser` | GET | `/api/v1/banks/{bankKid}/users/next-number` |
 | `GetBankNextUserNumber` | `getBankNextUserNumber` | GET | `/api/v1/banks/{bankKid}/users/next-number-after` |

@@ -64,6 +64,7 @@ typedef ChecklistItem = Map<String, Object?>;
 typedef ChecklistPage = Map<String, Object?>;
 typedef ChecklistProcessing = Map<String, Object?>;
 typedef ChecklistStatus = Map<String, Object?>;
+typedef ControllerHoursValue = Map<String, Object?>;
 typedef DatabaseAccessResponse = Map<String, Object?>;
 typedef DatabaseLoadHistoryResponse = Map<String, Object?>;
 typedef DatabaseLoadHistorySeries = Map<String, Object?>;

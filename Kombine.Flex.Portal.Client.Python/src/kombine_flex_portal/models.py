@@ -506,6 +506,12 @@ ChecklistStatus = TypedDict('ChecklistStatus', {
     'state': 'str | None',
 }, total=False)
 
+ControllerHoursValue = TypedDict('ControllerHoursValue', {
+    'setting': 'str | None',
+    'value': Required['int'],
+    'expectedRevision': 'str | None',
+}, total=False)
+
 DatabaseAccessResponse = TypedDict('DatabaseAccessResponse', {
     'canWrite': 'bool | None',
     'checkedAtUtc': 'str',
@@ -976,6 +982,7 @@ LocationReservationResponse = TypedDict('LocationReservationResponse', {
     'userNumber': 'str | None',
     'userName': 'str | None',
     'userKid': 'str | None',
+    'revision': 'int',
 }, total=False)
 
 LocationReservationsResponse = TypedDict('LocationReservationsResponse', {
@@ -1690,6 +1697,8 @@ SettingNavigationResponse = TypedDict('SettingNavigationResponse', {
     'location': 'list[str] | None',
     'units': 'dict[str, list[str]] | None',
     'unitStates': 'dict[str, list[str]] | None',
+    'controller': 'list[str] | None',
+    'controllerStates': 'list[str] | None',
 }, total=False)
 
 SettlementDetailResponse = TypedDict('SettlementDetailResponse', {

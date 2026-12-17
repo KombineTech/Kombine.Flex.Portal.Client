@@ -1,3 +1,5 @@
+La versión 0.30.10 añade el horario de apertura del terminal y las fechas de creación y modificación de las reservas.
+
 La versión 0.30.9 incorpora la comprobación de números de residentes, notas, gestión de archivos de cámara, actividad de instaladores, historial de estados de unidades y ajustes de Street View.
 
 Versión 0.30.8 añade la consulta autorizada de fichas de instaladores.
@@ -36,7 +38,7 @@ La versión 0.3.0 mueve ConvertToolTime e InspectToolKid a /api/v1/tenant/tools/
 
 # Cliente Dart de Kombine Flex Portal
 
-La versión **0.30.9** incluye **278 operaciones** del contrato OpenAPI adjunto. Extraiga el ZIP junto a su aplicación, añada la dependencia local y ejecute `dart pub get` o `flutter pub get`. La aplicación proporciona las credenciales del ejemplo.
+La versión **0.30.10** incluye **279 operaciones** del contrato OpenAPI adjunto. Extraiga el ZIP junto a su aplicación, añada la dependencia local y ejecute `dart pub get` o `flutter pub get`. La aplicación proporciona las credenciales del ejemplo.
 
 ```yaml
 dependencies:

@@ -1,7 +1,7 @@
 # Portal PHP operations
 
-Generated from the bundled public OpenAPI snapshot (SHA-256 `9ab832b1ac6f7e64d9ef7853d6ff741b3d63971181ba2cbd83e182cd86e5dba0`).
-278 operations. Business permissions are enforced by the API.
+Generated from the bundled public OpenAPI snapshot (SHA-256 `0c12f5cd2717b92bd0bfd909c6288414526b599425c67608deb09309dbf20a53`).
+279 operations. Business permissions are enforced by the API.
 
 | PHP method | Stable operation ID | HTTP | Path | Access |
 | --- | --- | --- | --- | --- |
@@ -263,6 +263,7 @@ Generated from the bundled public OpenAPI snapshot (SHA-256 `9ab832b1ac6f7e64d9e
 | `searchUsers` | `SearchUsers` | GET | `/api/v1/search/users` | Bearer |
 | `setBankResidentNumberFormats` | `SetBankResidentNumberFormats` | PUT | `/api/v1/banks/{bankKid}/resident-number-formats` | Bearer |
 | `setBankSetting` | `SetBankSetting` | POST | `/api/v1/settings/{resourceKid}/{group}/{setting}` | Bearer |
+| `setControllerOpeningHours` | `SetControllerOpeningHours` | POST | `/api/v1/controllers/{controllerKid}/opening-hours` | Bearer |
 | `setCurrentManagerTheme` | `SetCurrentManagerTheme` | POST | `/api/v1/session/me/theme` | Bearer |
 | `setInstallerIcon` | `SetInstallerIcon` | POST | `/api/v1/installers/{installerKid}/icon` | Bearer |
 | `setLocationName` | `SetLocationName` | PUT | `/api/v1/locations/{locationKid}/name` | Bearer |

@@ -262,6 +262,7 @@ Generated from the checked-in public integration contract. All business rules ar
 | `SearchUserSmsAsync` | GET | `/api/v1/search/user-sms` |
 | `SetBankResidentNumberFormatsAsync` | PUT | `/api/v1/banks/{bankKid}/resident-number-formats` |
 | `SetBankSettingAsync` | POST | `/api/v1/settings/{resourceKid}/{group}/{setting}` |
+| `SetControllerOpeningHoursAsync` | POST | `/api/v1/controllers/{controllerKid}/opening-hours` |
 | `SetCurrentManagerThemeAsync` | POST | `/api/v1/session/me/theme` |
 | `SetInstallerIconAsync` | POST | `/api/v1/installers/{installerKid}/icon` |
 | `SetLocationNameAsync` | PUT | `/api/v1/locations/{locationKid}/name` |

@@ -188,6 +188,7 @@
 | `GetUnits` | `get_units` | `getUnits` | GET | `/api/v1/units` |
 | `GetTerminals` | `get_terminals` | `getTerminals` | GET | `/api/v1/terminals` |
 | `SetUnitSetting` | `set_unit_setting` | `setUnitSetting` | POST | `/api/v1/units/{unitKid}/groups/settings/{group}/{setting}` |
+| `SetControllerOpeningHours` | `set_controller_opening_hours` | `setControllerOpeningHours` | POST | `/api/v1/controllers/{controllerKid}/opening-hours` |
 | `GetBankUserBalances` | `get_bank_user_balances` | `getBankUserBalances` | POST | `/api/v1/banks/{bankKid}/users/balances` |
 | `GetBankUserNumberForNewUser` | `get_bank_user_number_for_new_user` | `getBankUserNumberForNewUser` | GET | `/api/v1/banks/{bankKid}/users/next-number` |
 | `GetBankNextUserNumber` | `get_bank_next_user_number` | `getBankNextUserNumber` | GET | `/api/v1/banks/{bankKid}/users/next-number-after` |

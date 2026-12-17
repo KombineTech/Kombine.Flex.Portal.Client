@@ -39,7 +39,7 @@ internal static class Program
             LoopbackCamera(false); LoopbackCamera(true); LoopbackTransport();
             LoopbackPost(false);
             LoopbackPost(true);
-            Console.WriteLine("PASS: " + _assertions + " checks, 278 API operations; CLR " + Environment.Version + ".");
+            Console.WriteLine("PASS: " + _assertions + " checks, 279 API operations; CLR " + Environment.Version + ".");
             return 0;
         }
         catch (Exception error)
@@ -189,7 +189,7 @@ internal static class Program
     private static void Contracts()
     {
         string[] rows = File.ReadAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ContractCases.tsv"));
-        Equal(278, rows.Length, "Published operation count");
+        Equal(279, rows.Length, "Published operation count");
         foreach (string row in rows)
         {
             string[] fields = row.Split(new char[] { '\t' });
@@ -203,7 +203,8 @@ internal static class Program
             for (int i = 0; i < parameters.Length; i++)
             {
                 Type type = parameters[i].ParameterType;
-                arguments[i] = type == typeof(string) ? (object)"opaque-KID" : type == typeof(int) ? (object)7 : Activator.CreateInstance(type);
+                arguments[i] = type == typeof(string) ? (object)"opaque-KID" : type == typeof(int) ? (object)7 :
+                    type.IsArray ? Array.CreateInstance(type.GetElementType(), 0) : Activator.CreateInstance(type);
                 expected = expected.Replace("{" + parameters[i].Name + "}", Convert.ToString(arguments[i], CultureInfo.InvariantCulture));
             }
             Fake fake = new Fake(Int32.Parse(fields[3], CultureInfo.InvariantCulture), fields[4] == "~" ? "" : fields[4]);

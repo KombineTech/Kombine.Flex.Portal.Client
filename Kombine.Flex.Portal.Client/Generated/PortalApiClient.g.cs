@@ -1838,7 +1838,7 @@ namespace Kombine.Flex.Portal.Client
         /// Read an authorized controller using its canonical Controller KID with MainId.
         /// </summary>
         /// <remarks>
-        /// Same authorization, tenant, scope and retention checks as GetUnitOverview. The authorized Alive hierarchy must identify this unit as its own controller. Controller data shares the main unit's Log24 storage. Core is the temporary settings and states selection; unavailable type metadata never invents fields.
+        /// Same authorization, tenant, scope and retention checks as GetUnitOverview. The authorized Alive hierarchy must identify this unit as its own controller. Controller data shares the main unit's Log24 storage. The Controller section of the catalog defines the terminal groups independently of the attached machine type.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -1846,10 +1846,10 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Read the controller's temporary Core settings or states from its main unit.
+        /// Read a declared Controller settings or state group from the authorized main unit.
         /// </summary>
         /// <remarks>
-        /// Rechecks GetControllerOverview authorization and hierarchy. Uses only fields declared for the main unit type; missing Core metadata returns an empty items array without a storage read. Existing unit setting operations retain their authorization and revisions.
+        /// Rechecks GetControllerOverview authorization and hierarchy. The Controller catalog selects the fields. MainUnit values come from the verified MainId in the same location. Use the Controller KID for saving and reading history with the ordinary unit operations. Unit permissions and revisions apply.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -1955,7 +1955,7 @@ namespace Kombine.Flex.Portal.Client
         /// <remarks>
         /// ### Access and scope
         /// <br/>- Same manager, assigned Tab, location grant, Location Read, Unit Read and RetentionDays checks as GetUnitGroup.
-        /// <br/>- The group and exact setting identifier must be declared for this unit type and bound to the current unit. Hidden/credential/other-scope fields are not exposed.
+        /// <br/>- Use a canonical Unit or Controller KID. The group and setting must be declared for the corresponding catalog and bound to the unit or verified MainId. Hidden/credential/other-scope fields are not exposed.
         /// <br/>- Audit access exposes only editor KID, kind, current display name and icon; it grants no access to their account or directory. Manager/service labels use bank zero; installer labels use the site's tenant bank; resident labels use this unit's bank.
         /// <br/>### Paging and values
         /// <br/>- Newest first from bank Log2, with stored value, source MS2000, Sync and editor. Names/icons are current Log7 labels, not historical snapshots. Unknown editors have a null KID and may have an empty name.
@@ -1978,7 +1978,7 @@ namespace Kombine.Flex.Portal.Client
         /// <remarks>
         /// ### Access and scope
         /// <br/>- The active manager needs an assigned Tab, Location Read, Unit Read and a matching location grant.
-        /// <br/>- The canonical unit KID must belong to this site. The unit and location must be visible within RetentionDays.
+        /// <br/>- The canonical Unit or Controller KID must belong to this site. Controller history uses its own catalog and verified MainId. The unit and location must be visible within RetentionDays.
         /// <br/>- Use an exact group and state name returned by GetUnitGroup for kind `states`. Only fields bound to this unit are eligible.
         /// <br/>### Paging and values
         /// <br/>- Fetch on demand. Values come from the bank's Log4, newest MS2000 first. Each item contains only `value` and `ms2000`.
@@ -2097,7 +2097,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>            StartMinute is local wall-clock minutes since 2000-01-01; weekly positions below 10080 are omitted
         /// <br/>            because they do not identify a concrete date. DurationMinutes is independent of calendar slots. Dated entries include every
         /// <br/>            overlap with the requested range. Cancelled, AUT and isy rows are excluded. Tenant Log5 is a current snapshot;
-        /// <br/>            no bank-history fallback. At most 5000 entries; overflow returns 503, never partial occupancy. No writes.
+        /// <br/>            Revision is the Log5 event timestamp in milliseconds since 2000-01-01 UTC. There is no bank-history fallback. At most 5000 entries; overflow returns 503, never partial occupancy. No writes.
         /// <br/>            Missing data must not be interpreted as availability. Refresh on date navigation.
         /// </remarks>
         /// <returns>OK</returns>
@@ -3931,7 +3931,8 @@ namespace Kombine.Flex.Portal.Client
         /// ### Access
         /// <br/>- Requires an active manager, an assigned Tab, matching location grant, Location Read, Unit Read and Unit Write.
         /// <br/>- Account, credential, permissions, retention and effective unit type are rechecked under database locks before writing.
-        /// <br/>- Only fields declared in this type's setting group can be written. States, hidden, device-owned, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.
+        /// <br/>- Use a canonical Unit KID for unit settings or a Controller KID from GetControllerGroup for terminal settings. The latter requires a retention-visible MainId verified in the same transaction. The response echoes the requested KID.
+        /// <br/>- Each target uses only its own catalog. States, hidden, device-owned, ORM-managed, credential, other-scope and dynamic-option fields cannot be edited here.
         /// <br/>- Read-only fields cannot be changed. When GetUnitGroup reports `createOnly`, a missing type 52 PriceModifier or PriceRound can receive one non-empty value. Re-read the field after creation.
         /// <br/>### Request and result
         /// <br/>- Send `value` as invariant text (maximum 4096 characters) and `expectedRevision` from GetUnitGroup for this field.
@@ -3948,6 +3949,23 @@ namespace Kombine.Flex.Portal.Client
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<UnitSettingResponse> SetUnitSettingAsync(string unitKid, string group, string setting, UnitSettingRequest? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save complete opening-hour pairs on a verified terminal in one transaction.
+        /// </summary>
+        /// <remarks>
+        /// Requires the same Unit Read and Write, active manager and location grant as SetUnitSetting.
+        /// <br/>Send an array of settings with value (integer minutes) and expectedRevision from GetControllerGroup.
+        /// <br/>Include both Open and Close for each changed day. For Custom dates also include day and month.
+        /// <br/>A zero inherits that time from the previous weekday or, for a dated exception, the regular week.
+        /// <br/>Two zeroes inherit the prior weekday or disable an exception. Equal positive times mean closed.
+        /// <br/>Only catalog-allowed values are accepted. Returns 204 on commit. On 400, 403, 404 or 409 nothing is written.
+        /// <br/>Reload the group after a conflict or uncertain result. Never replay a timed-out request.
+        /// </remarks>
+        /// <returns>No Content</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task SetControllerOpeningHoursAsync(string controllerKid, System.Collections.Generic.IEnumerable<ControllerHoursValue>? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -18380,7 +18398,7 @@ namespace Kombine.Flex.Portal.Client
         /// Read an authorized controller using its canonical Controller KID with MainId.
         /// </summary>
         /// <remarks>
-        /// Same authorization, tenant, scope and retention checks as GetUnitOverview. The authorized Alive hierarchy must identify this unit as its own controller. Controller data shares the main unit's Log24 storage. Core is the temporary settings and states selection; unavailable type metadata never invents fields.
+        /// Same authorization, tenant, scope and retention checks as GetUnitOverview. The authorized Alive hierarchy must identify this unit as its own controller. Controller data shares the main unit's Log24 storage. The Controller section of the catalog defines the terminal groups independently of the attached machine type.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -18507,10 +18525,10 @@ namespace Kombine.Flex.Portal.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Read the controller's temporary Core settings or states from its main unit.
+        /// Read a declared Controller settings or state group from the authorized main unit.
         /// </summary>
         /// <remarks>
-        /// Rechecks GetControllerOverview authorization and hierarchy. Uses only fields declared for the main unit type; missing Core metadata returns an empty items array without a storage read. Existing unit setting operations retain their authorization and revisions.
+        /// Rechecks GetControllerOverview authorization and hierarchy. The Controller catalog selects the fields. MainUnit values come from the verified MainId in the same location. Use the Controller KID for saving and reading history with the ordinary unit operations. Unit permissions and revisions apply.
         /// </remarks>
         /// <returns>OK</returns>
         /// <exception cref="PortalApiException">A server side error occurred.</exception>
@@ -19125,7 +19143,7 @@ namespace Kombine.Flex.Portal.Client
         /// <remarks>
         /// ### Access and scope
         /// <br/>- Same manager, assigned Tab, location grant, Location Read, Unit Read and RetentionDays checks as GetUnitGroup.
-        /// <br/>- The group and exact setting identifier must be declared for this unit type and bound to the current unit. Hidden/credential/other-scope fields are not exposed.
+        /// <br/>- Use a canonical Unit or Controller KID. The group and setting must be declared for the corresponding catalog and bound to the unit or verified MainId. Hidden/credential/other-scope fields are not exposed.
         /// <br/>- Audit access exposes only editor KID, kind, current display name and icon; it grants no access to their account or directory. Manager/service labels use bank zero; installer labels use the site's tenant bank; resident labels use this unit's bank.
         /// <br/>### Paging and values
         /// <br/>- Newest first from bank Log2, with stored value, source MS2000, Sync and editor. Names/icons are current Log7 labels, not historical snapshots. Unknown editors have a null KID and may have an empty name.
@@ -19289,7 +19307,7 @@ namespace Kombine.Flex.Portal.Client
         /// <remarks>
         /// ### Access and scope
         /// <br/>- The active manager needs an assigned Tab, Location Read, Unit Read and a matching location grant.
-        /// <br/>- The canonical unit KID must belong to this site. The unit and location must be visible within RetentionDays.
+        /// <br/>- The canonical Unit or Controller KID must belong to this site. Controller history uses its own catalog and verified MainId. The unit and location must be visible within RetentionDays.
         /// <br/>- Use an exact group and state name returned by GetUnitGroup for kind `states`. Only fields bound to this unit are eligible.
         /// <br/>### Paging and values
         /// <br/>- Fetch on demand. Values come from the bank's Log4, newest MS2000 first. Each item contains only `value` and `ms2000`.
@@ -19991,7 +20009,7 @@ namespace Kombine.Flex.Portal.Client
         /// <br/>            StartMinute is local wall-clock minutes since 2000-01-01; weekly positions below 10080 are omitted
         /// <br/>            because they do not identify a concrete date. DurationMinutes is independent of calendar slots. Dated entries include every
         /// <br/>            overlap with the requested range. Cancelled, AUT and isy rows are excluded. Tenant Log5 is a current snapshot;
-        /// <br/>            no bank-history fallback. At most 5000 entries; overflow returns 503, never partial occupancy. No writes.
+        /// <br/>            Revision is the Log5 event timestamp in milliseconds since 2000-01-01 UTC. There is no bank-history fallback. At most 5000 entries; overflow returns 503, never partial occupancy. No writes.
         /// <br/>            Missing data must not be interpreted as availability. Refresh on date navigation.
         /// </remarks>
         /// <returns>OK</returns>
@@ -32499,7 +32517,8 @@ namespace Kombine.Flex.Portal.Client
         /// ### Access
         /// <br/>- Requires an active manager, an assigned Tab, matching location grant, Location Read, Unit Read and Unit Write.
         /// <br/>- Account, credential, permissions, retention and effective unit type are rechecked under database locks before writing.
-        /// <br/>- Only fields declared in this type's setting group can be written. States, hidden, device-owned, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.
+        /// <br/>- Use a canonical Unit KID for unit settings or a Controller KID from GetControllerGroup for terminal settings. The latter requires a retention-visible MainId verified in the same transaction. The response echoes the requested KID.
+        /// <br/>- Each target uses only its own catalog. States, hidden, device-owned, ORM-managed, credential, other-scope and dynamic-option fields cannot be edited here.
         /// <br/>- Read-only fields cannot be changed. When GetUnitGroup reports `createOnly`, a missing type 52 PriceModifier or PriceRound can receive one non-empty value. Re-read the field after creation.
         /// <br/>### Request and result
         /// <br/>- Send `value` as invariant text (maximum 4096 characters) and `expectedRevision` from GetUnitGroup for this field.
@@ -32640,6 +32659,148 @@ namespace Kombine.Flex.Portal.Client
                                 throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new PortalApiException<ProblemDetails>("Service Unavailable", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Save complete opening-hour pairs on a verified terminal in one transaction.
+        /// </summary>
+        /// <remarks>
+        /// Requires the same Unit Read and Write, active manager and location grant as SetUnitSetting.
+        /// <br/>Send an array of settings with value (integer minutes) and expectedRevision from GetControllerGroup.
+        /// <br/>Include both Open and Close for each changed day. For Custom dates also include day and month.
+        /// <br/>A zero inherits that time from the previous weekday or, for a dated exception, the regular week.
+        /// <br/>Two zeroes inherit the prior weekday or disable an exception. Equal positive times mean closed.
+        /// <br/>Only catalog-allowed values are accepted. Returns 204 on commit. On 400, 403, 404 or 409 nothing is written.
+        /// <br/>Reload the group after a conflict or uncertain result. Never replay a timed-out request.
+        /// </remarks>
+        /// <returns>No Content</returns>
+        /// <exception cref="PortalApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task SetControllerOpeningHoursAsync(string controllerKid, System.Collections.Generic.IEnumerable<ControllerHoursValue>? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (controllerKid == null)
+                throw new System.ArgumentNullException("controllerKid");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/v1/controllers/{controllerKid}/opening-hours"
+                    urlBuilder_.Append("api/v1/controllers/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(controllerKid, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/opening-hours");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await SendRequestAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 204)
+                        {
+                            return;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new PortalApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new PortalApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            string responseText_ = ( response_.Content == null ) ? string.Empty : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new PortalApiException("Service Unavailable", status_, responseText_, headers_, null);
                         }
                         else
                         {
@@ -44793,6 +44954,24 @@ namespace Kombine.Flex.Portal.Client
     }
 
     /// <summary>
+    /// A single setting in a complete terminal opening-hours pair, with its current revision.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ControllerHoursValue
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("setting")]
+        public string? Setting { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public int Value { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("expectedRevision")]
+        public string? ExpectedRevision { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Site database access indicator, never a manager permission or a guarantee for a business operation.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -46390,6 +46569,9 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("userKid")]
         public string? UserKid { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public long? Revision { get; set; } = default!;
 
     }
 
@@ -48945,6 +49127,12 @@ namespace Kombine.Flex.Portal.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("unitStates")]
         public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<string>>? UnitStates { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("controller")]
+        public System.Collections.Generic.ICollection<string>? Controller { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("controllerStates")]
+        public System.Collections.Generic.ICollection<string>? ControllerStates { get; set; } = default!;
 
     }
 

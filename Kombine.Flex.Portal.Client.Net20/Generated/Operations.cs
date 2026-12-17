@@ -1465,13 +1465,13 @@ namespace Kombine.Flex.Portal.Client.Net20
             return (UnitDetailsResponse)SendJson("GET", path, null, headers, 200, typeof(UnitDetailsResponse));
         }
 
-        /// <summary>Read the controller's temporary Core settings or states from its main unit.</summary>
+        /// <summary>Read a declared Controller settings or state group from the authorized main unit.</summary>
         public UnitGroupResponse GetControllerGroup(string @controllerKid, string @kind, string @group)
         {
             return GetControllerGroup(@controllerKid, @kind, @group, null);
         }
 
-        /// <summary>Read the controller's temporary Core settings or states from its main unit.</summary>
+        /// <summary>Read a declared Controller settings or state group from the authorized main unit.</summary>
         public UnitGroupResponse GetControllerGroup(string @controllerKid, string @kind, string @group, GetControllerGroupOptions options)
         {
             string path = "api/v1/controllers/{controllerKid}/groups/{kind}/{group}";
@@ -2881,6 +2881,15 @@ namespace Kombine.Flex.Portal.Client.Net20
             path = path.Replace("{setting}", PathValue(@setting));
             Dictionary<string, string> headers = new Dictionary<string, string>();
             return (UnitSettingResponse)SendJson("POST", path, body, headers, 200, typeof(UnitSettingResponse));
+        }
+
+        /// <summary>Save complete opening-hour pairs on a verified terminal in one transaction.</summary>
+        public void SetControllerOpeningHours(string @controllerKid, ControllerHoursValue[] body)
+        {
+            string path = "api/v1/controllers/{controllerKid}/opening-hours";
+            path = path.Replace("{controllerKid}", PathValue(@controllerKid));
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            SendJson("POST", path, body, headers, 204, typeof(object));
         }
 
         /// <summary>Read current and previous-period balances for up to 50 residents in one bank.</summary>

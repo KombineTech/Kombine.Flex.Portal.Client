@@ -107,6 +107,8 @@ def generate(destination,source,api,package,check=False):
                 if p['in']=='header':assertions.append(f"      expect(request.headers[{literal(p['name'])}], {literal(str(value))});")
             if body:
                 request_sample=literal(sample(body,doc['components']['schemas']))
+                if body.get('type')=='array':
+                    request_sample=request_sample.replace('<Object?>','<'+kind(body['items'])+'>',1)
                 arguments.append('body: '+request_sample)
                 assertions.append(f"      expect(request.body, encodeApiJson({request_sample}));")
                 assertions.append("      expect(request.headers['content-type'], contains('application/json'));")

@@ -11458,7 +11458,7 @@
                       "enabled": true,
                       "deleted": false,
                       "deletedAt": null,
-                      "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
+                      "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
                     }
                   ],
                   "nextCursor": null
@@ -12150,7 +12150,7 @@
                     "enabled": true,
                     "deleted": false,
                     "deletedAt": null,
-                    "lastActiveAt": "2026-09-25T12:34:56.789+00:00"
+                    "lastActiveAt": "2026-09-25T14:34:56.789+02:00"
                   },
                   "canEditIcon": true,
                   "iconRevision": "5CE7200DE215F47D73E8C782F447813306BD7DD66F0C468AD961D92D0C950FDE",
@@ -14585,7 +14585,7 @@
           "LocationUnits"
         ],
         "summary": "Read an authorized controller using its canonical Controller KID with MainId.",
-        "description": "Same authorization, tenant, scope and retention checks as GetUnitOverview. The authorized Alive hierarchy must identify this unit as its own controller. Controller data shares the main unit's Log24 storage. Core is the temporary settings and states selection; unavailable type metadata never invents fields.",
+        "description": "Same authorization, tenant, scope and retention checks as GetUnitOverview. The authorized Alive hierarchy must identify this unit as its own controller. Controller data shares the main unit's Log24 storage. The Controller section of the catalog defines the terminal groups independently of the attached machine type.",
         "operationId": "GetControllerOverview",
         "parameters": [
           {
@@ -14721,8 +14721,8 @@
         "tags": [
           "LocationUnits"
         ],
-        "summary": "Read the controller's temporary Core settings or states from its main unit.",
-        "description": "Rechecks GetControllerOverview authorization and hierarchy. Uses only fields declared for the main unit type; missing Core metadata returns an empty items array without a storage read. Existing unit setting operations retain their authorization and revisions.",
+        "summary": "Read a declared Controller settings or state group from the authorized main unit.",
+        "description": "Rechecks GetControllerOverview authorization and hierarchy. The Controller catalog selects the fields. MainUnit values come from the verified MainId in the same location. Use the Controller KID for saving and reading history with the ordinary unit operations. Unit permissions and revisions apply.",
         "operationId": "GetControllerGroup",
         "parameters": [
           {
@@ -15353,7 +15353,7 @@
           "LocationUnits"
         ],
         "summary": "Read a bounded page of changes to one declared unit setting.",
-        "description": "### Access and scope\r\n- Same manager, assigned Tab, location grant, Location Read, Unit Read and RetentionDays checks as GetUnitGroup.\r\n- The group and exact setting identifier must be declared for this unit type and bound to the current unit. Hidden/credential/other-scope fields are not exposed.\r\n- Audit access exposes only editor KID, kind, current display name and icon; it grants no access to their account or directory. Manager/service labels use bank zero; installer labels use the site's tenant bank; resident labels use this unit's bank.\r\n### Paging and values\r\n- Newest first from bank Log2, with stored value, source MS2000, Sync and editor. Names/icons are current Log7 labels, not historical snapshots. Unknown editors have a null KID and may have an empty name.\r\n- Page `valueFormat` matches GetUnitGroup. Price displays value/100; history values remain raw. Restore by submitting the unchanged raw value and the current field revision, without a second multiplication.\r\n- `changedBy` is null for UserId zero; display no user icon or name in that case.\r\n- `limit` is 1–50 (default 25). Pass `nextBeforeMs2000` as `beforeMs2000` for the next page. Null means no more rows. No count query, defaults or cache.\r\n- Sync is the flag on that exact Log2 record: only 1 means acknowledged. Null means no known flag, never success. A sync-only update does not change the value revision or modification timestamp.\r\n- Fetch history on demand, not once per visible row. At most 16,384 characters per value; oversized/ambiguous data fails the whole page.\r\n### Errors\r\n- 400 invalid input/site; 401 login required; 403 missing access; 404 hidden unit/location or unsupported field/group; 503 storage failure. All storage work has an eight-second deadline.",
+        "description": "### Access and scope\r\n- Same manager, assigned Tab, location grant, Location Read, Unit Read and RetentionDays checks as GetUnitGroup.\r\n- Use a canonical Unit or Controller KID. The group and setting must be declared for the corresponding catalog and bound to the unit or verified MainId. Hidden/credential/other-scope fields are not exposed.\r\n- Audit access exposes only editor KID, kind, current display name and icon; it grants no access to their account or directory. Manager/service labels use bank zero; installer labels use the site's tenant bank; resident labels use this unit's bank.\r\n### Paging and values\r\n- Newest first from bank Log2, with stored value, source MS2000, Sync and editor. Names/icons are current Log7 labels, not historical snapshots. Unknown editors have a null KID and may have an empty name.\r\n- Page `valueFormat` matches GetUnitGroup. Price displays value/100; history values remain raw. Restore by submitting the unchanged raw value and the current field revision, without a second multiplication.\r\n- `changedBy` is null for UserId zero; display no user icon or name in that case.\r\n- `limit` is 1–50 (default 25). Pass `nextBeforeMs2000` as `beforeMs2000` for the next page. Null means no more rows. No count query, defaults or cache.\r\n- Sync is the flag on that exact Log2 record: only 1 means acknowledged. Null means no known flag, never success. A sync-only update does not change the value revision or modification timestamp.\r\n- Fetch history on demand, not once per visible row. At most 16,384 characters per value; oversized/ambiguous data fails the whole page.\r\n### Errors\r\n- 400 invalid input/site; 401 login required; 403 missing access; 404 hidden unit/location or unsupported field/group; 503 storage failure. All storage work has an eight-second deadline.",
         "operationId": "GetUnitSettingHistory",
         "parameters": [
           {
@@ -15533,7 +15533,7 @@
           "LocationUnits"
         ],
         "summary": "Read a bounded page of reported values for one declared unit state.",
-        "description": "### Access and scope\r\n- The active manager needs an assigned Tab, Location Read, Unit Read and a matching location grant.\r\n- The canonical unit KID must belong to this site. The unit and location must be visible within RetentionDays.\r\n- Use an exact group and state name returned by GetUnitGroup for kind `states`. Only fields bound to this unit are eligible.\r\n### Paging and values\r\n- Fetch on demand. Values come from the bank's Log4, newest MS2000 first. Each item contains only `value` and `ms2000`.\r\n- States are read-only. There is no restore operation, editor identity, sync flag or write revision.\r\n- `limit` is 1–50 (default 25). Pass `nextBeforeMs2000` as the exclusive `beforeMs2000` cursor until null.\r\n### Errors\r\n- 400 invalid input or foreign KID. 401 login required. 403 missing permission. 404 unavailable unit, group or state. 503 storage failure.",
+        "description": "### Access and scope\r\n- The active manager needs an assigned Tab, Location Read, Unit Read and a matching location grant.\r\n- The canonical Unit or Controller KID must belong to this site. Controller history uses its own catalog and verified MainId. The unit and location must be visible within RetentionDays.\r\n- Use an exact group and state name returned by GetUnitGroup for kind `states`. Only fields bound to this unit are eligible.\r\n### Paging and values\r\n- Fetch on demand. Values come from the bank's Log4, newest MS2000 first. Each item contains only `value` and `ms2000`.\r\n- States are read-only. There is no restore operation, editor identity, sync flag or write revision.\r\n- `limit` is 1–50 (default 25). Pass `nextBeforeMs2000` as the exclusive `beforeMs2000` cursor until null.\r\n### Errors\r\n- 400 invalid input or foreign KID. 401 login required. 403 missing permission. 404 unavailable unit, group or state. 503 storage failure.",
         "operationId": "GetUnitStateHistory",
         "parameters": [
           {
@@ -16215,7 +16215,7 @@
           "LocationUnits"
         ],
         "summary": "Read active tenant Log5 reservations for the location's authorized visible units.",
-        "description": "Requires Bookings1, Location/Unit Read, a current manager session and resource/RetentionDays visibility.\r\n            Resident number and name require User Read in addition to Location/Unit Read. From is a local date (2001 or later), days 1–31.\r\n            StartMinute is local wall-clock minutes since 2000-01-01; weekly positions below 10080 are omitted\r\n            because they do not identify a concrete date. DurationMinutes is independent of calendar slots. Dated entries include every\r\n            overlap with the requested range. Cancelled, AUT and isy rows are excluded. Tenant Log5 is a current snapshot;\r\n            no bank-history fallback. At most 5000 entries; overflow returns 503, never partial occupancy. No writes.\r\n            Missing data must not be interpreted as availability. Refresh on date navigation.",
+        "description": "Requires Bookings1, Location/Unit Read, a current manager session and resource/RetentionDays visibility.\r\n            Resident number and name require User Read in addition to Location/Unit Read. From is a local date (2001 or later), days 1–31.\r\n            StartMinute is local wall-clock minutes since 2000-01-01; weekly positions below 10080 are omitted\r\n            because they do not identify a concrete date. DurationMinutes is independent of calendar slots. Dated entries include every\r\n            overlap with the requested range. Cancelled, AUT and isy rows are excluded. Tenant Log5 is a current snapshot;\r\n            Revision is the Log5 event timestamp in milliseconds since 2000-01-01 UTC. There is no bank-history fallback. At most 5000 entries; overflow returns 503, never partial occupancy. No writes.\r\n            Missing data must not be interpreted as availability. Refresh on date navigation.",
         "operationId": "GetLocationReservations",
         "parameters": [
           {
@@ -16719,7 +16719,7 @@
                       "enabled": true,
                       "deleted": false,
                       "deletedAt": null,
-                      "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
+                      "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
                       "retentionDays": 30,
                       "canEditPermissions": true,
                       "canEditTabs": true,
@@ -18708,7 +18708,7 @@
                   "enabled": true,
                   "deleted": false,
                   "deletedAt": null,
-                  "lastActiveAt": "2026-09-25T12:34:56.789+00:00",
+                  "lastActiveAt": "2026-09-25T14:34:56.789+02:00",
                   "retentionDays": 30,
                   "canEditPermissions": true,
                   "canEditTabs": true,
@@ -30122,7 +30122,7 @@
           "UnitSettings"
         ],
         "summary": "Save one editable current-unit setting with revision protection.",
-        "description": "### Access\r\n- Requires an active manager, an assigned Tab, matching location grant, Location Read, Unit Read and Unit Write.\r\n- Account, credential, permissions, retention and effective unit type are rechecked under database locks before writing.\r\n- Only fields declared in this type's setting group can be written. States, hidden, device-owned, ORM-managed, credential, MainUnit/other-scope and dynamic-option fields cannot be edited here.\r\n- Read-only fields cannot be changed. When GetUnitGroup reports `createOnly`, a missing type 52 PriceModifier or PriceRound can receive one non-empty value. Re-read the field after creation.\r\n### Request and result\r\n- Send `value` as invariant text (maximum 4096 characters) and `expectedRevision` from GetUnitGroup for this field.\r\n- Price editors send raw minor units: displayed 12.50 becomes value \"1250\". RegExs.Price validates this raw value, not the displayed amount. Responses remain raw; decimal display text is invalid input.\r\n- Example: `{ \"value\": \"Washer 1\", \"expectedRevision\": \"64 hexadecimal characters\" }` for the Name setting.\r\n- Enum metadata and Catalog.json required/type/range/pattern/select constraints apply. Boolean values become 0/1. Empty optional values remain empty; no defaults are inserted.\r\n- Appends bank Log2 history with the editor's UserId and Sync=0. The Log24 projection must match before commit.\r\n- Returns confirmed value, source MS2000 and new revision. A successful save means storage accepted it, not that the physical unit has acknowledged it.\r\n### Errors\r\n- 400 invalid input; 401 session changed; 403 insufficient rights/read-only field; 404 invisible unit/location/group; 409 value/type changed; 503 storage failure.\r\n- Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.\r\n- On 409 reload before editing again. Never automatically replay after a timeout or lost response: a commit may have succeeded. Read back first.",
+        "description": "### Access\r\n- Requires an active manager, an assigned Tab, matching location grant, Location Read, Unit Read and Unit Write.\r\n- Account, credential, permissions, retention and effective unit type are rechecked under database locks before writing.\r\n- Use a canonical Unit KID for unit settings or a Controller KID from GetControllerGroup for terminal settings. The latter requires a retention-visible MainId verified in the same transaction. The response echoes the requested KID.\r\n- Each target uses only its own catalog. States, hidden, device-owned, ORM-managed, credential, other-scope and dynamic-option fields cannot be edited here.\r\n- Read-only fields cannot be changed. When GetUnitGroup reports `createOnly`, a missing type 52 PriceModifier or PriceRound can receive one non-empty value. Re-read the field after creation.\r\n### Request and result\r\n- Send `value` as invariant text (maximum 4096 characters) and `expectedRevision` from GetUnitGroup for this field.\r\n- Price editors send raw minor units: displayed 12.50 becomes value \"1250\". RegExs.Price validates this raw value, not the displayed amount. Responses remain raw; decimal display text is invalid input.\r\n- Example: `{ \"value\": \"Washer 1\", \"expectedRevision\": \"64 hexadecimal characters\" }` for the Name setting.\r\n- Enum metadata and Catalog.json required/type/range/pattern/select constraints apply. Boolean values become 0/1. Empty optional values remain empty; no defaults are inserted.\r\n- Appends bank Log2 history with the editor's UserId and Sync=0. The Log24 projection must match before commit.\r\n- Returns confirmed value, source MS2000 and new revision. A successful save means storage accepted it, not that the physical unit has acknowledged it.\r\n### Errors\r\n- 400 invalid input; 401 session changed; 403 insufficient rights/read-only field; 404 invisible unit/location/group; 409 value/type changed; 503 storage failure.\r\n- Deleted also requires Delete. Send now for server UTC MS2000 or 0 to restore.\r\n- On 409 reload before editing again. Never automatically replay after a timeout or lost response: a commit may have succeeded. Read back first.",
         "operationId": "SetUnitSetting",
         "parameters": [
           {
@@ -30309,6 +30309,167 @@
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "ManagerBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/controllers/{controllerKid}/opening-hours": {
+      "post": {
+        "tags": [
+          "UnitSettings"
+        ],
+        "summary": "Save complete opening-hour pairs on a verified terminal in one transaction.",
+        "description": "Requires the same Unit Read and Write, active manager and location grant as SetUnitSetting.\r\nSend an array of settings with value (integer minutes) and expectedRevision from GetControllerGroup.\r\nInclude both Open and Close for each changed day. For Custom dates also include day and month.\r\nA zero inherits that time from the previous weekday or, for a dated exception, the regular week.\r\nTwo zeroes inherit the prior weekday or disable an exception. Equal positive times mean closed.\r\nOnly catalog-allowed values are accepted. Returns 204 on commit. On 400, 403, 404 or 409 nothing is written.\r\nReload the group after a conflict or uncertain result. Never replay a timed-out request.",
+        "operationId": "SetControllerOpeningHours",
+        "parameters": [
+          {
+            "name": "controllerKid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ControllerHoursValue"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ControllerHoursValue"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ControllerHoursValue"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -38007,8 +38168,8 @@
                     }
                   ],
                   "lookbackHours": 1,
-                  "sinceUtc": "2026-09-23T09:00:00+00:00",
-                  "measuredAtUtc": "2026-09-23T10:00:00+00:00"
+                  "sinceUtc": "2026-09-23T11:00:00+02:00",
+                  "measuredAtUtc": "2026-09-23T12:00:00+02:00"
                 }
               },
               "text/json": {
@@ -38066,8 +38227,8 @@
                   "tenantKid": "3E7QAo",
                   "count": 12450,
                   "lookbackDays": 100,
-                  "sinceUtc": "2026-06-15T10:00:00+00:00",
-                  "measuredAtUtc": "2026-09-23T10:00:00+00:00"
+                  "sinceUtc": "2026-06-15T12:00:00+02:00",
+                  "measuredAtUtc": "2026-09-23T12:00:00+02:00"
                 }
               },
               "text/json": {
@@ -40182,6 +40343,28 @@
         "additionalProperties": false,
         "description": "Stored code and enum-derived state; null state means unknown, never success."
       },
+      "ControllerHoursValue": {
+        "required": [
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "setting": {
+            "type": "string",
+            "nullable": true
+          },
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expectedRevision": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A single setting in a complete terminal opening-hours pair, with its current revision."
+      },
       "DatabaseAccessResponse": {
         "type": "object",
         "properties": {
@@ -41936,6 +42119,10 @@
           "userKid": {
             "type": "string",
             "nullable": true
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "additionalProperties": false,
@@ -44668,6 +44855,20 @@
               "items": {
                 "type": "string"
               }
+            },
+            "nullable": true
+          },
+          "controller": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "controllerStates": {
+            "type": "array",
+            "items": {
+              "type": "string"
             },
             "nullable": true
           }

@@ -356,7 +356,7 @@ class PortalClient(BaseClient):
         return self._request('GetControllerOverview', {'controllerKid': controller_kid, 'Accept-Language': accept_language}, None)
 
     def get_controller_group(self, controller_kid: str, kind: str, group: str, *, accept_language: str | None = None) -> UnitGroupResponse:
-        "Read the controller's temporary Core settings or states from its main unit."
+        'Read a declared Controller settings or state group from the authorized main unit.'
         return self._request('GetControllerGroup', {'controllerKid': controller_kid, 'kind': kind, 'group': group, 'Accept-Language': accept_language}, None)
 
     def get_location_units(self, location_kid: str, *, accept_language: str | None = None) -> LocationUnitsResponse:
@@ -750,6 +750,10 @@ class PortalClient(BaseClient):
     def set_unit_setting(self, unit_kid: str, group: str, setting: str, body: UnitSettingRequest) -> UnitSettingResponse:
         'Save one editable current-unit setting with revision protection.'
         return self._request('SetUnitSetting', {'unitKid': unit_kid, 'group': group, 'setting': setting}, body)
+
+    def set_controller_opening_hours(self, controller_kid: str, body: list[ControllerHoursValue]) -> None:
+        'Save complete opening-hour pairs on a verified terminal in one transaction.'
+        return self._request('SetControllerOpeningHours', {'controllerKid': controller_kid}, body)
 
     def get_bank_user_balances(self, bank_kid: str, body: UserBalancesRequest) -> UserBalancesResponse:
         'Read current and previous-period balances for up to 50 residents in one bank.'

@@ -1884,6 +1884,26 @@ namespace Kombine.Flex.Portal.Client.Net45
 
     }
 
+    /// <summary>A single setting in a complete terminal opening-hours pair, with its current revision.</summary>
+    public sealed class ControllerHoursValue
+    {
+        /// <summary>setting</summary>
+        [JsonField("setting")]
+        public string Setting { get { return _Setting; } set { _Setting = value; } }
+        private string _Setting;
+
+        /// <summary>value</summary>
+        [JsonField("value")]
+        public int? Value { get { return _Value; } set { _Value = value; } }
+        private int? _Value;
+
+        /// <summary>expectedRevision</summary>
+        [JsonField("expectedRevision")]
+        public string ExpectedRevision { get { return _ExpectedRevision; } set { _ExpectedRevision = value; } }
+        private string _ExpectedRevision;
+
+    }
+
     /// <summary>Site database access indicator, never a manager permission or a guarantee for a business operation.</summary>
     public sealed class DatabaseAccessResponse
     {
@@ -3611,6 +3631,11 @@ namespace Kombine.Flex.Portal.Client.Net45
         [JsonField("userKid")]
         public string UserKid { get { return _UserKid; } set { _UserKid = value; } }
         private string _UserKid;
+
+        /// <summary>revision</summary>
+        [JsonField("revision")]
+        public long? Revision { get { return _Revision; } set { _Revision = value; } }
+        private long? _Revision;
 
     }
 
@@ -6191,6 +6216,16 @@ namespace Kombine.Flex.Portal.Client.Net45
         [JsonField("unitStates")]
         public Dictionary<string, string[]> UnitStates { get { return _UnitStates; } set { _UnitStates = value; } }
         private Dictionary<string, string[]> _UnitStates;
+
+        /// <summary>controller</summary>
+        [JsonField("controller")]
+        public string[] Controller { get { return _Controller; } set { _Controller = value; } }
+        private string[] _Controller;
+
+        /// <summary>controllerStates</summary>
+        [JsonField("controllerStates")]
+        public string[] ControllerStates { get { return _ControllerStates; } set { _ControllerStates = value; } }
+        private string[] _ControllerStates;
 
     }
 

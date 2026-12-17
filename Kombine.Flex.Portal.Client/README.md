@@ -1,3 +1,5 @@
+Version 0.38.10 adds terminal opening hours and creation and modification times for reservations.
+
 Version 0.38.9 adds resident number checks, notes, camera file management, installer activity, unit state history and Street View settings.
 
 Version 0.38.8 adds the authorized installer tag review operation.

@@ -879,6 +879,16 @@ export interface ChecklistStatus {
   "state"?: string | null;
 }
 
+/** A single setting in a complete terminal opening-hours pair, with its current revision. */
+export interface ControllerHoursValue {
+  /** setting */
+  "setting"?: string | null;
+  /** value */
+  "value": number;
+  /** expectedRevision */
+  "expectedRevision"?: string | null;
+}
+
 /** Site database access indicator, never a manager permission or a guarantee for a business operation. */
 export interface DatabaseAccessResponse {
   /** True: Log7 read/append privilege check succeeded. False: read succeeds but the write connection is absent, denies access or is read-only. Null: status could not be determined. Checks shared Log7 and bank-zero Log7 history only; bank grants, triggers and transactions may differ. */
@@ -1695,6 +1705,8 @@ export interface LocationReservationResponse {
   "userName"?: string | null;
   /** userKid */
   "userKid"?: string | null;
+  /** revision */
+  "revision"?: bigint;
 }
 
 /** Current active reservations, independent of calendar configuration, with resident display metadata. */
@@ -2925,6 +2937,10 @@ export interface SettingNavigationResponse {
   "units"?: Record<string, (string)[]> | null;
   /** unitStates */
   "unitStates"?: Record<string, (string)[]> | null;
+  /** controller */
+  "controller"?: (string)[] | null;
+  /** controllerStates */
+  "controllerStates"?: (string)[] | null;
 }
 
 /** Reconciled totals and supported formats for a closed settlement period. */

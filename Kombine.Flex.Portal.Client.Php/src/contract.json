@@ -1725,6 +1725,27 @@
       },
       "additionalProperties": false
     },
+    "ControllerHoursValue": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "setting": {
+          "type": "string",
+          "nullable": true
+        },
+        "value": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "expectedRevision": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
     "DatabaseAccessResponse": {
       "type": "object",
       "properties": {
@@ -3358,6 +3379,10 @@
         "userKid": {
           "type": "string",
           "nullable": true
+        },
+        "revision": {
+          "type": "integer",
+          "format": "int64"
         }
       },
       "additionalProperties": false
@@ -5829,6 +5854,20 @@
             "items": {
               "type": "string"
             }
+          },
+          "nullable": true
+        },
+        "controller": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true
+        },
+        "controllerStates": {
+          "type": "array",
+          "items": {
+            "type": "string"
           },
           "nullable": true
         }
@@ -16665,6 +16704,33 @@
       "response": {
         "$ref": "#/components/schemas/UnitSettingResponse"
       },
+      "binary": false
+    },
+    "SetControllerOpeningHours": {
+      "method": "POST",
+      "path": "api/v1/controllers/{controllerKid}/opening-hours",
+      "statuses": [
+        204
+      ],
+      "auth": true,
+      "parameters": [
+        {
+          "name": "controllerKid",
+          "where": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ControllerHoursValue"
+        }
+      },
+      "multipart": null,
+      "response": null,
       "binary": false
     },
     "GetBankUserBalances": {

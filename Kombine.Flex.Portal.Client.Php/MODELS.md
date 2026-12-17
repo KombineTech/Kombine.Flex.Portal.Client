@@ -386,6 +386,12 @@ array{'invoice'?: ChecklistStatus, 'soapInvoice'?: ChecklistStatus, 'soapCredit'
 array{'code'?: int|null, 'state'?: string|null}
 ```
 
+### ControllerHoursValue
+
+```php
+array{'setting'?: string|null, 'value': int, 'expectedRevision'?: string|null}
+```
+
 ### DatabaseAccessResponse
 
 ```php
@@ -761,7 +767,7 @@ array{'locationKid'?: string|null, 'from'?: string, 'days'?: int, 'items'?: list
 ### LocationReservationResponse
 
 ```php
-array{'unitKid'?: string|null, 'startMinute'?: int, 'durationMinutes'?: int, 'userNumber'?: string|null, 'userName'?: string|null, 'userKid'?: string|null}
+array{'unitKid'?: string|null, 'startMinute'?: int, 'durationMinutes'?: int, 'userNumber'?: string|null, 'userName'?: string|null, 'userKid'?: string|null, 'revision'?: int}
 ```
 
 ### LocationReservationsResponse
@@ -1355,7 +1361,7 @@ array{'latitude': int, 'longitude': int, 'expectedRevision': string|null}
 ### SettingNavigationResponse
 
 ```php
-array{'bank'?: list<string>|null, 'location'?: list<string>|null, 'units'?: array<string,mixed>|null, 'unitStates'?: array<string,mixed>|null}
+array{'bank'?: list<string>|null, 'location'?: list<string>|null, 'units'?: array<string,mixed>|null, 'unitStates'?: array<string,mixed>|null, 'controller'?: list<string>|null, 'controllerStates'?: list<string>|null}
 ```
 
 ### SettlementDetailResponse

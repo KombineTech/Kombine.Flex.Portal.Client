@@ -2842,11 +2842,11 @@ void main() {
       expect(request.followRedirects, isFalse);
       expect(request.headers['authorization'], "Bearer fixture-token");
 
-      return http.Response(encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null, "unitStates": null}), 200);
+      return http.Response(encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null, "unitStates": null, "controller": null, "controllerStates": null}), 200);
     }));
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.getSettingNavigation();
-    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null, "unitStates": null}));
+    expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"bank": null, "location": null, "units": null, "unitStates": null, "controller": null, "controllerStates": null}));
     expect(sends, 1);
   });
 
@@ -3669,6 +3669,25 @@ void main() {
     addTearDown(client.close); client.accessToken = 'fixture-token';
     final result = await client.setUnitSetting(unitKid: "fixture /\u00e6?&", group: "fixture /\u00e6?&", setting: "fixture /\u00e6?&", body: <String, Object?>{"value": null, "expectedRevision": null});
     expect(encodeApiJson(result), encodeApiJson(<String, Object?>{"unitKid": null, "group": null, "setting": null, "value": null, "ms2000": BigInt.parse('9007199254740993'), "revision": null, "sync": null, "changedBy": <String, Object?>{"kid": null, "kind": null, "name": null, "iconKid": null}}));
+    expect(sends, 1);
+  });
+
+  test("wire SetControllerOpeningHours", () async {
+    var sends = 0;
+    final client = PortalClient('https://example.invalid/', httpClient: MockClient((request) async {
+      sends++;
+      expect(request.method, "POST");
+      expect(request.url.origin, 'https://example.invalid');
+      expect(request.url.toString().split('?').first, "https://example.invalid/api/v1/controllers/fixture%20%2F%C3%A6%3F%26/opening-hours");
+      expect(request.followRedirects, isFalse);
+      expect(request.headers['authorization'], "Bearer fixture-token");
+      expect(request.body, encodeApiJson(<ControllerHoursValue>[<String, Object?>{"setting": null, "value": 7, "expectedRevision": null}]));
+      expect(request.headers['content-type'], contains('application/json'));
+      return http.Response("", 204);
+    }));
+    addTearDown(client.close); client.accessToken = 'fixture-token';
+    await client.setControllerOpeningHours(controllerKid: "fixture /\u00e6?&", body: <ControllerHoursValue>[<String, Object?>{"setting": null, "value": 7, "expectedRevision": null}]);
+
     expect(sends, 1);
   });
 

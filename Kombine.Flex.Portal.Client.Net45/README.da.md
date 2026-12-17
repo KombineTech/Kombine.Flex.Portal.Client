@@ -1,3 +1,5 @@
+Version 0.36.9 tilføjer terminalens åbningstider og tidspunkter for oprettelse og ændring af reservationer.
+
 Version 0.36.8 tilføjer kontrol af beboernumre, noter, håndtering af kamerafiler, installatøraktivitet, statushistorik for enheder og indstillinger for Street View.
 
 Version 0.36.7 tilføjer opslag af installatørbrikker med adgangskontrol.

@@ -1,3 +1,5 @@
+La versión 0.36.9 añade el horario de apertura del terminal y las fechas de creación y modificación de las reservas.
+
 La versión 0.36.8 incorpora la comprobación de números de residentes, notas, gestión de archivos de cámara, actividad de instaladores, historial de estados de unidades y ajustes de Street View.
 
 Versión 0.36.7 añade la consulta autorizada de fichas de instaladores.

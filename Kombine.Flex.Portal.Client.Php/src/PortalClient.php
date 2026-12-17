@@ -69,6 +69,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type ChecklistPage array{'items'?: list<ChecklistItem>|null, 'nextCursor'?: string|null, 'readAtUtc'?: string}
  * @phpstan-type ChecklistProcessing array{'invoice'?: ChecklistStatus, 'soapInvoice'?: ChecklistStatus, 'soapCredit'?: ChecklistStatus, 'easyPay'?: ChecklistStatus}
  * @phpstan-type ChecklistStatus array{'code'?: int|null, 'state'?: string|null}
+ * @phpstan-type ControllerHoursValue array{'setting'?: string|null, 'value': int, 'expectedRevision'?: string|null}
  * @phpstan-type DatabaseAccessResponse array{'canWrite'?: bool|null, 'checkedAtUtc'?: string}
  * @phpstan-type DatabaseLoadHistoryResponse array{'fromUtc'?: string, 'toUtc'?: string, 'fetchedAtUtc'?: string, 'refreshAfterSeconds'?: int, 'series'?: list<DatabaseLoadHistorySeries>|null, 'cpuSeries'?: list<DatabaseLoadHistorySeries>|null}
  * @phpstan-type DatabaseLoadHistorySeries array{'points'?: list<HostingPoint>|null, 'region'?: string|null}
@@ -131,7 +132,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type LocationOpeningHoursResponse array{'locationKid'?: string|null, 'timeZone'?: string|null, 'calculatedAt'?: string, 'groups'?: list<OpeningHoursGroup>|null}
  * @phpstan-type LocationReservationHistoryItem array{'unitKid'?: string|null, 'startMinute'?: int, 'durationMinutes'?: int, 'revision'?: int, 'cancelled'?: bool, 'userNumber'?: string|null, 'userName'?: string|null, 'userKid'?: string|null}
  * @phpstan-type LocationReservationHistoryResponse array{'locationKid'?: string|null, 'from'?: string, 'days'?: int, 'items'?: list<LocationReservationHistoryItem>|null}
- * @phpstan-type LocationReservationResponse array{'unitKid'?: string|null, 'startMinute'?: int, 'durationMinutes'?: int, 'userNumber'?: string|null, 'userName'?: string|null, 'userKid'?: string|null}
+ * @phpstan-type LocationReservationResponse array{'unitKid'?: string|null, 'startMinute'?: int, 'durationMinutes'?: int, 'userNumber'?: string|null, 'userName'?: string|null, 'userKid'?: string|null, 'revision'?: int}
  * @phpstan-type LocationReservationsResponse array{'locationKid'?: string|null, 'from'?: string, 'days'?: int, 'items'?: list<LocationReservationResponse>|null}
  * @phpstan-type LocationUnitsResponse array{'location'?: BankLocationResponse, 'items'?: list<UnitOverviewResponse>|null}
  * @phpstan-type LocationWeatherCurrent array{'observedAtUtc'?: string, 'retrievedAtUtc'?: string, 'temperatureCelsius'?: int|float, 'apparentTemperatureCelsius'?: int|float|null, 'windSpeedMetresPerSecond'?: int|float|null, 'precipitationMillimetres'?: int|float|null, 'relativeHumidityPercent'?: int|float|null, 'weatherCode'?: int|null, 'isDay'?: bool|null}
@@ -230,7 +231,7 @@ namespace Kombine\Flex\Portal;
  * @phpstan-type ServiceProfileRequest array{'value': string|null, 'expectedRevision': string|null}
  * @phpstan-type SetObjectCoordinateProvenanceRequest array{'value': int, 'expectedRevision': string|null}
  * @phpstan-type SetObjectCoordinatesRequest array{'latitude': int, 'longitude': int, 'expectedRevision': string|null}
- * @phpstan-type SettingNavigationResponse array{'bank'?: list<string>|null, 'location'?: list<string>|null, 'units'?: array<string,mixed>|null, 'unitStates'?: array<string,mixed>|null}
+ * @phpstan-type SettingNavigationResponse array{'bank'?: list<string>|null, 'location'?: list<string>|null, 'units'?: array<string,mixed>|null, 'unitStates'?: array<string,mixed>|null, 'controller'?: list<string>|null, 'controllerStates'?: list<string>|null}
  * @phpstan-type SettlementDetailResponse array{'kid'?: string|null, 'period'?: int, 'sourceEntries'?: int, 'includedEntries'?: int, 'groups'?: list<SettlementGroupResponse>|null, 'formats'?: list<string>|null}
  * @phpstan-type SettlementGroupResponse array{'group'?: string|null, 'currency'?: string|null, 'entries'?: int, 'amountMinor'?: int}
  * @phpstan-type SettlementHistoryResponse array{'kid'?: string|null, 'nextSettlement'?: string|null, 'periods'?: list<SettlementPeriodResponse>|null, 'nextBeforePeriod'?: int|null}
@@ -1299,7 +1300,7 @@ final class PortalClient extends BaseClient
     }
 
     /**
-     * Read the controller's temporary Core settings or states from its main unit.
+     * Read a declared Controller settings or state group from the authorized main unit.
      * @param string $controllerKid
      * @param string $kind
      * @param string $group
@@ -2343,6 +2344,17 @@ final class PortalClient extends BaseClient
     public function setUnitSetting(mixed $unitKid, mixed $group, mixed $setting, #[\SensitiveParameter] array $body): mixed
     {
         return $this->request('SetUnitSetting', ['unitKid' => $unitKid, 'group' => $group, 'setting' => $setting], $body);
+    }
+
+    /**
+     * Save complete opening-hour pairs on a verified terminal in one transaction.
+     * @param string $controllerKid
+     * @param list<ControllerHoursValue> $body
+     * @return null
+     */
+    public function setControllerOpeningHours(mixed $controllerKid, #[\SensitiveParameter] array $body): mixed
+    {
+        return $this->request('SetControllerOpeningHours', ['controllerKid' => $controllerKid], $body);
     }
 
     /**

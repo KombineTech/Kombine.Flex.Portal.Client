@@ -260,6 +260,7 @@
 | `SearchUsers` | GET | `/api/v1/search/users` |
 | `SetBankResidentNumberFormats` | PUT | `/api/v1/banks/{bankKid}/resident-number-formats` |
 | `SetBankSetting` | POST | `/api/v1/settings/{resourceKid}/{group}/{setting}` |
+| `SetControllerOpeningHours` | POST | `/api/v1/controllers/{controllerKid}/opening-hours` |
 | `SetCurrentManagerTheme` | POST | `/api/v1/session/me/theme` |
 | `SetInstallerIcon` | POST | `/api/v1/installers/{installerKid}/icon` |
 | `SetLocationName` | PUT | `/api/v1/locations/{locationKid}/name` |

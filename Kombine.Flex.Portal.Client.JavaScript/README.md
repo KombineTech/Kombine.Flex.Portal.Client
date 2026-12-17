@@ -1,3 +1,5 @@
+Version 0.41.10 adds terminal opening hours and creation and modification times for reservations.
+
 Version 0.41.9 adds resident number checks, notes, camera file management, installer activity, unit state history and Street View settings.
 
 Version 0.41.8 adds the authorized installer tag review operation.
@@ -100,7 +102,7 @@ Use the same tenant and environment as your client: append /docs#changelog to it
 The package is **not yet published to npm**. Install the supplied local distribution:
 
 ```sh
-npm install ./kombine-flex-portal-client-0.41.9.tgz
+npm install ./kombine-flex-portal-client-0.41.10.tgz
 ```
 
 Version 0.13.0 previously targeted the beta candidate with 182 operations. Migrate response fields `icon`, `bankIcon` and `unitIcon` to `iconKid`, `bankIconKid` and `unitIconKid`. Use the explicit-set icon routes described in the [API changelog](/docs#changelog). The generated `RenewManagerSession` operation renews an unexpired manager session; assign its returned access token to the same client before further calls. There is no separate refresh token or automatic renewal. Windows application downloads return streams; these clients request complete files, without range or conditional headers.

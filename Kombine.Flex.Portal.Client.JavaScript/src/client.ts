@@ -438,7 +438,7 @@ export class PortalClient extends BaseClient {
     return this.send("GetControllerOverview", {"controllerKid": controllerKid, "Accept-Language": options.acceptLanguage}, undefined, request) as Promise<Models.UnitDetailsResponse>;
   }
 
-  /** Read the controller's temporary Core settings or states from its main unit. */
+  /** Read a declared Controller settings or state group from the authorized main unit. */
   getControllerGroup(controllerKid: string, kind: string, group: string, options: Models.GetControllerGroupOptions = {}, request: RequestOptions = {}): Promise<Models.UnitGroupResponse> {
     return this.send("GetControllerGroup", {"controllerKid": controllerKid, "kind": kind, "group": group, "Accept-Language": options.acceptLanguage}, undefined, request) as Promise<Models.UnitGroupResponse>;
   }
@@ -931,6 +931,11 @@ export class PortalClient extends BaseClient {
   /** Save one editable current-unit setting with revision protection. */
   setUnitSetting(unitKid: string, group: string, setting: string, body: Models.UnitSettingRequest, request: RequestOptions = {}): Promise<Models.UnitSettingResponse> {
     return this.send("SetUnitSetting", {"unitKid": unitKid, "group": group, "setting": setting}, body, request) as Promise<Models.UnitSettingResponse>;
+  }
+
+  /** Save complete opening-hour pairs on a verified terminal in one transaction. */
+  setControllerOpeningHours(controllerKid: string, body: (Models.ControllerHoursValue)[], request: RequestOptions = {}): Promise<void> {
+    return this.send("SetControllerOpeningHours", {"controllerKid": controllerKid}, body, request) as Promise<void>;
   }
 
   /** Read current and previous-period balances for up to 50 residents in one bank. */
